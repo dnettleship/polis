@@ -199,7 +199,7 @@ Progress is stored in the current browser profile. Use the same browser and loca
 
 To work on the source, run `npm ci`, then `npm run build` after edits. The optional `npm start` serves the current source at [127.0.0.1](http://127.0.0.1:4173). This is a separate save location from the standalone file.
 
-Run `npm test` for simulation tests, including all six chapters in each region. The browser checks use an isolated Chrome profile. Set `CHROME_PATH` if Chrome is installed in a nonstandard location. Run `npm run test:browser` and `node tests/features.mjs`. The visual checks are in `tests/screens.mjs` and `tests/zoom.mjs`. Run `node tests/temples.mjs` to check all four temple bases against surrounding roads and verify selection at close zoom.
+Run `npm test` for simulation tests, including all six chapters in each region. The browser checks use an isolated Chrome profile. Set `CHROME_PATH` if Chrome is installed in a nonstandard location. Run `npm run test:browser` and `node tests/features.mjs`. Run `npm run test:browser:all` to run every browser check in turn and list any that fail. Each pull request into `main` runs the build, `npm test` and every browser check through the **Test** GitHub Action in `.github/workflows/test.yml`. If a browser check fails there, its screenshots are attached to the run. The visual checks are in `tests/screens.mjs` and `tests/zoom.mjs`. Run `node tests/temples.mjs` to check all four temple bases against surrounding roads and verify selection at close zoom.
 
 Run `node --test tests/rotation.test.mjs` to check the map coordinates, camera and artwork for every building at all four angles.
 
