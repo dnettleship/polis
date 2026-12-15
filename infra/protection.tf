@@ -55,18 +55,17 @@ resource "terraform_data" "pricing_plan" {
   count = var.pricing_plan_tier != null ? 1 : 0
 
   input = {
-    script       = abspath("${path.module}/../scripts/pricing-plan.sh")
     tier         = var.pricing_plan_tier
     distribution = aws_cloudfront_distribution.site.arn
     web_acl      = aws_wafv2_web_acl.site.arn
   }
 
   provisioner "local-exec" {
-    command = "bash '${self.input.script}' subscribe '${self.input.tier}' '${self.input.distribution}' '${self.input.web_acl}'"
+    command = "bash '${path.module}/../scripts/pricing-plan.sh' subscribe '${self.input.tier}' '${self.input.distribution}' '${self.input.web_acl}'"
   }
 
   provisioner "local-exec" {
     when    = destroy
-    command = "bash '${self.input.script}' cancel '${self.input.distribution}'"
+    command = "bash '${path.module}/../scripts/pricing-plan.sh' cancel '${self.input.distribution}'"
   }
 }

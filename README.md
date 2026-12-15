@@ -225,6 +225,8 @@ Run `node tests/olympics.mjs` to check the gymnasium, team selection, saved entr
 
 Run `node tests/raid-dialogs.mjs` to check raid alerts, cavalry recruitment, truces, all eight aftermath paintings and saved reports.
 
+Run `node --test tests/notices.test.mjs` to check that a season with several events reports all of them in order of importance and records each one in the chronicle.
+
 Run `node --test tests/saves.test.mjs` to check that the Load game menu splits games into Campaign, Freeplay and Classic tabs and groups freeplay and classic games by region.
 
 Run `node tests/broken-saves.mjs` to check that a save the game cannot read is copied to `polis.cities.1.backup` before the next autosave, and that a bad current city falls back to a playable one. `tests/storage.test.mjs` checks how saves are read.
@@ -239,7 +241,7 @@ Run `node tests/sounds.mjs` to check that the city sounds play without clipping,
 
 You can host the game on Amazon CloudFront. The Terraform in [infra](infra/) creates a private S3 bucket and a CloudFront distribution in front of it. It can also give the game your own domain.
 
-You need Terraform, the AWS CLI and AWS credentials. To deploy, run `npm run deploy`. The script builds the game, runs `npm test`, gzips `index.html` and runs `terraform apply`. It then prints the address. Add `-- --yes` to apply without asking, `-- --skip-tests` to skip the tests, or `-- --destroy` to remove everything.
+You need Terraform, the AWS CLI and AWS credentials. To deploy, run `npm run deploy`. The script builds the game, runs `npm test`, gzips `index.html` and runs `terraform apply`. It then prints the address. Add `-- --yes` to apply without asking, `-- --skip-tests` to skip the tests, or `-- --destroy` to remove everything. The script refuses to deploy uncommitted changes unless you add `-- --allow-dirty`, because the next push to `main` would replace them.
 
 To use your own domain, copy `infra/terraform.tfvars.example` to `infra/terraform.tfvars` and set `domain_name` and `hosted_zone_id`. The domain must be in Route 53.
 

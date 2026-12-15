@@ -5,6 +5,10 @@
 #   npm run deploy -- --yes         apply without asking
 #   npm run deploy -- --skip-tests  skip npm test
 #   npm run deploy -- --destroy     tear everything down
+#   npm run deploy -- --allow-dirty deploy uncommitted changes (normally refused)
+#
+# Pushes to main deploy automatically through GitHub Actions, so you rarely
+# need to run this yourself.
 #
 # Needs terraform, the AWS CLI and AWS credentials (for example AWS_PROFILE).
 set -euo pipefail
@@ -16,12 +20,14 @@ INFRA="$ROOT/infra"
 auto_approve=""
 skip_tests=0
 destroy=0
+allow_dirty=0
 for arg in "$@"; do
   case "$arg" in
     --yes|-y) auto_approve="-auto-approve" ;;
     --skip-tests) skip_tests=1 ;;
     --destroy) destroy=1 ;;
-    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    --allow-dirty) allow_dirty=1 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -29,6 +35,16 @@ done
 for tool in terraform aws node gzip; do
   command -v "$tool" >/dev/null || { echo "Missing $tool on PATH." >&2; exit 1; }
 done
+
+# GitHub Actions deploys whatever is committed on main. A local deploy of
+# uncommitted work would be overwritten by the next push, so refuse it.
+if [[ $destroy == 0 && $allow_dirty == 0 && -z "${CI:-}" ]] && git rev-parse --git-dir >/dev/null 2>&1; then
+  if [[ -n "$(git status --porcelain)" ]]; then
+    echo "You have uncommitted changes. Commit and push to deploy through GitHub Actions," >&2
+    echo "or pass --allow-dirty to deploy them from here anyway." >&2
+    exit 1
+  fi
+fi
 
 echo "==> Checking AWS credentials"
 aws sts get-caller-identity --query Arn --output text
