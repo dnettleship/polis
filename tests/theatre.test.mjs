@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {analyse,apply,createGame,plan,seasonLength,playUpkeep,playHappiness} from '../src/game.js'
+import {analyse,apply,createGame,plan,seasonLength,playUpkeep,playHappiness,playAudience,playsStaged,buildings} from '../src/game.js'
 import {performance,theatreMix,showPeriod,showTimes,audience} from '../src/theatre.js'
 import {residents,walk} from '../src/people.js'
 import {soundscape} from '../src/sounds.js'
@@ -113,4 +113,13 @@ test('a second theatre doubles the upkeep and needs twice the audience',()=>{
   assert.equal(both.staff,1);assert.equal(neither.staff,1)
   assert.equal(both.delta.coins-neither.delta.coins,Math.floor(84/6)-Math.floor(70/6)-2*playUpkeep)
   assert.equal(both.happiness-neither.happiness,playHappiness)
+})
+
+test('the Theatre description quotes the real play rules',()=>{
+  const {info}=buildings.theatre,perTheatre=3*playAudience
+  assert.ok(info.includes(perTheatre+' citizens for every theatre'))
+  assert.ok(info.includes(playHappiness+' happiness'))
+  assert.ok(info.includes('each theatre costs '+playUpkeep+' drachmas'))
+  // The threshold is per theatre, not for the whole city.
+  assert.ok(playsStaged(perTheatre,1)&&!playsStaged(perTheatre,2)&&playsStaged(2*perTheatre,2))
 })

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {openBrowser,url} from './browser.mjs'
+import {openBrowser,url,openSaved} from './browser.mjs'
 import {seasonLength,newMilitia} from '../src/game.js'
 
 const browser=await openBrowser()
@@ -99,10 +99,10 @@ try{
   assert.equal((await state()).mode,'freeplay')
   assert.equal(await read('#name'),'My City')
   await action('settings');await action('load');await snap('saves')
-  await action('restore-0');await press('Space')
+  await openSaved(page,'restore-0');await press('Space')
   assert.equal((await state()).games.length,2)
   await action('settings');await action('load')
-  await action('resume-1');await press('Space')
+  await openSaved(page,'resume-1');await press('Space')
   assert.equal((await state()).games.length,4)
   assert.match(await read('#date'),/Autumn, 600 BC/)
   assert.deepEqual(errors,[])

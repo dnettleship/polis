@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {advanceVolleys,createGame,defence,raidResult,recruit,seasonLength,step,tribute} from '../src/game.js'
+import {advanceVolleys,createGame,defence,raidResult,raidFortune,fortuneLimit,recruit,seasonLength,step,tribute} from '../src/game.js'
 import {battleFrame} from '../src/battle.js'
 import {advanceSeason,prepareWorld,selectCity} from '../src/campaign.js'
 import {toggleRoute} from '../src/trade.js'
@@ -137,12 +137,16 @@ test('ranged losses require opposing ranged units and persist through late tribu
   assert.ok(city.militia.hoplite<=live)
 })
 
+// The first season, from turn 10 on, whose first raid rolls this fortune.
+const turnFor=fortune=>{
+  for(let t=10;;t++)if(raidFortune('sicily',t+1,0)===fortune)return t
+}
 test('one roll per raid can turn a close battle either way and survives a save and both volleys',t=>{
   const random=t.mock.method(Math,'random')
-  for(const [roll,fortune,kind] of [[0,-10,'loss'],[.999,10,'victory']]){
-    random.mock.mockImplementation(()=>roll)
-    const city=createGame('sicily')
-    Object.assign(city.militia,{hoplite:2,next:1})
+  for(const [fortune,kind] of [[-10,'loss'],[10,'victory']]){
+    const turn=turnFor(fortune)
+    const city=createGame('sicily','Syracuse',false,turn)
+    Object.assign(city.militia,{hoplite:2,next:turn+1})
     const before=random.mock.callCount()
     step(city)
     assert.equal(city.militia.fortune,fortune)
@@ -163,7 +167,7 @@ test('one roll per raid can turn a close battle either way and survives a save a
     assert.equal(restored.militia.outcome.kind,kind)
     assert.equal(restored.militia.outcome.fortune,fortune)
     assert.deepEqual(restored.militia.outcome.losses,early.roster.losses)
-    assert.equal(random.mock.callCount(),before+1)
+    assert.equal(random.mock.callCount(),before)
     assert.ok(tribute(city))
     assert.equal(city.militia.fortune,undefined)
   }
@@ -360,4 +364,21 @@ test('mixed, single-unit and large forces never lose more people than present',(
     else assert.ok(r.raiders>r.losses.raiders)
     assert.ok(frame(city,.23).actors.every(a=>Number.isFinite(a.x)&&Number.isFinite(a.y)))
   }
+})
+
+test('raid fortune is seeded by the raid, so reloading cannot change it',()=>{
+  const city=createGame('ionia','Miletos',false,30)
+  Object.assign(city.militia,{hoplite:3,next:31})
+  const copy=structuredClone(city)
+  step(city);step(copy)
+  assert.ok(city.militia.attacking)
+  assert.equal(city.militia.fortune,copy.militia.fortune)
+  // Over many raids the swing covers the full range, both ways, with no zero.
+  const rolls=new Set()
+  for(let wave=0;wave<400;wave++)rolls.add(raidFortune('ionia',30+wave*12,wave))
+  assert.equal(rolls.size,2*fortuneLimit)
+  assert.ok(!rolls.has(0)&&Math.min(...rolls)===-fortuneLimit&&Math.max(...rolls)===fortuneLimit)
+  // Neighbouring colonies raided in the same season roll separately.
+  const colonies=Object.keys(regions).map(r=>raidFortune(r,60,2))
+  assert.ok(new Set(colonies).size>1)
 })

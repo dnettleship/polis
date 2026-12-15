@@ -5,7 +5,7 @@ import {icon,img,esc,button,closeButton} from './icons.js'
 import {tradingPartners} from './trade.js'
 import {scheduleVisit,nextVisitDue} from './visits.js'
 import {modeChooser,campaignPanel,chooseRegion,expedition} from './campaign-ui.js'
-import {modes,prepareWorld,newWorld,nextColony,selectCity,settle,advanceSeason,snapshot,switchWorld,restoreSave} from './campaign.js'
+import {modes,prepareWorld,newWorld,nextColony,selectCity,settle,seasonReport,snapshot,switchWorld,restoreSave} from './campaign.js'
 import {openTrade} from './trade-ui.js'
 import {ledger} from './ledger.js'
 import {retreatDuration} from './battle.js'
@@ -76,7 +76,25 @@ function save(){
 }
 function notify(text,ms=3300) {
   const el=$('#toast');el.textContent=text;el.hidden=false
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,ms)
+  clearTimeout(toastTimer)
+  toastTimer=setTimeout(()=>{
+    el.hidden=true
+    toastTimer=setTimeout(showQueued,250)
+  },ms)
+}
+// Show the rest of the season's news one notice at a time, waiting while a
+// report or other dialog covers the city.
+function showQueued(){
+  if(!queued.length)return
+  if(modal.open)toastTimer=setTimeout(showQueued,500)
+  else notify(queued.shift(),5500)
+}
+// A new season's news replaces anything still waiting from the last one,
+// which the chronicle already holds.
+let queued=[]
+function announce(notices){
+  queued=notices.slice(1)
+  if(notices.length)notify(notices[0],5500)
 }
 function chime(melody=[392,523],length=.14,sfx) {
   if(!sound)return
@@ -832,11 +850,11 @@ function frame(now){
       if(g.progress>=seasonLength){
         g.progress-=seasonLength
         const before=project(g)?.phase
-        const msg=advanceSeason(data,sim)
-        if(msg)notify(msg,5500)
-        else if(sim.n('theatre')&&Math.min(sim.luxuries.length,2)>Object.keys(g.luxuries).length){
-          notify('Luxury supplies ran out. Open Trade routes (T) to resupply your villas.',5500)
+        const notices=seasonReport(data,sim)
+        if(sim.n('theatre')&&Math.min(sim.luxuries.length,2)>Object.keys(g.luxuries).length){
+          notices.push('Luxury supplies ran out. Open Trade routes (T) to resupply your villas.')
         }
+        announce(notices)
         const damage=g.militia.loss===g.turn||g.lastQuake?.turn===g.turn
         const {outcome}=g.militia
         if(outcome?.losses&&outcome.turn===g.turn){

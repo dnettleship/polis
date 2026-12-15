@@ -26,7 +26,7 @@ function entries(data){
   data.archives.forEach((world,i)=>list.push({key:'world-'+i,mode:world.mode,region:world.mode==='classic'&&world.games.length>1?null:worldRegion(world),
     summary:worldSummary(world),open:button('resume-'+i,'Resume')}))
   // Autosaves first, then named saves, in the order they were made.
-  return list.sort((a,b)=>a.named-b.named)
+  return list.sort((a,b)=>!!a.named-!!b.named)
 }
 function citySummary(city,label){
   return `<div class="summary"><b>${esc(label||city.name)}</b><br><small>Classic · ${label?esc(city.name)+' · ':''}${regions[city.region].name} · ${date(city)} · ${city.pop} citizens</small></div>`
