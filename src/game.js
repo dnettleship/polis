@@ -1,0 +1,704 @@
+import {cells, key, land, portSite, portSites, regions, line, clamp, foliage, point, random} from './world.js'
+import {specialties,localLife} from './regional.js'
+
+import {wonders,project,buildSeason,siteNearSea,possiblePlots} from './wonders.js'
+import {materials,initMaterials,industry,capacity as storageLimit,mines} from './metals.js'
+
+export const buildings = {
+  ironMine:{name:'Iron mine',n:3,jobs:8,cost:{coins:105,wood:25,stone:10},info:'Only on the marked iron deposits in the outer hills. Produces 12 iron ore per season, or 16 in Cimmeria.'},
+  copperMine:{name:'Copper mine',n:3,jobs:8,cost:{coins:105,wood:25,stone:10},info:'Only on the marked copper deposits in the outer hills. Produces 12 copper ore per season, or 16 in Sicily.'},
+  smelter:{name:'Smelter',n:3,jobs:6,cost:{coins:120,wood:18,stone:20},info:'Choose iron, copper or bronze after building. Each batch uses timber. Import tin to make bronze.'},
+  hall: {name:'Agora', icon:'agora', n:5, info:'The public square holds the city treasury. Roads that reach it distribute goods and services. The Agora cannot burn down.'},
+  fishery: {name:'Fishing wharf', n:2, cost:{coins:70,wood:20}, jobs:4, info:'A coastal fishing fleet brings in 16 food per season. Poseidon’s blessing improves the catch.'},
+  barracks: {name:'Barracks', icon:'palaestra', n:3, cost:{coins:100,wood:20,stone:15}, info:'A palaestra for the citizen militia. Each connected barracks provides six recruitment places. Recruits remain on duty if their barracks is damaged.'},
+  road: {name:'Road', n:1, cost:{coins:2}, info:'Connect buildings to the Agora. Drag to lay a continuous road.'},
+  house: {name:'Housing', n:2, cost:{coins:35,wood:10}, info:'Starts as a shanty for 4. Improve services and plant a garden next door to grow into a noble villa for 18.'},
+  fountain: {name:'Fountain', n:2, cost:{coins:50,stone:12}, info:'Provides fresh water to homes within 9 tiles. Shanties grow into houses.'},
+  physician: {name:'Physician', n:3, cost:{coins:115,wood:20,stone:20}, jobs:4, info:'The iatreion is a Greek physician’s office. Provides healthcare within 9 tiles and helps villas reach the highest level.'},
+  park: {name:'Garden', n:2, cost:{coins:40,wood:5,stone:4}, info:'Plant directly against the side of a home to unlock noble villas. A shared corner does not count. Needs no road.'},
+  farm: {name:'Wheat farm', n:4, cost:{coins:65,wood:18}, jobs:6, info:'Grows 18 food per season before regional effects. Each unit feeds four citizens.'},
+  orchard: {name:'Olive grove', n:3, cost:{coins:65,wood:8}, jobs:4, info:'Produces 5 olives for trade and 6 food each season. Local oil sales earn 8 drachmas.'},
+  granary: {name:'Granary', n:2, cost:{coins:85,wood:24,stone:10}, jobs:2, info:'Stores another 300 food. One protects Sicilian harvests against ash. Two guard against hard winters in Cimmeria.'},
+  timber: {name:'Lumber yard', n:3, cost:{coins:70,stone:5}, jobs:5, info:'Build beside mature trees. Supplies 12 timber each season while a nearby tree or planted grove remains.'},
+  quarry: {name:'Quarry', n:3, cost:{coins:90,wood:18}, jobs:6, info:'Requires a rocky hillside. Supplies 8 marble each season, doubled in Cyrenaica.'},
+  kiln: {name:'Pottery workshop', n:3, cost:{coins:85,wood:15,stone:8}, jobs:4, info:'Makes 5 units of pottery for trade each season. Local sales earn 8 drachmas, or 16 with a connected market.'},
+  yard: {name:'Storage yard', n:3, cost:{coins:75,wood:18,stone:6}, info:'Stores an extra 200 each of timber and marble, plus 100 each of pottery, olives, ores and metals.'},
+  warehouse: {name:'Trade warehouse', n:3, cost:{coins:110,wood:20,stone:12}, info:'Holds four kinds of luxury and 100 of each imported project material. Two guards protect the building and stock during raids. Connect it to the Agora to supply villas.'},
+  market: {name:'Market', n:3, cost:{coins:95,wood:18,stone:10}, jobs:4, info:'Earns 12 drachmas per season, or 24 in Cimmeria. Serves homes within 10 tiles and unlocks resource exchange.'},
+  harbour: {name:'Harbour', n:2, cost:{coins:120,wood:35,stone:16}, jobs:8, info:'Connect to the Agora to trade with other cities. Coastal traffic earns 20 drachmas per season before bonuses.'},
+  theatre: {name:'Theatre', n:4, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Boosts happiness. Stages a play each year once 36 citizens can attend, adding 4 happiness for 8 drachmas a season. With imported luxuries, townhouses become villas.'},
+  gymnasium: {name:'Gymnasium', n:3, cost:{coins:140,wood:20,stone:30}, jobs:4, info:'Send athletes to Olympia every four years. Victories earn prestige, happiness and divine favour.'},
+  beacon: {name:'Lighthouse', n:2, cost:{coins:150,wood:20,stone:40}, jobs:2, info:'Keeps trade and fishing open in sea storms. Each harbour earns 8 extra drachmas with a lit beacon.'},
+  garden: {name:'Sacred grove', icon:'cypress', n:2, cost:{coins:35,wood:5}, info:'A peaceful grove of cypresses. Each of the first five adds 2 happiness.'},
+  remove: {name:'Demolish', n:1, info:'Remove a building or road and recover half its construction cost. The founding Agora is permanent.'}
+}
+for(const [region,def] of Object.entries(specialties))buildings[def.type]={...def,region}
+for(const [type,def] of Object.entries(wonders))buildings[type]={name:def.name,n:def.n,category:'culture',cost:{coins:250},info:def.benefit}
+export const gods={
+  athena:{name:'Athena',gift:'4 timber and 3 marble'},
+  poseidon:{name:'Poseidon',gift:'6 food per wharf and 10 drachmas per harbour'},
+  demeter:{name:'Demeter',gift:'5 food per wheat farm'},
+  apollo:{name:'Apollo',gift:'8 happiness'}
+}
+for(const [id,god] of Object.entries(gods))buildings[id]={name:'Temple of '+god.name,icon:({athena:'hall',poseidon:'poseidon2'})[id]||id,n:4,cost:{coins:160,wood:22,stone:40},info:'At normal favour, grants '+god.gift+' each season. Hold festivals to keep the blessing.'}
+export const coastal=t=>t==='harbour'||t==='fishery'
+// Each connected theatre stages a yearly play once a third of the citizens
+// can fill at least 12 seats in every theatre. While plays are staged they
+// add happiness, and each theatre costs drachmas every season to run them.
+export const playAudience=12,playHappiness=4,playUpkeep=8
+export const playsStaged=(pop,theatres)=>theatres>0&&Math.floor(pop/(3*theatres))>=playAudience
+export const festivalCost={coins:300,food:100}
+export const festivalDuration=4,festivalHappiness=10
+export const festivalPrice=s=>s.wonder==='olympion'?{coins:festivalCost.coins/2,food:festivalCost.food/2}:festivalCost
+// The same calendar advances in a campaign's inactive colonies.
+function currentFestival(g){
+  const event=g.lastFestival
+  if(!event)return
+  const left=event.turn+festivalDuration-g.turn
+  if(left>0)return {...event,left,guests:Math.min(g.pop,40)}
+}
+export function canHoldFestival(g,s,id){
+  const price=festivalPrice(s)
+  return !!(Object.hasOwn(gods,id)&&s.n(id)&&!currentFestival(g)&&g.stock.coins>=price.coins&&g.stock.food>=price.food)
+}
+export function festival(g,s,id){
+  if(!canHoldFestival(g,s,id))return false
+  purchase(g,festivalPrice(s))
+  g.lastFestival={id,turn:g.turn}
+  g.favour[id]=100
+  record(g,'The festival of '+gods[id].name+' began in the Agora. The city celebrates for a year.')
+  return true
+}
+export const prices = {food:2,wood:3,stone:4,pottery:4,olives:3}
+export const cargo = Object.keys(prices)
+export const stocks = ['coins',...cargo]
+export const seasonLength=18
+export const disasterInterval=16
+export const disasterDuration=2
+export const quakeInterval=80
+export function disasterImpact(g,safe){
+  const resource=g.region==='ionia'?'coins':'food'
+  return {resource,percent:safe?10:30,happiness:safe?5:20}
+}
+export const levels=['Shanty','House','Townhouse','Villa','Noble villa']
+export const resourceNames = {coins:'Drachmas',food:'Food',wood:'Timber',stone:'Marble',pottery:'Pottery',olives:'Olives',people:'Citizens',happiness:'Happiness'}
+export function initStock(g){
+  for(const k of cargo)g.stock[k]??=0
+  initMaterials(g)
+}
+export const seasons=['Spring','Summer','Autumn','Winter']
+export function date(g){return seasons[g.turn%4]+', '+(650-Math.floor(g.turn/4)>0?(650-Math.floor(g.turn/4))+' BC':(Math.floor(g.turn/4)-649)+' AD')}
+export const size = b => buildings[b.type].n
+export const center = b => ({i:b.i+(size(b)-1)/2,j:b.j+(size(b)-1)/2})
+export const signature = b=>key(b.i,b.j)
+export function createGame(region='ionia',name=regions[region].city,starter=false,turn=0) {
+  const g={region,name,turn,founded:turn,progress:0,pop:starter?84:16,stage:0,prestige:0,events:[],buildings:[],militia:newMilitia(turn),favour:{},luxuries:{},
+    stock:starter?{coins:1250,food:240,wood:180,stone:95}:{coins:1050,food:150,wood:150,stone:90}}
+  initStock(g)
+  const add=(type,i,j)=>g.buildings.push({type,i,j})
+  function road(i,j,x,y){
+    for(const p of line({i,j},{i:x,j:y})) if(!g.buildings.some(b=>b.i===p.i&&b.j===p.j))add('road',p.i,p.j)
+  }
+  add('hall',-2,-2)
+  road(-3,-3,3,-3);road(-3,3,3,3);road(-3,-3,-3,3);road(3,-3,3,3)
+  if(starter){
+    road(-10,3,14,3);road(3,-14,3,11);road(-8,-4,-8,8);road(-8,8,8,8)
+    road(-1,11,9,11);road(1,11,1,12)
+    road(9,-11,9,4);road(-3,-8,12,-8);road(-3,-8,-3,-3);road(-8,-3,-3,-3)
+    ;[[-7,-2],[-7,0],[-5,0],[-7,4],[-5,4],[4,4],[6,4],[4,6],[6,6],
+      [-2,-7],[0,-7],[4,0],[7,0],[4,-3]].forEach(([a,b])=>add('house',a,b))
+    add('market',-2,4);add('fountain',1,5)
+    add('harbour',1,13);add('timber',-11,-1)
+    add('orchard',4,-7);add('farm',10,-7);add('farm',4,-12)
+    add('garden',0,9);add('warehouse',6,12)
+  } else {
+    add('house',-2,4);add('house',0,4);add('fountain',4,0)
+  }
+  record(g, 'Founding families have arrived in '+name+'.')
+  return g
+}
+export function record(g,message) {
+  g.events.unshift({date:date(g),message})
+  g.events.length=Math.min(g.events.length,20)
+}
+export function neighbours(a,b){
+  const x=Math.abs(center(a).i-center(b).i),y=Math.abs(center(a).j-center(b).j)
+  const d=(size(a)+size(b))/2
+  return Math.max(x,y)===d&&Math.min(x,y)<d
+}
+const adjacent=(b,fn)=>{
+  const n=size(b)
+  for(let d=0;d<n;d++){
+    fn(b.i-1,b.j+d);fn(b.i+n,b.j+d);fn(b.i+d,b.j-1);fn(b.i+d,b.j+n)
+  }
+}
+// Trees under the proposed building will be cleared and cannot supply it.
+const treeOffsets=cells(-2,-2,5).filter(({i,j})=>Math.max(Math.abs(i),Math.abs(j))===2)
+function nearTrees(trees,i,j){
+  return treeOffsets.some(p=>trees.has(key(i+1+p.i,j+1+p.j)))
+}
+function onHillside(region,i,j){
+  return regions[region].hills.some(([a,b])=>(a-i-1)**2+(b-j-1)**2<=20)
+}
+// Only selected outer hills contain ore. Each resource has its own deposits.
+export function deposits(region,type){
+  const indices=type==='ironMine'?(region==='cimmeria'?[0,4,6]:[0,4]):
+    (region==='sicily'?[1,5,7]:[1,5])
+  return indices.map(i=>regions[region].hills[i])
+}
+export function depositIndex(region,type,i,j){
+  return deposits(region,type).findIndex(([a,b])=>(a-i-1)**2+(b-j-1)**2<=16)
+}
+// Use the same terrain rules for the overlay, the build preview and the actual purchase.
+export function sites(g,s,type){
+  let candidates=[]
+  if(wonders[type])candidates=possiblePlots(g.region,type)
+  if(mines.includes(type))for(const [i,j] of deposits(g.region,type))candidates.push(...cells(i-5,j-5,9))
+  if(coastal(type))candidates=portSites(g.region)
+  if(type==='quarry')for(const [i,j] of regions[g.region].hills)candidates.push(...cells(i-5,j-5,9))
+  if(type==='timber')for(const tree of s.trees.values()){
+    for(const p of treeOffsets)candidates.push({i:tree.i-1-p.i,j:tree.j-1-p.j})
+  }
+  const seen=new Set(),choices=[]
+  for(const {i,j} of candidates){
+    const k=key(i,j)
+    if(seen.has(k))continue
+    seen.add(k)
+    if(mines.includes(type)&&depositIndex(g.region,type,i,j)<0)continue
+    if(type==='quarry'&&!onHillside(g.region,i,j))continue
+    const n=buildings[type].n
+    if(cells(i,j,n).some(p=>s.occ.has(signature(p))||!coastal(type)&&!land(g.region,p.i,p.j)))continue
+    choices.push({i,j,...point(i+(n-1)/2,j+(n-1)/2)})
+  }
+  return choices
+}
+// Flood the road network from every Agora entrance. Buildings never relay a connection.
+export function analyse(g) {
+  let occ=new Map(),roads=new Map(),live=new Set(),queue=[],counts={}
+  for(const b of g.buildings) {
+    for(const p of cells(b.i,b.j,size(b))) occ.set(signature(p),b)
+    if(b.type==='road')roads.set(signature(b),b)
+  }
+  const scenery=foliage(g.region).filter(o=>!occ.has(signature(o)))
+  const trees=new Map(),idle=new Set()
+  for(const o of scenery)if(o.name==='pine'||o.name==='cypress'||(o.name==='olive'&&o.w>=24))trees.set(signature(o),o)
+  for(const b of g.buildings)if(!b.burned&&(b.type==='garden'||b.type==='orchard')){
+    for(const p of cells(b.i,b.j,size(b)))trees.set(signature(p),p)
+  }
+  function visit(i,j) {
+    const b=roads.get(key(i,j))
+    if(b&&!live.has(b)){live.add(b);queue.push(b)}
+  }
+  adjacent(g.buildings[0],visit)
+  for(const b of queue) adjacent(b,visit)
+  let jobs=0
+  for(const b of g.buildings){
+    if(b.type==='road'||b.burned)continue
+    if(b.type==='hall'||b.type==='park')live.add(b)
+    adjacent(b,(i,j)=>{if(live.has(roads.get(key(i,j)))) live.add(b)})
+    if(b.type==='timber'&&!nearTrees(trees,b.i,b.j)){
+      idle.add(b);live.delete(b)
+    }
+    if(live.has(b)){
+      counts[b.type]=(counts[b.type]||0)+1
+      jobs+=buildings[b.type].jobs||0
+    }
+  }
+  const n=t=>counts[t]||0
+  const monument=project(g),wonder=monument?.dedicated?monument.type:null
+  const productivity=wonder==='library'?1.25:1
+  const luxuryCapacity=4*n('warehouse')
+  const luxuries=Object.keys(g.luxuries||{}).slice(0,luxuryCapacity)
+  const festival=currentFestival(g)
+  const blessing=id=>!n(id)?0:festival?.id===id?3:g.favour[id]>=80?2:g.favour[id]<25?-1:1
+  const near=(b,t,d)=>g.buildings.some(a=>a.type===t&&live.has(a)&&Math.hypot(center(a).i-center(b).i,center(a).j-center(b).j)<=d)
+  // A proposed home receives the same services as a built one on this plot.
+  function housingAt(b,connected){
+    const wet=near(b,'fountain',9),market=near(b,'market',10),care=near(b,'physician',9)
+    const park=g.buildings.some(a=>a.type==='park'&&live.has(a)&&neighbours(a,b))
+    const level=!connected||!wet?0:!market?1:!n('theatre')||!luxuries.length?2:!care||!park||luxuries.length<2?3:4
+    const max=connected?[4,8,12,14,18][level]:0
+    return {wet,market,care,park,max,level}
+  }
+  let homes=new Map(),capacity=0,water=0,trade=0,health=0,nobles=0
+  for(const b of g.buildings)if(b.type==='house'){
+    const home=housingAt(b,live.has(b))
+    homes.set(b,home)
+    const {max,wet,market,care,level}=home
+    if(max){capacity+=max;water+=+wet;trade+=+market;health+=+care;nobles+=+(level===4)}
+  }
+  const region=regions[g.region],safe=n(region.guard)>=(region.needed||1)||g.region==='ionia'&&wonder==='pharos'
+  const first=region.firstEvent??12
+  // Keep the first regional date, then return in the same season every four years.
+  const phase=(g.turn-first)%disasterInterval
+  const until=g.turn<first?first-g.turn:disasterInterval-phase
+  const weatherLeft=g.turn<first?0:Math.max(0,disasterDuration-phase)
+  const weather=weatherLeft>0
+  const danger=weather&&!safe
+  const local=localLife(g,n,weather,until)
+  const staff=Math.min(1,g.pop/Math.max(1,jobs))
+  const farmYield=g.region==='sicily'&&danger?0:(g.region==='sicily'?27:18)+5*blessing('demeter')
+  const foodFactor=danger&&g.region==='cyrene'?.25:1
+  const storm=danger&&g.region==='ionia'
+  const maritime=wonder==='pharos'?1.5:wonder==='colossus'?1.3:1
+  const portProfit=storm?0:Math.round(maritime*((g.region==='ionia'?30:20)+(n('beacon')?8:0)+10*blessing('poseidon')))
+  const catchSize=storm?0:16+6*blessing('poseidon')
+  const fishing=catchSize*n('fishery')
+  const yieldFood=Math.floor(staff*((farmYield*n('farm')+6*n('orchard'))*foodFactor+fishing+local.food))
+  const meals=Math.ceil(g.pop/4)*(danger&&g.region==='cimmeria'?3:1)
+  const marketProfit=g.region==='cimmeria'?24:12
+  const potteryProfit=n('market')?16:8
+  const plays=playsStaged(g.pop,n('theatre')),playCost=plays?playUpkeep*n('theatre'):0
+  const delta={
+    coins:-playCost+12+Math.floor(g.pop/6)+Math.floor(staff*(portProfit*n('harbour')+marketProfit*n('market')+8*n('orchard')*foodFactor+potteryProfit*n('kiln')+local.coins)),
+    food:4+yieldFood-meals,
+    wood:Math.max(0,3+Math.floor(staff*12*n('timber')*productivity)+4*blessing('athena')),
+    stone:Math.max(0,2+Math.floor(staff*(g.region==='cyrene'?16:8)*n('quarry')*productivity)+3*blessing('athena')),
+    pottery:Math.floor(staff*5*n('kiln')),
+    olives:Math.floor(staff*5*n('orchard')*foodFactor)
+  }
+  const workshops=industry(g,{n,staff,delta,live},productivity)
+  const capacityByResource={food:300+300*n('granary'),wood:200+200*n('yard'),stone:150+200*n('yard'),
+    pottery:100+100*n('yard'),olives:100+100*n('yard')}
+  // Losing access to a store pauses deliveries. Existing goods remain available to spend.
+  const storedDelta={...delta}
+  for(const r in capacityByResource){
+    storedDelta[r]=clamp(delta[r],-g.stock[r],Math.max(0,capacityByResource[r]-g.stock[r]))
+  }
+  for(const r in materials)storedDelta[r]=clamp(delta[r],-g.stock[r],Math.max(0,storageLimit({n},r)-g.stock[r]))
+  const rations=g.stock.food+delta.food>=0
+  const luxuryBonus=Math.min(12,3*luxuries.length)
+  const olympicBonus=g.lastGames&&g.turn<g.lastGames.turn+4?g.lastGames.wins*prize.happiness:0
+  const morale=clamp(51+(wonder==='colossus'?5:0)+luxuryBonus+local.happiness+olympicBonus+(festival?festivalHappiness:0)+(plays?playHappiness:0)+8*blessing('apollo')+Math.round((20*water+12*trade+5*health)/Math.max(1,n('house')))
+    +Math.min(10,n('theatre')*10)+Math.min(10,n('garden')*2)-(rations?0:42),0,100)
+  const happiness=Math.max(0,morale-(weather?disasterImpact(g,safe).happiness:0))
+  const growth=!rations?-Math.min(8,Math.ceil(g.pop/8)):g.pop>capacity?-Math.min(g.pop-capacity,6):
+    danger?0:Math.min(capacity-g.pop,happiness>=80?6:happiness>=65?4:2)
+  return {occ,roads,live,queue,scenery,trees,idle,n,jobs,staff,homes,housingAt,capacity,water,trade,health,nobles,happiness,luxuries,luxuryCapacity,luxuryBonus,delta,capacityByResource,storedDelta,meals,rations,
+    growth:Math.max(4-g.pop,growth),plays,playCost,safe,danger,weather,weatherLeft,until,portProfit,farmYield,catchSize,blessing,local,workshops,wonder,olympicBonus,festival}
+}
+export function mission(g,s) {
+  if(g.stage===5)return {title:'The Age of Heroes',goals:[['Reach 500 citizens',g.pop,500],['Reach 85% happiness',s.happiness,85],['Dedicate a wonder',0,1]]}
+  const count=(t,v=1)=>[s.n(t),v]
+  const population=v=>['Reach '+v+' citizens',g.pop,v]
+  return [
+    {title:'A New Colony',gold:150,goals:[['Connect a harbour',...count('harbour')],['Build a granary',...count('granary')],population(150)]},
+    {title:'Local Industry',gold:240,goals:[['Open a lumber yard',...count('timber')],['Open a quarry',...count('quarry')],['Plant two olive groves',...count('orchard',2)]]},
+    {title:'Civic Life',gold:300,goals:[['Develop a noble villa',s.nobles,1],['Supply water to 12 homes',s.water,12],['Reach 90% happiness',s.happiness,90]]},
+    {title:'A Maritime Power',gold:500,goals:[['Light a lighthouse',...count('beacon')],['Connect two harbours',...count('harbour',2)],population(250)]},
+    {title:'A Thriving Polis',gold:1000,goals:[population(400),['Store 500 food',g.stock.food,500],['Reach 95% happiness',s.happiness,95]]}
+  ][g.stage]
+}
+export function complete(g,s) {
+  if(g.stage>=5)return // The last chapter ends at a player-led dedication.
+  const m=mission(g,s)
+  if(m&&m.goals.every(([,x,y])=>x>=y)){
+    g.stock.coins+=m.gold;g.stage++
+    const msg=m.title+' complete! +'+m.gold+' drachmas'
+    record(g,msg)
+    return msg
+  }
+}
+// All colonies use the same four-year calendar, even when founded mid-cycle.
+export const prize={prestige:10,happiness:5,favour:15}
+export const entryCost=count=>({coins:40*count,food:10*count})
+const olympiad=4*seasons.length
+export const nextGames=g=>g.turn+olympiad-g.turn%olympiad
+const athletes=['Ariston','Milon','Lykos','Damon','Kleon','Theron','Nikon','Philon','Doros','Iason','Leon','Glaukos']
+export function olympicTeam(g){
+  const turn=nextGames(g),training=Math.min(8,turn-g.turn)
+  const index=turn/olympiad-1+Object.keys(regions).indexOf(g.region)
+  // Each generation has a different strongest event.
+  return ['runner','discus'].map((image,i)=>({
+    image,event:i?'Discus':'Footrace',name:athletes[(index*2+i)%athletes.length],
+    chance:i===index%2?20+10*training:25+5*training
+  }))
+}
+export function sendAthletes(g,s,entries){
+  if(g.delegation||!s.n('gymnasium'))return false
+  const team=olympicTeam(g).filter(a=>entries.includes(a.image))
+  if(!team.length||team.length!==entries.length||!purchase(g,entryCost(team.length)))return false
+  g.delegation={turn:nextGames(g),team}
+  record(g,team.map(a=>a.name).join(' and ')+' left for the Olympic Games in '+date(g.delegation)+'.')
+  return true
+}
+export function resolveGames(g){
+  if(!g.turn||g.turn%olympiad||g.lastGames?.turn===g.turn)return
+  if(!g.delegation){
+    record(g,'The Olympic Games opened at Olympia. Send a team from a gymnasium under Culture for the next Games.')
+    return
+  }
+  if(g.delegation.turn!==g.turn)return
+  // Roll per event, independent of the other entry and stable across reloads.
+  const roll=random(g.turn*7919+Object.keys(regions).indexOf(g.region)*104729)
+  const draws={runner:roll(),discus:roll()}
+  const team=g.delegation.team.map(a=>({...a,won:draws[a.image]*100<a.chance}))
+  const winners=team.filter(a=>a.won),wins=winners.length
+  g.lastGames={turn:g.turn,team,wins}
+  delete g.delegation
+  if(wins){
+    g.prestige+=wins*prize.prestige
+    for(const id in gods)g.favour[id]=Math.min(100,(g.favour[id]??60)+wins*prize.favour)
+  }
+  const message=wins?'Olympic victory! '+winners.map(a=>a.name+' ('+a.event+')').join(' and ')+
+    ' won +'+wins*prize.prestige+' prestige, +'+wins*prize.happiness+' happiness for a year and +'+wins*prize.favour+' favour with each god.':
+    'Olympic Games · '+team.map(a=>a.name).join(' and ')+' returned from Olympia without a wreath.'
+  record(g,message)
+  return message
+}
+// Charge the initial loss just once. Building protection during the event
+// can restore production but cannot retroactively recover lost stores.
+function regionalDisaster(g,s){
+  const {resource,percent}=disasterImpact(g,s.safe)
+  const lost=Math.ceil(g.stock[resource]*percent/100)
+  g.stock[resource]-=lost
+  g.lastDisaster={turn:g.turn,resource,percent,lost,pending:true}
+  const r=regions[g.region]
+  return r.event+'! Lost '+lost+' '+resourceNames[resource].toLowerCase()+'. '+(s.safe?r.shield:r.risk)
+}
+
+function earthquake(g,s){
+  const targets=g.buildings.filter(b=>!b.burned&&!wonders[b.type]&&!['road','hall','park','garden'].includes(b.type))
+  const count=Math.min(targets.length,Math.max(2,Math.ceil(targets.length*.15)))
+  const draw=random(g.turn*1031+targets.length)
+  const types=[]
+  for(let i=0;i<count;i++){
+    const [b]=targets.splice(Math.floor(draw()*targets.length),1)
+    ruin(b,g.turn,s)
+    b.quake=true
+    types.push(b.type)
+  }
+  g.lastQuake={turn:g.turn,types,pending:true}
+  return 'Earthquake! '+(count?count+(count===1?' building collapsed.':' buildings collapsed.'):'All buildings survived.')
+}
+
+export function step(g,s=analyse(g),deliveries) {
+  // An unattended season can advance without opening its report (simulations,
+  // imported saves). Never present an expired forecast as a new emergency.
+  if(g.lastDisaster?.pending)delete g.lastDisaster.pending
+  if(g.lastQuake?.pending)delete g.lastQuake.pending
+  for(const [r,v] of Object.entries(s.storedDelta))g.stock[r]+=v
+  const progress=buildSeason(g,s)
+  for(const id of s.luxuries)if(--g.luxuries[id]<=0)delete g.luxuries[id]
+  g.pop+=s.growth;g.turn++
+  let msg
+  for(const id in gods)if(s.n(id)){
+    const old=g.favour[id]??60
+    g.favour[id]=clamp(old+(s.wonder==='olympion'?2:-3),0,100)
+    if(old>=35&&g.favour[id]<35)msg=gods[id].name+' is losing favour. Hold a festival under Temples.'
+  }
+  const games=resolveGames(g)
+  if(games&&g.lastGames.wins)msg=undefined
+  const r=regions[g.region]
+  if(s.until===1)msg=regionalDisaster(g,s)
+  else if(s.until===3&&!s.safe)msg=r.event+' expected in two seasons. '+r.shield
+  else if(s.weatherLeft===1&&s.danger)msg='The '+r.event.toLowerCase()+' has passed.'
+  else if(!s.rations&&g.turn%4===0)msg='Food shortage! Build farms or buy food at the market.'
+  else if(!msg&&!g.delegation&&s.n('gymnasium')&&nextGames(g)-g.turn===8)
+    msg='Two years until the Olympic Games. Send athletes now for a full training camp.'
+  if(msg)record(g,msg)
+  const raid=advanceRaid(g,s)
+  if(g.turn%quakeInterval===0){
+    msg=earthquake(g,s)
+    record(g,msg)
+  }
+  // Continuous trade can replace expiring luxuries in this very season.
+  // Check the villas only once deliveries and damage are both known.
+  deliveries?.()
+  const dismissal=reconcileCavalry(g)
+  const result=g.militia.outcome
+  if(dismissal&&result?.losses&&result.turn===g.turn)result.dismissal=dismissal
+  if(!raid&&!msg&&g.region==='cyrene'&&g.turn%4===0){
+    msg='The Libyan horse fair has opened at the Agora.'
+    record(g,msg)
+  }
+  if(progress)record(g,progress)
+  return raid||progress||games||msg||dismissal
+}
+export function costFor(type,amount=1){
+  return Object.fromEntries(Object.entries(buildings[type].cost||{}).map(([r,c])=>[r,c*amount]))
+}
+export function plan(g,s,type,start,end=start) {
+  const {i,j}=start
+  if(type==='remove'){
+    const target=s.occ.get(key(i,j))
+    return {type,target,tiles:target?cells(target.i,target.j,size(target)):[start],
+      error:!target?'Choose a building or road':target.type==='hall'?'The founding Agora is permanent':wonders[target.type]?'Manage this site under Wonders':null}
+  }
+  const isRoad=type==='road'
+  const tiles=isRoad?line(start,end).filter(p=>!s.roads.has(signature(p))):cells(i,j,buildings[type].n)
+  const cost=costFor(type,isRoad?tiles.length:1)
+  const missing=Object.keys(cost).filter(r=>cost[r]>g.stock[r])
+  let error
+  if(!tiles.length)error='Road already built'
+  else if(wonders[type]&&project(g))error='One wonder per colony'
+  else if(wonders[type]&&g.stage!==5)error='Finish the first five chapters to build a wonder'
+  else if(wonders[type]?.coast&&!siteNearSea(g.region,i,j,buildings[type].n))error='Choose a site beside the sea'
+  else if(mines.includes(type)&&depositIndex(g.region,type,i,j)<0)error='Choose a marked '+(type==='ironMine'?'iron':'copper')+' deposit in the outer hills'
+  else if(buildings[type].region&&type!==s.local.type)error='Only available in '+regions[buildings[type].region].name
+  else if(type===s.local.type&&g.buildings.some(b=>b.type===type))error='Only one '+buildings[type].name.toLowerCase()+' per colony'
+  else if(coastal(type)&&!portSite(g.region,i,j))error='Choose a highlighted beach'
+  else if(gods[type]&&g.buildings.some(b=>b.type===type))error='This deity already has a temple'
+  else if(type==='quarry'&&!onHillside(g.region,i,j))error='Quarries need a rocky hillside'
+  else if(type==='timber'&&!nearTrees(s.trees,i,j))error='Leave mature trees beside the yard'
+  else if(!coastal(type)&&tiles.some(p=>!land(g.region,p.i,p.j)))error='Choose open land'
+  else if(tiles.some(p=>s.occ.has(signature(p))))error='This space is occupied'
+  else if(missing.length)error='Need more '+missing.map(r=>resourceNames[r].toLowerCase()).join(' and ')
+  let connected=type==='park'
+  if(!isRoad)adjacent({i,j,type},(a,b)=>{if(s.live.has(s.roads.get(key(a,b))))connected=true})
+  const proposal={type,tiles,i,j,cost,error,detached:!isRoad&&!connected}
+  if(type==='house')proposal.level=s.housingAt(proposal,connected).level
+  return proposal
+}
+export function apply(g,p) {
+  if(p.error)return
+  if(p.type==='remove'){
+    const idx=g.buildings.indexOf(p.target)
+    if(idx<=0)return
+    g.buildings.splice(idx,1)
+    if(!p.target.burned)for(const [r,c] of Object.entries(costFor(p.target.type)))g.stock[r]+=Math.floor(c/2)
+    reconcileCavalry(g)
+  } else {
+    if(gods[p.type])g.favour[p.type]??=60
+    for(const [r,c] of Object.entries(p.cost))g.stock[r]-=c
+    if(p.type==='road')g.buildings.push(...p.tiles.map(({i,j})=>({type:'road',i,j})))
+    else if(wonders[p.type])g.buildings.push({type:p.type,i:p.i,j:p.j,phase:0,delivered:{},work:0,started:g.turn})
+    else g.buildings.push({type:p.type,i:p.i,j:p.j})
+  }
+}
+export function exchange(g,s,r,buy) {
+  if(!s.n('market')||!prices[r])return false
+  const amount=buy?10:-10,price=prices[r]*amount*(buy?1:.5)
+  if(g.stock.coins<price||g.stock[r]+amount<0||(buy&&g.stock[r]+amount>s.capacityByResource[r]))return false
+  g.stock[r]+=amount
+  g.stock.coins-=price
+  return true
+}
+
+export const bands={
+  ionia:{name:'Maeander Reavers',image:'raider0',target:'coins',hoplite:6,peltast:3,melee:'sabre',ranged:'dart',share:.33},
+  sicily:{name:'Etna Hill Clans',image:'raider1',target:'stone',hoplite:5,peltast:4,melee:'axe',ranged:'dart',share:.25},
+  cyrene:{name:'Red Dune Raiders',image:'raider2',target:'food',hoplite:4,peltast:5,melee:'sabre',ranged:'dart',share:.5},
+  cimmeria:{name:'Steppe Riders',image:'raider3',target:'wood',hoplite:4,peltast:6,melee:'sabre',ranged:'bow',share:.45}
+}
+export const units={hoplite:{coins:65,wood:6,iron:5},peltast:{coins:45,wood:8},cavalry:{coins:400,iron:10}}
+const unitKeys=Object.keys(units)
+export const militiaSize=m=>m.hoplite+m.peltast+(m.cavalry||0)
+export const unitPower=(band,key)=>key==='cavalry'?12:band[key]
+export const fortuneLimit=10
+const strength=(band,m)=>unitKeys.reduce((n,key)=>n+unitPower(band,key)*m[key],0)
+export function newMilitia(turn=0){
+  return {hoplite:0,peltast:0,cavalry:0,price:150,peace:0,next:turn+10,wave:0,attacking:false,last:''}
+}
+export const raiderCount=force=>Math.max(1,Math.ceil(force/2))
+export function raiderRoles(band,n){
+  const ranged=n<2?0:clamp(Math.round(n*band.share),1,n-1)
+  return {melee:n-ranged,ranged}
+}
+// Defence is scored on everyone who mustered. Casualties already shown in
+// the field are absent from the live roster and still count in the report.
+function muster(m){
+  return Object.fromEntries(unitKeys.map(k=>[k,(m[k]||0)+(m.rangedLosses?.[k]||0)]))
+}
+export function defence(g,s=analyse(g)){
+  const m=g.militia,band=bands[g.region],total=militiaSize(m)
+  const cap=Math.max(4,Math.floor(g.pop/6)),limit=Math.min(s.n('barracks')*6,cap)
+  const power=strength(band,muster(m))
+  const force=m.force??Math.min(4*cap,10+Math.floor(g.pop/23)+m.wave*3)
+  const close=power*(100-fortuneLimit)<force*100&&power*(100+fortuneLimit)>=force*100
+  return {band,total,limit,cavalryLimit:s.nobles,power,force,close,raiders:raiderCount(force),remaining:m.next-g.turn,peace:Math.max(0,m.peace-g.turn)}
+}
+// A pure forecast lets the renderer show the same losses as an unwatched
+// raid. Late reinforcements can change the outcome, never undo a volley.
+export function raidResult(g,force=g.militia.force??defence(g).force){
+  const m=g.militia,band=bands[g.region],start=muster(m)
+  const total=militiaSize(start),power=strength(band,start)
+  const raiders=raiderCount(force),wave=m.wave
+  // Old raids already in progress keep their original odds. Only the arrival
+  // of a new band rolls fortune, never drawing a frame or opening a save.
+  const fortune=m.fortune??0
+  const effective=power*(100+fortune)/100
+  const won=effective>=force
+  const losses={hoplite:0,peltast:0,cavalry:0,raiders:0}
+  if(total&&force>0){
+    // Fortune can change which side prevails. Use the actual balance of
+    // forces for the scale of losses within that outcome.
+    const ratio=power/force
+    const lost=won?Math.min(total-1,Math.round(total*.28/(ratio*ratio))):
+      Math.max(1,Math.round(total*(.8-.4*ratio)))
+    // Rotate fractional losses across raids. Start mixed cavalry forces
+    // halfway through the rotation so a lone rider is not always lost first.
+    const offset=(wave+(start.cavalry?Math.floor(total/2):0))%total
+    let assigned=0,people=0
+    for(const k of unitKeys){
+      people+=start[k]
+      const share=Math.floor((lost*people+offset)/total)
+      losses[k]=share-assigned
+      assigned=share
+    }
+    losses.raiders=won?Math.min(raiders,Math.ceil(raiders*(1-.5/ratio))):
+      Math.min(raiders-1,Math.max(1,Math.round(raiders*.4*ratio)))
+  }
+  const roles=raiderRoles(band,raiders)
+  const hits=Math.min(roles.ranged,Math.max(0,total-1),Math.ceil(militiaSize(losses)/2))
+  const front=Math.min(hits,losses.hoplite)
+  const light=Math.min(hits-front,losses.peltast)
+  const volley=m.volley?{cavalry:0,...m.volley}:{
+    hoplite:front,peltast:light,cavalry:hits-front-light,
+    raiders:Math.min(start.peltast,roles.melee,Math.ceil(losses.raiders/2))
+  }
+  for(const k of Object.keys(losses))losses[k]=Math.max(losses[k],volley[k])
+  return {kind:won?'victory':'loss',turn:g.turn,progress:0,gold:0,force,raiders,power,fortune,...start,losses,volley}
+}
+
+export const impacts=[.38,.51]
+export function raidProgress(g){
+  const offset=g.militia.raidOffset||0
+  return offset+(1-offset)*g.progress/seasonLength
+}
+export function volleyLossesAt(volley,f){
+  if(!volley||f<impacts[0])return {hoplite:0,peltast:0,cavalry:0,raiders:0}
+  if(f>=impacts[1])return volley
+  // The last peltast must finish the second throw before leaving the field.
+  return {hoplite:Math.ceil(volley.hoplite/2),peltast:Math.floor(volley.peltast/2),cavalry:Math.floor((volley.cavalry||0)/2),raiders:Math.ceil(volley.raiders/2)}
+}
+export function advanceVolleys(g){
+  const m=g.militia
+  if(!m.attacking||m.rangedLosses?.complete)return false
+  const f=raidProgress(g)
+  if(f<impacts[0])return false
+  if(m.rangedLosses&&f<impacts[1])return false
+  m.volley??=raidResult(g).volley
+  const loss=volleyLossesAt(m.volley,f)
+  for(const k of unitKeys)m[k]=(m[k]||0)-(loss[k]||0)+(m.rangedLosses?.[k]||0)
+  if(m.sponsors)m.sponsors.length=m.cavalry
+  m.rangedLosses={...loss,complete:f>=impacts[1]}
+  return true
+}
+function endAttack(m){
+  m.attacking=false
+  delete m.raidOffset
+  delete m.force
+  delete m.fortune
+  delete m.volley
+  delete m.rangedLosses
+}
+function purchase(g,cost){
+  if(!Object.entries(cost).every(([r,v])=>g.stock[r]>=v))return false
+  for(const [r,v] of Object.entries(cost))g.stock[r]-=v
+  return true
+}
+export function canRecruit(g,d,unit){
+  return unitKeys.includes(unit)&&d.total<d.limit&&
+    (unit!=='cavalry'||(g.militia.cavalry||0)<d.cavalryLimit)&&
+    Object.entries(units[unit]).every(([r,n])=>g.stock[r]>=n)
+}
+function noblePlots(s){
+  return [...s.homes].filter(([,home])=>home.level===4).map(([b])=>signature(b))
+}
+// A rider belongs to a specific villa. A vacant place at a different villa
+// cannot keep that rider on duty when their own household downgrades.
+export function reconcileCavalry(g){
+  const m=g.militia
+  if(!m.cavalry)return
+  const plots=noblePlots(analyse(g))
+  const previous=m.sponsors??plots.slice(0,m.cavalry)
+  m.sponsors=previous.filter(id=>plots.includes(id))
+  const released=m.cavalry-m.sponsors.length
+  if(!released)return
+  m.cavalry=m.sponsors.length
+  // A rider who just stood down cannot be lost in a pending volley.
+  if(m.volley)m.volley.cavalry=Math.min(m.volley.cavalry||0,m.cavalry+(m.rangedLosses?.cavalry||0))
+  const message=released===1?'One cavalryman stood down after his villa lost noble status.':
+    released+' cavalrymen stood down after their villas lost noble status.'
+  record(g,message)
+  return message
+}
+export function recruit(g,unit){
+  const s=analyse(g),d=defence(g,s)
+  if(!canRecruit(g,d,unit)||!purchase(g,units[unit]))return false
+  if(unit==='cavalry'){
+    const plots=noblePlots(s),sponsors=g.militia.sponsors??=plots.slice(0,g.militia.cavalry||0)
+    sponsors.push(plots.find(id=>!sponsors.includes(id)))
+  }
+  g.militia[unit]=(g.militia[unit]||0)+1
+  return true
+}
+export function tribute(g){
+  const m=g.militia
+  if(m.peace>g.turn||!purchase(g,{coins:m.price}))return false
+  m.last='Paid '+m.price+' drachmas to the '+bands[g.region].name+' for four years of peace.'
+  record(g,m.last)
+  if(m.attacking)m.outcome={kind:'tribute',turn:g.turn,progress:g.progress,gold:m.price,force:m.force,raiders:raiderCount(m.force),...muster(m),volley:m.rangedLosses}
+  m.price=Math.ceil(m.price*1.5)
+  endAttack(m)
+  m.next=m.peace=g.turn+16
+  return true
+}
+// The saved "burned" turn marks a repairable ruin, regardless of cause.
+function ruin(b,turn,s){
+  if(b.type==='house')b.oldLevel=s.homes.get(b).level
+  b.burned=turn
+}
+function advanceRaid(g,s){
+  const d=defence(g,s),m=g.militia
+  let message
+  if(m.attacking){
+    const result=m.outcome=raidResult(g,d.force)
+    const losses=result.losses
+    for(const k of unitKeys)m[k]=result[k]-losses[k]
+    if(m.sponsors)m.sponsors.length=m.cavalry
+    if(result.kind==='victory'){
+      message='The militia repelled the '+d.band.name+'. The city is safe.'
+    }else{
+      // Keep the original losses available after repairs and later deliveries.
+      const loot=[]
+      result.stolen={}
+      for(const r of stocks){
+        const stolen=Math.ceil(g.stock[r]*(r===d.band.target?.43:.18))
+        result.stolen[r]=stolen
+        g.stock[r]-=stolen
+        if(r==='coins')result.gold=stolen
+        if(stolen)loot.push(stolen+' '+resourceNames[r].toLowerCase())
+      }
+      const exposed=Object.keys(g.luxuries||{}).slice(s.luxuryCapacity)
+      result.luxuriesLost=exposed.length
+      for(const id of exposed)delete g.luxuries[id]
+      if(exposed.length)loot.push('unguarded luxury goods')
+      const targets=g.buildings.filter(b=>!b.burned&&!wonders[b.type]&&!['road','hall','park','garden'].includes(b.type)&&!(b.type==='warehouse'&&s.live.has(b)))
+      const count=Math.min(targets.length,Math.max(3,Math.ceil(targets.length*.36)))
+      result.burned=count
+      for(let k=0;k<count;k++){
+        const idx=(g.turn*31+k*67)%targets.length
+        ruin(targets.splice(idx,1)[0],g.turn,s)
+      }
+      message=d.band.name+' burned '+count+' buildings and fled'+(loot.length?' with '+loot.join(', '):'')+'. The Agora survived.'
+      m.loss=g.turn
+    }
+    message+=' Casualties · Militia '+militiaSize(losses)+' · Raiders '+losses.raiders+'.'
+    endAttack(m)
+    m.last=message;m.next=g.turn+12;m.wave++
+  }else if(d.remaining<=0){
+    m.attacking=true;m.force=d.force
+    // Equal chances of a positive or negative swing, with no tie at parity.
+    const roll=Math.floor(Math.random()*2*fortuneLimit)-fortuneLimit
+    m.fortune=roll<0?roll:roll+1
+    message=d.band.name+' are here! Recruit militia or pay tribute before next season.'
+  }else if(d.remaining===3){
+    message=d.band.name+' approach. Open Defence to prepare.'
+  }
+  if(message)record(g,message)
+  return message
+}
+export function repairCost(list){
+  const cost={}
+  for(const b of list)if(b.burned)for(const [r,n] of Object.entries(buildings[b.type].cost)){
+    cost[r]=(cost[r]||0)+Math.ceil(n/2)
+  }
+  return cost
+}
+export function repair(g,list){
+  if(!purchase(g,repairCost(list)))return false
+  for(const b of list){delete b.burned;delete b.oldLevel;delete b.quake}
+  return true
+}

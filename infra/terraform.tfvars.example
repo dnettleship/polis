@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars and edit. Every setting is optional.
+
+# aws_region   = "eu-west-2"
+# project_name = "polis"
+# price_class  = "PriceClass_100"   # only used when pricing_plan_tier = null
+# pricing_plan_tier        = "FREE"  # FREE, PRO, BUSINESS, PREMIUM or null
+# rate_limit_per_5_minutes = 50
+
+# To serve the game from your own domain, give the domain and the Route 53
+# hosted zone that holds it. Terraform issues and validates the certificate.
+# domain_name    = "polis.example.com"
+# hosted_zone_id = "Z0123456789ABCDEFGHIJ"

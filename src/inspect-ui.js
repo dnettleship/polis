@@ -1,0 +1,69 @@
+import {buildings,levels,gods,nextGames,date,resourceNames,repairCost,signature} from './game.js'
+import {wonders} from './wonders.js'
+import {mines} from './metals.js'
+import {thoughts} from './people.js'
+import {voiceLine} from './voices.js'
+import {facing} from './view.js'
+import {homeSprite} from './render.js'
+import {smelterControls,siteInfo} from './wonder-ui.js'
+import {icon,img,esc,button,closeButton} from './icons.js'
+import {localYield} from './city-ui.js'
+
+const fmt=n=>n.toLocaleString('en-US')
+
+// The side panel for a selected walker or building.
+export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
+  if(selected.k!==undefined){
+    const p=scene.walking?.find(o=>o.k===selected.k)||selected
+    const mood=thoughts(g,sim,p),line=voiceLine(p)
+    const language={Egyptian:'egy-Latn',Etruscan:'ett-Latn',Punic:'xpu-Latn'}[p.tongue]||'grc'
+    return `${closeButton('deselect')}<div class="person">${img(p.image)}<div><h3>${p.name}</h3><small>${esc(p.job)} · ${mood.feeling}</small></div></div>
+      ${line?`<p class="voice-line" lang="${language}">${esc(line[0])}<small lang="en">${p.origin?p.tongue+' · ':''}${esc(line[2])}</small></p>`:''}
+      <h4>${p.festival?'Festival of '+gods[p.festival].name+' · ':p.visitor?sim.local.title+' · ':''}${p.place}</h4><p id="activity">${mood.activity}</p>
+      ${p.visitor&&sim.local.verse?`<h4>This season’s verse</h4><p>${sim.local.story}</p>`:`<h4>${p.origin?'On trade':p.festival?'At the festival':p.visitor?'On the visit':'On the ruler'}</h4><p>“${mood.opinion}”</p>`}
+      <div class="actions">${p.origin?button('speak','Talk again',true)+button('locate','Find trader')+button('visit','See harbour'):p.festival?button('next-guest','Next guest',true)+button('visit-festival','See Agora'):button('locate',p.visitor?'Find visitor':'Find citizen',true)+button('visit',p.visitor?'See '+p.place:p.site.type==='house'?'See home':'See workplace')}</div>`
+  }
+  const b=selected,t=b.type,def=buildings[t],on=sim.live.has(b),home=sim.homes.get(b)
+  if(b.burned){
+    return `${closeButton('deselect')}<h3>Ruined ${def.name.toLowerCase()}</h3><p>${b.quake?'Collapsed in the earthquake.':'Damaged in the raid.'} Repair it to restore service.</p>${costMarkup(repairCost([b]))}<div class="actions">${button('fix','Repair',true)}${button('destroy','Clear ruins')}</div>`
+  }
+  if(wonders[t]){
+    return `${closeButton('deselect')}<h3>${def.name}</h3>${siteInfo(g,sim)}
+      <div class="actions">${button('wonders',b.dedicated?'View legacy':'Manage project',true)}</div>`
+  }
+  let text=def.info,name=def.name
+  if(t==='hall')text+='<br><br>Treasury · '+fmt(g.stock.coins)+' drachmas'
+  if(on&&(t==='kiln'||t==='orchard')){
+    const good=t==='kiln'?'pottery':'olives'
+    text+='<br><br>'+resourceNames[good]+' in store · '+g.stock[good]+' / '+sim.capacityByResource[good]
+  }
+  if(t==='gymnasium'&&on)text+='<br><br>'+(g.delegation?'Team at Olympia':'Next Games')+' · '+date({turn:nextGames(g)})
+  if(gods[t]&&on){text+=' Favour · '+g.favour[t]+'/100'}else if(t==='fishery'&&on){text='Fishing boats supply '+sim.catchSize+' food per season at full staffing.'}else if(on&&(t==='yard'||t==='granary')){
+    text+='<br><br>'+Object.keys(sim.capacityByResource).filter(k=>(k==='food')===(t==='granary')).map(k=>resourceNames[k]+' · '+g.stock[k]+' / '+sim.capacityByResource[k]).join('<br>')
+  }else if(t==='warehouse'&&on){
+    text+='<br><br>Two guards on duty · '+sim.luxuries.length+' / '+sim.luxuryCapacity+' kinds in the city'
+  }else if(home&&on){
+    name=levels[home.level]
+    text=`Level ${home.level+1} of 5 · Space for ${home.max} citizens<br>${[['Fountain within 9 tiles',home.wet],['Market within 10 tiles',home.market],['Theatre in the city',sim.n('theatre')],['Villa · 1 luxury in store',sim.luxuries.length>=1],['Noble villa · 2 different luxuries',sim.luxuries.length>=2],['Garden next door',home.park],['Physician within 9 tiles',home.care]].map(([label,ok])=>'<span class="'+(ok?'good':'')+'">'+(ok?'✓ ':'○ ')+label+'</span>').join('<br>')}`
+    if(home.level===4)text+='<br><br>'+(g.militia.sponsors?.includes(signature(b))?
+      'This household fields one rider. He leaves if the villa downgrades.':'This household can sponsor one rider. Recruit in Defence.')
+  }else if(sim.idle.has(b)) text='This yard has run out of trees. Plant a sacred grove or an olive grove beside it to resume logging.'
+  else if(!on) text='Connect a road along one side of this building to the Agora. It cannot serve the city yet.'
+  if(t==='road')text=on?'Citizens can reach the Agora along this road.':'Extend this road to the Agora network.'
+  if(def.region&&on)text+='<br><br>'+localYield(sim)
+  const locals=scene.walking.filter(p=>p.site===b&&!p.festival&&!p.origin)
+  const call=scene.visit?.site===b&&scene.ship?scene.visit:null
+  if(call&&scene.ship.trader)locals.unshift(scene.ship.trader)
+  const design=home?homeSprite(b,home.level):{name:def.icon||t}
+  const hero=t==='road'?design:facing(design.name,scene.view.turn,design.flip)
+  const picture=img(hero.name).replace('<img ',hero.flip?'<img class="hero flipped" ':'<img class="hero" ')
+  return `${closeButton('deselect')}<div>${picture}</div><h3>${name}</h3>
+    <div style="text-align:center" class="${on?'good':'bad'}">${on?t==='hall'?esc(g.name):'Connected':sim.idle.has(b)?'Needs trees':'No road access'}</div>
+    ${call?`<div class="port-call">${img(call.ship)}<span>${esc(call.origin)} · ${scene.ship.stage}<small>${call.manifest}</small></span></div>`:''}
+    <p>${text}</p>${def.jobs?`<small>${def.jobs} jobs · ${on?Math.round(sim.staff*100):0}% staffed</small>`:''}
+    ${t==='smelter'?smelterControls(b,sim):''}
+    ${sim.festival&&(t==='hall'||t===sim.festival.id)?`<h4>Festival of ${gods[sim.festival.id].name}</h4><div class="actions">${button('festival','View festival')}${button('next-guest','Meet a guest',true)}</div>`:''}
+    ${mines.includes(t)||['smelter','yard'].includes(t)?'<div class="actions">'+button('metals','Metals & mining')+'</div>':''}
+    ${locals.map(local=>`<button class="meet" data-action="meet" data-walker="${local.k}">${img(local.image)}<span>Meet ${local.name}<small>${esc(local.job)}</small></span>${icon('target')}</button>`).join('')}
+    <div class="actions">${t==='hall'?button('colonies',cityMenu,true):t==='gymnasium'?button('olympics','Olympic Games',true):t==='barracks'?button('defence','Recruit',true):gods[t]?button('temples','Festivals',true):t==='market'?button('stock','Trade',true):['warehouse','harbour','kiln','orchard'].includes(t)||home&&home.level>=2?button('routes','Trade routes',true):''}${t==='hall'?button('ledger','Ledger')+button('goals','Goals'):button('destroy','Demolish')}</div>`
+}

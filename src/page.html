@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0;url=../index.html" id="source-preview">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#122939">
+<title>Polis • A Greek City Builder</title>
+<link rel="icon" type="image/png" href="FAVICON">
+<!--css-->
+</head>
+<body>
+<canvas id="map" aria-label="City map. Drag to pan, scroll to zoom, press Q or E to rotate, click a building to inspect."></canvas>
+<div id="loading"><div class="ornament">◆</div><h1>Polis</h1><span>Preparing the coast…</span></div>
+<div id="hud" hidden>
+  <button id="festival-call" data-action="meet" hidden></button>
+  <header>
+    <button class="panel city" id="colony" data-action="colonies" data-tip="Choose a region, found a colony or switch cities" aria-label="Choose region or found a new colony">
+      <svg class="crest" viewBox="0 0 70 62" aria-hidden="true">
+        <defs><linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#fff4bb"/><stop offset=".46" stop-color="#f8d37c"/><stop offset="1" stop-color="#b47a37"/></linearGradient>
+        <path id="laurel" d="M38 58C15 54 5 37 10 17 7 40 20 53 38 56M10 26Q4 18 13 7Q13 19 10 26M9 33Q1 28 3 17Q9 24 9 33M11 39Q3 36 1 27Q9 31 11 39M15 45Q6 45 3 36Q12 39 15 45M22 51Q12 54 8 45Q17 46 22 51M31 55Q19 61 15 53Q23 53 31 55M10 31Q9 22 17 18Q15 26 10 31M12 39Q9 29 17 26Q16 34 12 39M16 45Q11 38 18 33Q18 41 16 45M23 51Q16 45 21 40Q22 48 23 51M31 55Q23 52 26 46Q30 51 31 55"/>
+        </defs><g fill="url(#gold)"><use href="#laurel"/><use href="#laurel" transform="translate(70) scale(-1 1)"/>
+        <path d="M15 22L35 10 55 22V24H15ZM19 26H51V29H19ZM21 30H25V43H21ZM29 30H33V43H29ZM37 30H41V43H37ZM45 30H49V43H45ZM19 44H51V46H19ZM17 47H53V49H17Z"/>
+        <path fill="#75532e" d="M25 21L35 15 45 21Z"/></g>
+      </svg>
+      <span class="identity"><strong id="name"></strong><small id="location"></small></span><span data-icon="down"></span>
+    </button>
+    <section class="panel resources" id="resources" aria-label="Colony resources"></section>
+    <nav class="utilities">
+      <button class="round" data-action="guide" data-icon="book" aria-label="Guide" data-tip="How to play"></button>
+      <button class="round" data-action="sound" id="sound" aria-label="Toggle sound"></button>
+      <button class="round" data-action="settings" data-icon="settings" aria-label="Settings" data-tip="Settings & saves"></button>
+    </nav>
+  </header>
+  <aside id="tasks" class="panel"></aside>
+  <button id="raid" class="panel" data-action="defence" hidden></button>
+  <aside id="tools">
+    <button class="round" data-action="overlay" data-icon="layers" data-tip="Coverage overlay · O" aria-label="Coverage overlay"></button>
+    <button class="round" data-action="plan" data-icon="plan" data-tip="Hide buildings for road planning · B" aria-label="Road planning view" aria-pressed="false"></button>
+    <button class="round" data-action="ui" data-icon="hide" data-tip="Hide interface · U" aria-label="Hide interface"></button>
+    <button class="round" data-action="home" data-icon="target" data-tip="Centre on Agora · H" aria-label="Centre on Agora"></button>
+    <div class="panel zoom rotation" role="group" aria-label="Rotate map">
+      <button data-action="rotate-left" data-icon="turnLeft" aria-label="Rotate map left" aria-keyshortcuts="Q" data-tip="Rotate map left · Q"></button>
+      <button data-action="rotate-right" data-icon="turnRight" aria-label="Rotate map right" aria-keyshortcuts="E" data-tip="Rotate map right · E"></button>
+    </div>
+    <div class="panel zoom">
+      <button data-action="in" data-icon="plus" aria-label="Zoom in" data-tip="Zoom in"></button>
+      <button data-action="out" data-icon="minus" aria-label="Zoom out" data-tip="Zoom out"></button>
+    </div>
+  </aside>
+  <div id="minimap">
+    <canvas id="mini" width="400" height="400" aria-label="Minimap. Click to move."></canvas>
+    <svg class="compass" viewBox="0 0 60 60" aria-hidden="true">
+    <circle cx="30" cy="30" r="21" fill="#132936" stroke="#deb765" stroke-width="2"/>
+    <path d="M30 1L35 25 55 30 35 35 30 57 25 35 5 30 25 25Z" fill="#ffe4a0"/>
+    <path d="M30 1V30L35 25ZM30 30L55 30 35 35ZM30 30V57L25 35ZM30 30L5 30 25 25Z" fill="#bb853b"/>
+    <path d="M30 1L35 25 30 30 25 25Z" fill="#f45b43" stroke="#ffdb8d" stroke-width="1.2"/>
+    <circle cx="30" cy="30" r="4" fill="#ffefaf" stroke="#98642a"/></svg>
+  </div>
+  <div id="timebox" class="panel">
+    <button id="date" data-action="log" data-tip="Seasons & city chronicles"></button>
+    <div id="speeds"></div>
+  </div>
+  <div id="build-area">
+    <div id="chosen" class="panel" hidden></div>
+    <div id="submenu" class="panel" hidden></div>
+    <nav id="toolbar" class="panel" aria-label="Construction"></nav>
+  </div>
+  <aside id="inspect" class="panel" hidden></aside>
+  <div id="warning" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <button id="reveal" class="round" data-action="ui" data-icon="layers" data-tip="Show interface · U" aria-label="Show interface"></button>
+  <div id="tooltip" hidden></div>
+</div>
+<main id="title" hidden>
+  <div class="main-menu">
+    <div id="emblem"></div>
+    <h1>POLIS</h1>
+    <div class="title-rule"><span>◆</span></div>
+    <nav>
+      <button data-action="new" class="new-game"><span>New Game<small>Campaign · Freeplay</small></span></button>
+      <button data-action="continue" id="resume">Continue</button>
+      <button data-action="save">Save Game</button>
+      <button data-action="load">Load Game</button>
+      <button data-action="guide">How to Play</button>
+    </nav>
+    <div class="title-rule small"><span>◆</span></div>
+  </div>
+</main>
+<dialog id="modal" class="panel"></dialog>
+<!--js-->
+</body></html>

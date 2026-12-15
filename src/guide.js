@@ -1,0 +1,60 @@
+import {button} from './icons.js'
+
+// The in-game manual, opened from the title screen and the game menu.
+export const guide=()=>`<details open><summary>Found a colony</summary>
+      <p><b>Campaign</b> begins in Syracuse in 650 BC. When Syracuse reaches 150, 250 and 400 citizens, settle Ionia, Cyrenaica and Cimmeria in that order. Choose the city name at top left to found a colony or return to another city. New colonies start in the current season.</p>
+      <p><b>Freeplay</b> starts one city in any region in 650 BC. Both modes allow trade with foreign cities. Each game has a separate autosave. If your saves can’t be read, the game keeps a copy in this browser and tells you when you start playing.</p>
+      <p>Select a goal to see your next milestone. Complete all six chapters or grow at your own pace.</p></details>
+      <details><summary>Regional life</summary>
+      <p>Select the date to meet an Ionian poet, visit the spring horse fair in Cyrenaica, watch Etna smoke in Sicily or find a Scythian trader at a connected market in Cimmeria.</p>
+      <p>Each colony can build one regional building. Find the poets’ stoa under Culture, the Etna vineyard and silphium field under Food, and the steppe trading post under Trade. Connect it by road to earn its bonus.</p></details>
+      <details><summary>Buildings and roads</summary>
+      <p>Choose a tool along the bottom, then click open ground. Green tiles are clear. Drag a road from an Agora entrance to a building’s side. An exclamation mark means a connection is missing.</p>
+      <p>Place harbours on beaches, quarries on rocky hillsides and lumber yards right beside trees. The highlighted tiles show valid centres. Use Find site to move between areas.</p>
+      <p>Click a building to inspect it. Use Clear to demolish for half its original cost. Right-click or press Escape to put a tool away.</p></details>
+      <details><summary>Food, housing and work</summary>
+      <p>Each unit of food feeds four citizens per season. Grow wheat, plant olives or choose Food → Fishing wharf to catch fish on the coast. While the wharf is staffed, its boat sails out to fish and returns to the jetty. Build a granary to store more. A shortage drives families away.</p>
+      <p>Each connected home starts as a shanty for 4. Water within 9 tiles creates a house for 8. Add a market within 10 tiles for a townhouse of 12, then a theatre and one luxury in a trade warehouse for a villa of 14.</p>
+      <p>Once a year, each connected theatre puts on a play when your city has at least 36 citizens per theatre. Citizens walk in from the streets, fill the rows and watch the actors, then walk home. A third of your citizens attend, up to 60 at each theatre. The play pauses with the game. While your theatres stage plays, happiness rises by 4, and each theatre costs 8 drachmas a season. The ledger shows the cost.</p>
+      <p>A noble villa holds 18. It also needs a second kind of luxury, a garden sharing an edge and a physician within 9 tiles. Find both under Services. Zoom in and click a citizen to hear their thoughts.</p>
+      <p>Each pottery workshop and olive grove produces 5 units for trade per season. Potters also earn 8 drachmas from local sales, or 16 with a market. If jobs outnumber citizens, production slows.</p>
+      <p>Buy and sell pottery and olives at a connected market through the city ledger. Ship 10 at a time between colonies or export both goods to Carthage. Build storage yards to hold more.</p>
+      <p>Choose Meet at a home or workplace to find a local resident. Follow a potter with a painted jar, a fisherman with the morning catch or a noble on a stroll. Their clothes, errands and opinions reflect the city around them.</p></details>
+      <details><summary>Mining and metalworking</summary>
+      <p>Choose an iron or copper mine under Industry. Find site takes you to a deposit in the outer hills. Connect the mine and a smelter by road, then select the smelter to choose its output. Storage yards hold ore and metal. Each hoplite needs 5 iron.</p>
+      <p>Make bronze from copper and imported tin. Kition sells copper and glass panes. Sardis sells silver and gold. Caere and Carthage supply tin. Project goods stay in stock until used.</p></details>
+      <details><summary>Olympic Games</summary>
+      <p>Build a gymnasium under Culture and connect it by road to the Agora. Select it or open Olympic Games under Culture. Each city can send one team every four years. Check the date for the next Games.</p>
+      <p>Choose the footrace, discus or both. Each athlete costs 40 drachmas and 10 food. Send your team at least eight seasons early for a full training camp. Athletes compete even if you switch colonies.</p>
+      <p>Each wreath adds 10 permanent prestige, 5 happiness for one year and 15 favour with every god. Check Citizens and services in the city ledger for your results.</p></details>
+      <details><summary>The Age of Heroes</summary>
+      <p>Press M or choose Wonders under Culture. Complete five chapters to start one wonder. Leave 30 citizens free to build, supply the site for five stages and maintain a road to the Agora. Each stage lists the goods delivered so far. Choose a supplier to arrange imports.</p>
+      <p>Hold a dedication with 500 citizens, 85% happiness, 100 food and three trading partners with successful automatic routes. Your city keeps the wonder’s blessing as you continue to play.</p></details>
+      <details><summary>Temples and festivals</summary>
+      <p>Connect a temple to the Agora for each god you want to honour. Favour starts at 60 and falls by 3 each season. Olympic victories raise favour even before you build a temple. At 80 the blessing doubles. Below 25 the bonus becomes a penalty.</p>
+      <p>Choose <b>Temples → Hold festival</b> to spend 300 drachmas and 100 food. The Great Temple of Zeus halves the price. The god’s favour returns to 100. For four seasons the temple gives triple its usual blessing and the city gains 10 happiness. Each city can hold one festival at a time.</p>
+      <p>Choose <b>Visit the Agora</b> and select a guest or speech bubble to hear what people are saying. You can reopen the festival from the objectives panel.</p></details>
+      <details><summary>Raids and defence</summary>
+      <p>Build a barracks under Defence and connect it to the Agora to recruit hoplites, peltasts and noble cavalry. A rider costs 400 drachmas and 10 iron, adds 12 defence and uses one militia place. Each noble villa sponsors one rider. If the villa downgrades, its rider leaves and you’ll need to recruit again.</p>
+      <p>You have one season to respond. In a close contest, fortune can raise or lower your defence by up to 10%. The report shows the effect. You can pay tribute for four years of peace. Each payment increases the next price by 50%.</p>
+      <p>Choose Watch the raid to open the battle window. Press Space to pause or 1, 2 or 3 to change speed. City defence takes you back to recruitment and tribute. Each band has its own ranged and close-combat fighters. Counts fall as volleys land. Tribute prevents further losses.</p>
+      <p>Open the last raid report in Defence to check casualties. Even a victory can cost militia. If the city falls, raiders plunder the treasury and set buildings alight. The Agora always survives. Click a burned building to repair it, or repair all ruins from Defence.</p></details>
+      <details><summary>Disasters and rebuilding</summary>
+      <p>Check the date for a forecast. Regional disasters return every four years and last two seasons. A sea storm costs Ionia 30% of its treasury. Elsewhere an eruption, drought or harsh winter takes 30% of stored food. Happiness falls by 20 and new settlers stay away.</p>
+      <p>Connect the recommended buildings before the disaster to keep production running, limit losses to 10% and reduce the happiness penalty to 5. Building during a disaster can restore services and bring settlers back. Supplies already lost are gone.</p>
+      <p>Every 20 years an earthquake strikes the active city. Roads, the Agora and wonders survive. Rebuild from the damage report or select ruins individually. Select the date to reopen the last report.</p></details>
+      <details><summary>Trade and the ledger</summary>
+      <p>Build a harbour on a marked beach and connect it by road to the Agora. Each colony on a route needs one. A connected harbour keeps a galley at anchor off its jetty. The galley sails out on voyages and comes home, but stays at anchor in a storm. Choose Trade → Trade routes or press T, then select a city on the map. Other colonies trade from their stores while you are away.</p>
+      <p>After your first shipment, trading partners take turns visiting every two seasons. Choose View harbour in Trade routes to watch the ship arrive. Once it moors, select the ship or meet the trader at the harbour. Turn sound on to hear the greeting and choose Talk again for another line.</p>
+      <p>To import luxuries or project supplies, also connect a trade warehouse to the Agora. Each warehouse has two guards and holds four kinds of luxury. Each kind supplies the whole city for four seasons. Choose Auto to reorder when empty, or to trade 10 basic goods each season. Manage these orders under Routes.</p>
+      <p>Select Ledger at the top, press L or click any resource for the city’s stores, seasonal changes, luxuries and market trades. The calendar shows your next regional hazard and how to prepare. Every colony gets basic seasonal income even without industry.</p></details>
+      <details><summary>Sound</summary>
+      <p>Select the speaker at top right to turn sounds on. You hear the part of the city in the middle of the view: surf and gulls by the shore, a crowd at the Agora and markets, hammers at workshops and goat bells in the fields. At the harbour, water laps at the quay, timbers creak and porters set down amphorae. Trade ships sound their oars and sails as they come and go, and you hear ropes and shouts as they tie up. Fishing boats splash their nets out at sea. Chisels tick at quarries, picks echo from mines, and smelters roar with bellows, crackling charcoal and the ring of the anvil. During a play, the theatre fills with chatter, actors’ voices, the lyre and aulos, laughter and applause. Zoom in to bring them closer.</p>
+      <p>Farms have sheep, an ox, a cockerel and the odd donkey. Farmhands plough in spring, reap with sickles in summer, and beat olive trees and tread grapes in autumn. Bees hum in the orchards and vineyards in spring and summer.</p>
+      <p>Trees rustle in the woods, where doves coo and woodpeckers drum in spring. Frogs croak by fountains and gardens, crickets chirp in autumn and a hawk cries over open country when you zoom out.</p>
+      <p>The seasons change the background. Birds sing in spring, cicadas buzz in summer and the wind rises in winter. Swallows swoop over the Greek coasts and skylarks sing over the Cimmerian steppe. Storms bring rain, and festivals bring cheering and the aulos. Workshops, quarries and mines fall quiet while the game is paused, but a smelter’s furnace keeps burning.</p>
+      <p>When you watch a raid, you hear the ranks march, javelins and arrows strike shields, and bronze clash in close combat. A horn sounds when raiders attack.</p>
+      <p>To keep only the short effects and voices, open the game menu and choose City sounds.</p></details>
+      <details><summary>Controls</summary><p>Drag or use <kbd>WASD</kbd> or arrow keys to pan. Scroll or pinch to zoom. Use the curved arrows or <kbd>Q</kbd> and <kbd>E</kbd> to rotate the map a quarter turn. The red compass tip points north. Hold Shift to pan while drawing roads. Click the minimap to travel.</p>
+      <p><kbd>Space</kbd> Pause · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Speed · <kbd>G</kbd> Grid · <kbd>O</kbd> Coverage overlay · <kbd>B</kbd> Hide buildings for road planning · <kbd>H</kbd> Centre · <kbd>R</kbd> Road · <kbd>⌘/Ctrl Z</kbd> Undo construction</p></details>
+      <div class="actions">${button('new','New game')}${button('close','Continue',true)}</div>`
