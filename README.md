@@ -225,6 +225,8 @@ Run `node tests/olympics.mjs` to check the gymnasium, team selection, saved entr
 
 Run `node tests/raid-dialogs.mjs` to check raid alerts, cavalry recruitment, truces, all eight aftermath paintings and saved reports.
 
+Run `node --test tests/saves.test.mjs` to check that the Load game menu splits games into Campaign, Freeplay and Classic tabs and groups freeplay and classic games by region.
+
 Run `node tests/broken-saves.mjs` to check that a save the game cannot read is copied to `polis.cities.1.backup` before the next autosave, and that a bad current city falls back to a playable one. `tests/storage.test.mjs` checks how saves are read.
 
 Run `node tests/disaster-dialogs.mjs` to check regional disasters, earthquakes, rebuilding, reloads and overlapping events on desktop and phone.
@@ -243,7 +245,9 @@ To use your own domain, copy `infra/terraform.tfvars.example` to `infra/terrafor
 
 The game is on CloudFront's Free flat-rate plan, which never charges for overage. It allows 100 GB a month, about 2,800 full game loads. Beyond that, AWS may slow delivery, but it doesn't bill you. The plan needs an AWS WAF web ACL, which also blocks any IP address that makes more than 50 requests in 5 minutes. A game load is one request. To change the tier, set `pricing_plan_tier` in `infra/terraform.tfvars`, or set it to `null` for pay-as-you-go. `scripts/pricing-plan.sh` subscribes the distribution, because Terraform can't manage plans yet. `terraform destroy` cancels the plan first.
 
-If a save can't be read, the game keeps a copy in the same browser under `polis.cities.1.backup` and tells you when you start playing. Saves are kept per address. Games saved in the standalone file or on `npm start` don't appear on the hosted copy.
+If a save can't be read, the game keeps a copy in the same browser under `polis.cities.1.backup` and tells you when you start playing. Every push to `main` deploys automatically through the **Deploy** GitHub Action in `.github/workflows/deploy.yml`. Changes to Markdown files, `previews/` and `unused-art/` don't trigger it. The Action builds the game, runs `npm test` and runs the same deploy script. It signs in to AWS through OIDC as the `polis-github-deploy` role, which is defined in `infra/ci/`. The repository variable `AWS_ROLE_ARN` holds the role's ARN, and no AWS keys are stored in GitHub. You can also run it by hand from the repository's **Actions** tab. Terraform state is kept in the S3 bucket `terraform-state-304707804854`, so local deploys and the Action share it. Use Terraform 1.6.5 locally to match the Action.
+
+Saves are kept per address. Games saved in the standalone file or on `npm start` don't appear on the hosted copy.
 
 ## Art and historical inspiration
 

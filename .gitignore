@@ -2,7 +2,7 @@ node_modules/
 .DS_Store
 test-results/
 dist/
-infra/.terraform/
+.terraform/
 infra/*.tfstate*
 infra/terraform.tfvars
 index.html

@@ -8,13 +8,15 @@ terraform {
     }
   }
 
-  # State is kept locally in infra/terraform.tfstate by default. To share it,
-  # create a bucket and uncomment this block, then run `terraform init -migrate-state`.
-  # backend "s3" {
-  #   bucket = "my-terraform-state"
-  #   key    = "polis/terraform.tfstate"
-  #   region = "eu-west-2"
-  # }
+  # Shared with GitHub Actions. The bucket and lock table already exist in the
+  # account and hold other projects' state too.
+  backend "s3" {
+    bucket         = "terraform-state-304707804854"
+    key            = "polis/terraform.tfstate"
+    region         = "eu-west-2"
+    dynamodb_table = "terraform-state-lock"
+    encrypt        = true
+  }
 }
 
 provider "aws" {

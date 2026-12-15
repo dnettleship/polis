@@ -14,7 +14,7 @@ Polis is a city-building game set in the Greek colonies of the 7th century BC. P
 | `previews/` | Screenshots of scenes for review. The game doesn't use them. |
 | `tests/` | `*.test.mjs` are Node simulation tests. The other `.mjs` files drive the built game in headless Chrome. |
 | `build.mjs` | Bundles the source, art, voices and fonts into a single `index.html`. |
-| `infra/` | Terraform that hosts the game on S3 and CloudFront. `scripts/deploy.sh` (`npm run deploy`) builds, gzips and applies it. `dist/` holds the gzipped upload. The distribution is on the Free flat-rate plan, so keep it within that plan's features (for example, no custom cache policies, and no custom error pages, which would send the game to WAF-blocked clients). |
+| `infra/` | Terraform that hosts the game on S3 and CloudFront. `scripts/deploy.sh` (`npm run deploy`) builds, gzips and applies it. `dist/` holds the gzipped upload. Every push to `main` deploys the game through `.github/workflows/deploy.yml`, so only push work that builds and passes `npm test`. Terraform state is in S3, not in this folder. The distribution is on the Free flat-rate plan, so keep it within that plan's features (for example, no custom cache policies, and no custom error pages, which would send the game to WAF-blocked clients). |
 | `index.html` | **Generated.** The playable game, about 37 MB. |
 
 ## Project rules
