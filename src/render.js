@@ -428,16 +428,18 @@ function walker(c,o,t,marked){
 }
 // The audience on the theatre's rows and the actors in the orchestra,
 // drawn in the painting's own pixels so they turn and mirror with it.
-const robes=['#b8432f','#e9dcc0','#3d6d8c','#c98a2e','#7a4a7e','#f0ece0','#5b7f3a','#a0522d']
-const skins=['#c99168','#b47b52','#dcae86','#9c6a45']
+// Seated citizens are the walkers' own sprites, cut off at the waist.
+// Only figures with empty hands go to the play.
+const spectators=['person4','aristocrat','priestess','weaver','labourer','healer','person5']
+const seatedHeight=15,seatedShown=.5
 function audienceSeats(rows){
   const {inner,outer,from,to}=rows,seats=[]
-  for(let r=0;r<7;r++){
-    const f=r/6,[cx,cy,rx,ry]=inner.map((v,n)=>v+(outer[n]-v)*f)
-    const count=Math.round(16+r*3)
+  for(let r=0;r<6;r++){
+    const f=r/5,[cx,cy,rx,ry]=inner.map((v,n)=>v+(outer[n]-v)*f)
+    const count=9+r*2
     for(let n=0;n<count;n++){
-      const a=(from+(to-from)*(n+.5)/count)*Math.PI/180
-      seats.push({x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),order:random(Math.imul(r*1000+n+1,2654435761))()})
+      const a=(from+(to-from)*(n+.5)/count)*Math.PI/180,order=random(Math.imul(r*1000+n+1,2654435761))
+      seats.push({x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),order:order(),look:Math.floor(order()*spectators.length),flip:order()<.5})
     }
   }
   return seats
@@ -448,20 +450,21 @@ function audience(c,o,show,t){
   if(!rows||!show.fill)return
   const img=art[o.image],h=spriteHeight(o)
   seatCache[o.image]??=audienceSeats(rows)
-  const all=seatCache[o.image],count=Math.round(Math.min(all.length,show.seats*3)*show.fill)
+  const all=seatCache[o.image],count=Math.round(Math.min(all.length,show.seats*1.4)*show.fill)
   const taken=[...all].sort((a,b)=>a.order-b.order).slice(0,count).sort((a,b)=>a.y-b.y)
   c.save();c.translate(o.x,o.y+o.w*o.base);if(o.flip)c.scale(-1,1)
   c.translate(-o.w/2,-h);c.scale(o.w/img.width,h/img.height)
   const playing=show.phase==='playing'
+  // Citizens keep the size they have in the streets.
+  const size=seatedHeight*img.width/o.w
   taken.forEach((seat,n)=>{
-    const lift=show.laughing||show.applause?Math.abs(Math.sin(t*13+n*1.7))*1.6:playing?Math.sin(t*1.3+n)*.3:0
-    const x=seat.x,y=seat.y-lift
-    ellipse(c,x+.6,seat.y+2.4,3.6,1.3,'#3b2a1f55')
-    ellipse(c,x,y,3.4,3,robes[n%robes.length])
-    ellipse(c,x,y-3.6,2.1,2.2,skins[(n*7)%skins.length])
-    ellipse(c,x-.4,y-4.6,1.9,1.1,n%3?'#3a2618':'#6b5040')
-    // Hands raised in applause.
-    if(show.applause&&Math.sin(t*16+n*2.3)>0)ellipse(c,x+(n%2?2.6:-2.6),y-6,1,1,skins[(n*7)%skins.length])
+    const lift=show.laughing||show.applause?Math.abs(Math.sin(t*13+n*1.7))*3:playing?Math.sin(t*1.3+n)*.6:0
+    const picture=art[spectators[seat.look]],sh=picture.height*seatedShown
+    const ph=size*seatedShown,pw=size*picture.width/picture.height
+    ellipse(c,seat.x+1.5,seat.y,pw*.42,3.2,'#3b2a1f55')
+    c.save();c.translate(seat.x,seat.y-lift);if(seat.flip)c.scale(-1,1)
+    c.drawImage(picture,0,0,picture.width,sh,-pw/2,-ph,pw,ph)
+    c.restore()
   })
   if(playing){
     // Two masked actors and a lyre player.
