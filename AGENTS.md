@@ -14,8 +14,8 @@ Polis is a city-building game set in the Greek colonies of the 7th century BC. P
 | `previews/` | Screenshots of scenes for review. The game doesn't use them. |
 | `tests/` | `*.test.mjs` are Node simulation tests. The other `.mjs` files drive the built game in headless Chrome. |
 | `build.mjs` | Bundles the source, art, voices and fonts into a single `index.html`. |
-| `infra/` | Terraform that hosts the game on S3 and CloudFront. `scripts/deploy.sh` (`npm run deploy`) builds, gzips and applies it. `dist/` holds the gzipped upload. Every push to `main` deploys the game through `.github/workflows/deploy.yml`, so only push work that builds and passes `npm test`. Terraform state is in S3, not in this folder. The distribution is on the Free flat-rate plan, so keep it within that plan's features (for example, no custom cache policies, and no custom error pages, which would send the game to WAF-blocked clients). |
-| `index.html` | **Generated.** The playable game, about 37 MB. |
+| `infra/` | Terraform that hosts the game on S3 and CloudFront. `scripts/deploy.sh` (`npm run deploy`) builds, gzips and applies it. `dist/` holds the gzipped upload. Every push to `main` deploys the game through `.github/workflows/deploy.yml`, so only push work that builds and passes `npm test`. Pull requests into `main` run `.github/workflows/test.yml`, which builds the game and runs `npm test` and every browser check. Wait for it to pass before merging. Terraform state is in S3, not in this folder. The distribution is on the Free flat-rate plan, so keep it within that plan's features (for example, no custom cache policies, and no custom error pages, which would send the game to WAF-blocked clients). |
+| `index.html` | **Generated.** The playable game, about 51 MB (38 MB gzipped). |
 
 ## Project rules
 
@@ -33,7 +33,7 @@ Polis is a city-building game set in the Greek colonies of the 7th century BC. P
 1. Run `npm ci` once if `node_modules/` is missing.
 2. Run `npm run build`.
 3. Run `npm test` for the simulation tests.
-4. Run the browser checks that cover your change. For example, run `node tests/trade.mjs` for trade or `node tests/battle.mjs` for raids. The README's **Development** section lists them all. Run `npm run test:browser` for a general play-through. The browser tests use Chrome. Set `CHROME_PATH` if Chrome is installed in a nonstandard location.
+4. Run the browser checks that cover your change. For example, run `node tests/trade.mjs` for trade or `node tests/battle.mjs` for raids. The README's **Development** section lists them all. Run `npm run test:browser` for a general play-through, or `npm run test:browser:all` to run every browser check in turn. The browser tests use Chrome. Set `CHROME_PATH` if Chrome is installed in a nonstandard location.
 5. For visual changes, run `npm start` and check the game at <http://127.0.0.1:4173>. It serves the current source on every reload. This server keeps its saves separately from the standalone file.
 
 New features need tests. Put rules in a `tests/*.test.mjs` file and screens or interactions in a browser `tests/*.mjs` script. Base new tests on the existing ones.
