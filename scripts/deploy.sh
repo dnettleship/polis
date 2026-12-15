@@ -32,7 +32,7 @@ for arg in "$@"; do
   esac
 done
 
-for tool in terraform aws node gzip; do
+for tool in terraform aws node; do
   command -v "$tool" >/dev/null || { echo "Missing $tool on PATH." >&2; exit 1; }
 done
 
@@ -54,7 +54,7 @@ terraform -chdir="$INFRA" init -input=false -upgrade=false >/dev/null
 if [[ $destroy == 1 ]]; then
   # Terraform reads the game file even when destroying, so make sure one exists.
   mkdir -p "$ROOT/dist"
-  [[ -f "$ROOT/dist/index.html.gz" ]] || gzip -c /dev/null >"$ROOT/dist/index.html.gz"
+  [[ -f "$ROOT/dist/index.html.gz" ]] || : >"$ROOT/dist/index.html.gz"
   terraform -chdir="$INFRA" destroy $auto_approve
   exit 0
 fi
@@ -71,8 +71,10 @@ fi
 
 echo "==> Compressing index.html"
 mkdir -p "$ROOT/dist"
-# -n leaves out the timestamp so an unchanged build gives the same file and no upload.
-gzip -9 -n -c index.html >"$ROOT/dist/index.html.gz"
+# Node's zlib, not the gzip command: macOS and Linux ship different gzip
+# programs that compress differently. With the same compressor everywhere, an
+# unchanged build gives the same file, so Terraform skips the upload.
+node -e 'const fs=require("fs"),z=require("zlib");fs.writeFileSync(process.argv[1],z.gzipSync(fs.readFileSync("index.html"),{level:9}))' "$ROOT/dist/index.html.gz"
 ls -lh index.html "$ROOT/dist/index.html.gz" | awk '{print "   " $5 "\t" $NF}'
 
 echo "==> Applying Terraform"
