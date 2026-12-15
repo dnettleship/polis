@@ -41,10 +41,13 @@ provider "aws" {
   }
 }
 
-variable "github_repository" {
-  description = "owner/name of the repository allowed to deploy."
-  type        = string
-  default     = "dnettleship/polis"
+# GitHub signs the OIDC token's subject with this prefix. Repositories with
+# immutable subjects include the owner and repository IDs, so a renamed or
+# re-created repository can't reuse the role. Read it with:
+#   gh api repos/OWNER/NAME/actions/oidc/customization/sub --jq .sub_claim_prefix
+variable "github_subject_prefix" {
+  type    = string
+  default = "repo:dnettleship@276362776/polis@1498089821"
 }
 
 variable "github_branch" {
@@ -82,7 +85,7 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:refs/heads/${var.github_branch}"]
+      values   = ["${var.github_subject_prefix}:ref:refs/heads/${var.github_branch}"]
     }
   }
 }
