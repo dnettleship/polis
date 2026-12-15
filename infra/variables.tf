@@ -16,6 +16,12 @@ variable "site_file" {
   default     = "../dist/index.html.gz"
 }
 
+variable "site_source" {
+  description = "Uncompressed build that site_file was made from. Decides whether a new upload is needed."
+  type        = string
+  default     = "../index.html"
+}
+
 variable "domain_name" {
   description = "Optional custom domain, such as polis.example.com. Leave null to use the cloudfront.net address."
   type        = string

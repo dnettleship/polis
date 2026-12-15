@@ -93,10 +93,12 @@ resource "aws_s3_bucket_policy" "site" {
 # ---------------------------------------------------------------------------
 
 resource "aws_s3_object" "index" {
-  bucket           = aws_s3_bucket.site.id
-  key              = "index.html"
-  source           = var.site_file
-  source_hash      = filemd5(var.site_file)
+  bucket = aws_s3_bucket.site.id
+  key    = "index.html"
+  source = var.site_file
+  # Compare the uncompressed build: gzip output differs between macOS and the
+  # Linux runner even for the same game, which would force needless uploads.
+  source_hash      = filemd5(var.site_source)
   content_type     = "text/html; charset=utf-8"
   content_encoding = "gzip"
   cache_control    = "public, max-age=0, must-revalidate, s-maxage=31536000"
