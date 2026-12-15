@@ -26,7 +26,7 @@ export const buildings = {
   warehouse: {name:'Trade warehouse', n:3, cost:{coins:110,wood:20,stone:12}, info:'Holds four kinds of luxury and 100 of each imported project material. Two guards protect the building and stock during raids. Connect it to the Agora to supply villas.'},
   market: {name:'Market', n:3, cost:{coins:95,wood:18,stone:10}, jobs:4, info:'Earns 12 drachmas per season, or 24 in Cimmeria. Serves homes within 10 tiles and unlocks resource exchange.'},
   harbour: {name:'Harbour', n:2, cost:{coins:120,wood:35,stone:16}, jobs:8, info:'Connect to the Agora to trade with other cities. Coastal traffic earns 20 drachmas per season before bonuses.'},
-  theatre: {name:'Theatre', n:4, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Boosts happiness. Stages a play each year once 36 citizens can attend, adding 4 happiness for 8 drachmas a season. With imported luxuries, townhouses become villas.'},
+  theatre: {name:'Theatre', n:4, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Boosts happiness. Stages a play each year while the city has 36 citizens for every theatre. Plays add 4 happiness, and each theatre costs 8 drachmas a season to run them. With imported luxuries, townhouses become villas.'},
   gymnasium: {name:'Gymnasium', n:3, cost:{coins:140,wood:20,stone:30}, jobs:4, info:'Send athletes to Olympia every four years. Victories earn prestige, happiness and divine favour.'},
   beacon: {name:'Lighthouse', n:2, cost:{coins:150,wood:20,stone:40}, jobs:2, info:'Keeps trade and fishing open in sea storms. Each harbour earns 8 extra drachmas with a lit beacon.'},
   garden: {name:'Sacred grove', icon:'cypress', n:2, cost:{coins:35,wood:5}, info:'A peaceful grove of cypresses. Each of the first five adds 2 happiness.'},
@@ -211,11 +211,18 @@ export function analyse(g) {
   const luxuries=Object.keys(g.luxuries||{}).slice(0,luxuryCapacity)
   const festival=currentFestival(g)
   const blessing=id=>!n(id)?0:festival?.id===id?3:g.favour[id]>=80?2:g.favour[id]<25?-1:1
-  const near=(b,t,d)=>g.buildings.some(a=>a.type===t&&live.has(a)&&Math.hypot(center(a).i-center(b).i,center(a).j-center(b).j)<=d)
+  // Index the live service buildings once, so each home checks only the few
+  // that can serve it rather than every building in the city.
+  const services={fountain:[],market:[],physician:[],park:[]}
+  for(const a of g.buildings)if(services[a.type]&&live.has(a))services[a.type].push(a.type==='park'?a:center(a))
+  const near=(b,t,d)=>{
+    const c=center(b)
+    return services[t].some(a=>Math.hypot(a.i-c.i,a.j-c.j)<=d)
+  }
   // A proposed home receives the same services as a built one on this plot.
   function housingAt(b,connected){
     const wet=near(b,'fountain',9),market=near(b,'market',10),care=near(b,'physician',9)
-    const park=g.buildings.some(a=>a.type==='park'&&live.has(a)&&neighbours(a,b))
+    const park=services.park.some(a=>neighbours(a,b))
     const level=!connected||!wet?0:!market?1:!n('theatre')||!luxuries.length?2:!care||!park||luxuries.length<2?3:4
     const max=connected?[4,8,12,14,18][level]:0
     return {wet,market,care,park,max,level}
@@ -372,7 +379,10 @@ function earthquake(g,s){
   return 'Earthquake! '+(count?count+(count===1?' building collapsed.':' buildings collapsed.'):'All buildings survived.')
 }
 
-export function step(g,s=analyse(g),deliveries) {
+// Rank seasonal news so that one event never hides another. Every notice is
+// kept in the chronicle, and the game shows them in this order.
+const urgency={raid:0,disaster:1,quake:1,progress:2,games:2,famine:3,dismissal:3,forecast:4,favour:5,passed:6,olympics:7,fair:8}
+export function seasonNotices(g,s=analyse(g),deliveries) {
   // An unattended season can advance without opening its report (simulations,
   // imported saves). Never present an expired forecast as a new emergency.
   if(g.lastDisaster?.pending)delete g.lastDisaster.pending
@@ -381,40 +391,45 @@ export function step(g,s=analyse(g),deliveries) {
   const progress=buildSeason(g,s)
   for(const id of s.luxuries)if(--g.luxuries[id]<=0)delete g.luxuries[id]
   g.pop+=s.growth;g.turn++
-  let msg
+  const notices=[]
+  // Some events record themselves in the chronicle. The rest are recorded here.
+  const note=(kind,text,logged=false)=>{
+    if(!text)return
+    if(!logged)record(g,text)
+    notices.push({kind,text})
+  }
+  const before={}
   for(const id in gods)if(s.n(id)){
-    const old=g.favour[id]??60
-    g.favour[id]=clamp(old+(s.wonder==='olympion'?2:-3),0,100)
-    if(old>=35&&g.favour[id]<35)msg=gods[id].name+' is losing favour. Hold a festival under Temples.'
+    before[id]=g.favour[id]??60
+    g.favour[id]=clamp(before[id]+(s.wonder==='olympion'?2:-3),0,100)
   }
   const games=resolveGames(g)
-  if(games&&g.lastGames.wins)msg=undefined
+  note('games',games,true)
+  // An Olympic victory can restore favour this season, so warn only afterwards.
+  for(const id in before)if(before[id]>=35&&g.favour[id]<35)note('favour',gods[id].name+' is losing favour. Hold a festival under Temples.')
   const r=regions[g.region]
-  if(s.until===1)msg=regionalDisaster(g,s)
-  else if(s.until===3&&!s.safe)msg=r.event+' expected in two seasons. '+r.shield
-  else if(s.weatherLeft===1&&s.danger)msg='The '+r.event.toLowerCase()+' has passed.'
-  else if(!s.rations&&g.turn%4===0)msg='Food shortage! Build farms or buy food at the market.'
-  else if(!msg&&!g.delegation&&s.n('gymnasium')&&nextGames(g)-g.turn===8)
-    msg='Two years until the Olympic Games. Send athletes now for a full training camp.'
-  if(msg)record(g,msg)
+  if(s.until===1)note('disaster',regionalDisaster(g,s))
+  else if(s.until===3&&!s.safe)note('forecast',r.event+' expected in two seasons. '+r.shield)
+  else if(s.weatherLeft===1&&s.danger)note('passed','The '+r.event.toLowerCase()+' has passed.')
+  if(!s.rations&&g.turn%4===0)note('famine','Food shortage! Build farms or buy food at the market.')
+  if(!g.delegation&&s.n('gymnasium')&&nextGames(g)-g.turn===8)
+    note('olympics','Two years until the Olympic Games. Send athletes now for a full training camp.')
   const raid=advanceRaid(g,s)
-  if(g.turn%quakeInterval===0){
-    msg=earthquake(g,s)
-    record(g,msg)
-  }
+  note('raid',raid,true)
+  if(g.turn%quakeInterval===0)note('quake',earthquake(g,s))
   // Continuous trade can replace expiring luxuries in this very season.
   // Check the villas only once deliveries and damage are both known.
   deliveries?.()
   const dismissal=reconcileCavalry(g)
   const result=g.militia.outcome
   if(dismissal&&result?.losses&&result.turn===g.turn)result.dismissal=dismissal
-  if(!raid&&!msg&&g.region==='cyrene'&&g.turn%4===0){
-    msg='The Libyan horse fair has opened at the Agora.'
-    record(g,msg)
-  }
-  if(progress)record(g,progress)
-  return raid||progress||games||msg||dismissal
+  note('dismissal',dismissal,true)
+  if(!raid&&g.region==='cyrene'&&g.turn%4===0)note('fair','The Libyan horse fair has opened at the Agora.')
+  note('progress',progress)
+  return notices.sort((a,b)=>urgency[a.kind]-urgency[b.kind]).map(n=>n.text)
 }
+// The single most important notice of the season.
+export function step(g,s,deliveries){return seasonNotices(g,s,deliveries)[0]}
 export function costFor(type,amount=1){
   return Object.fromEntries(Object.entries(buildings[type].cost||{}).map(([r,c])=>[r,c*amount]))
 }
@@ -489,6 +504,14 @@ export const fortuneLimit=10
 const strength=(band,m)=>unitKeys.reduce((n,key)=>n+unitPower(band,key)*m[key],0)
 export function newMilitia(turn=0){
   return {hoplite:0,peltast:0,cavalry:0,price:150,peace:0,next:turn+10,wave:0,attacking:false,last:''}
+}
+// Equal chances of a positive or negative swing, with no tie at parity.
+// The roll is seeded by the raid itself, so reloading cannot change it.
+export function raidFortune(region,turn,wave){
+  const draw=random(turn*7919+wave*104729+Object.keys(regions).indexOf(region)*15485863)
+  draw()
+  const roll=Math.floor(draw()*2*fortuneLimit)-fortuneLimit
+  return roll<0?roll:roll+1
 }
 export const raiderCount=force=>Math.max(1,Math.ceil(force/2))
 export function raiderRoles(band,n){
@@ -680,9 +703,7 @@ function advanceRaid(g,s){
     m.last=message;m.next=g.turn+12;m.wave++
   }else if(d.remaining<=0){
     m.attacking=true;m.force=d.force
-    // Equal chances of a positive or negative swing, with no tie at parity.
-    const roll=Math.floor(Math.random()*2*fortuneLimit)-fortuneLimit
-    m.fortune=roll<0?roll:roll+1
+    m.fortune=raidFortune(g.region,g.turn,m.wave)
     message=d.band.name+' are here! Recruit militia or pay tribute before next season.'
   }else if(d.remaining===3){
     message=d.band.name+' approach. Open Defence to prepare.'

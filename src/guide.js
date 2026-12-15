@@ -3,7 +3,7 @@ import {button} from './icons.js'
 // The in-game manual, opened from the title screen and the game menu.
 export const guide=()=>`<details open><summary>Found a colony</summary>
       <p><b>Campaign</b> begins in Syracuse in 650 BC. When Syracuse reaches 150, 250 and 400 citizens, settle Ionia, Cyrenaica and Cimmeria in that order. Choose the city name at top left to found a colony or return to another city. New colonies start in the current season.</p>
-      <p><b>Freeplay</b> starts one city in any region in 650 BC. Both modes allow trade with foreign cities. Each game has a separate autosave. If your saves can’t be read, the game keeps a copy in this browser and tells you when you start playing.</p>
+      <p><b>Freeplay</b> starts one city in any region in 650 BC. Both modes allow trade with foreign cities. Each game has a separate autosave. Under Load game, choose Campaign or Freeplay, then select a region to see its games. If your saves can’t be read, the game keeps a copy in this browser and tells you when you start playing.</p>
       <p>Select a goal to see your next milestone. Complete all six chapters or grow at your own pace.</p></details>
       <details><summary>Regional life</summary>
       <p>Select the date to meet an Ionian poet, visit the spring horse fair in Cyrenaica, watch Etna smoke in Sicily or find a Scythian trader at a connected market in Cimmeria.</p>
@@ -36,7 +36,7 @@ export const guide=()=>`<details open><summary>Found a colony</summary>
       <p>Choose <b>Visit the Agora</b> and select a guest or speech bubble to hear what people are saying. You can reopen the festival from the objectives panel.</p></details>
       <details><summary>Raids and defence</summary>
       <p>Build a barracks under Defence and connect it to the Agora to recruit hoplites, peltasts and noble cavalry. A rider costs 400 drachmas and 10 iron, adds 12 defence and uses one militia place. Each noble villa sponsors one rider. If the villa downgrades, its rider leaves and you’ll need to recruit again.</p>
-      <p>You have one season to respond. In a close contest, fortune can raise or lower your defence by up to 10%. The report shows the effect. You can pay tribute for four years of peace. Each payment increases the next price by 50%.</p>
+      <p>You have one season to respond. In a close contest, fortune can raise or lower your defence by up to 10%. Fortune is set when the raiders arrive, and reloading a save does not change it. The report shows the effect. You can pay tribute for four years of peace. Each payment increases the next price by 50%.</p>
       <p>Choose Watch the raid to open the battle window. Press Space to pause or 1, 2 or 3 to change speed. City defence takes you back to recruitment and tribute. Each band has its own ranged and close-combat fighters. Counts fall as volleys land. Tribute prevents further losses.</p>
       <p>Open the last raid report in Defence to check casualties. Even a victory can cost militia. If the city falls, raiders plunder the treasury and set buildings alight. The Agora always survives. Click a burned building to repair it, or repair all ruins from Defence.</p></details>
       <details><summary>Disasters and rebuilding</summary>

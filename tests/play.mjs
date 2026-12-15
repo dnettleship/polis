@@ -1,4 +1,4 @@
-import {url,openBrowser} from './browser.mjs'
+import {url,openBrowser,openSaved} from './browser.mjs'
 import assert from 'node:assert/strict'
 import {point} from '../src/world.js'
 const browser=await openBrowser()
@@ -78,7 +78,7 @@ try{
   await page.waitForFunction(()=>document.getElementById('date').textContent.includes('Summer'),null,{timeout:9000})
   await press('Space')
   assert.equal(await stock('people'),'20')
-  await action('settings');await action('load');await action('resume-0')
+  await action('settings');await action('load');await openSaved(page,'resume-0')
   assert.equal(await text('#name'),'Kallipolis')
   assert.equal(await stock('food'),'230')
   await action('settings');await action('new');await action('freeplay');await click('[data-region=cyrene]');await action('found')

@@ -1,4 +1,4 @@
-import {createGame,newMilitia,record,step,resolveGames,raidProgress,seasonLength,reconcileCavalry} from './game.js'
+import {createGame,newMilitia,record,seasonNotices,resolveGames,raidProgress,seasonLength,reconcileCavalry} from './game.js'
 import {regions} from './world.js'
 import {initTrade,addColony,sail} from './trade.js'
 
@@ -65,10 +65,11 @@ export function settle(world,region,name){
   return true
 }
 
-export function advanceSeason(world,sim){
+// Every notice of the season, most important first.
+export function seasonReport(world,sim){
   const city=world.games[world.current]
   const previous=nextColony(world)
-  const message=step(city,sim,()=>sail(world))
+  const notices=seasonNotices(city,sim,()=>sail(world))
   if(world.mode==='campaign'){
     // The calendar and weather are shared. Inactive cities keep their
     // population, production and remaining time to prepare for a raid.
@@ -86,10 +87,12 @@ export function advanceSeason(world,sim){
   if(next?.ready&&!previous.ready){
     const unlocked='Syracuse can now found a colony in '+regions[next.region].name+'.'
     record(city,unlocked)
-    return unlocked
+    // A raid stays first. Otherwise the new colony leads the news.
+    notices.splice(city.militia.attacking||city.militia.outcome?.turn===city.turn?1:0,0,unlocked)
   }
-  return message
+  return notices
 }
+export function advanceSeason(world,sim){return seasonReport(world,sim)[0]}
 
 // Keep the original top-level save format. Library entries store only the
 // world, never other saves or archives, even after repeated loads.

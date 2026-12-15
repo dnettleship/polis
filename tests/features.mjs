@@ -1,4 +1,4 @@
-import {url,openBrowser} from './browser.mjs'
+import {url,openBrowser,openSaved} from './browser.mjs'
 import {point,regions} from '../src/world.js'
 import {createGame,analyse} from '../src/game.js'
 import {residents,walk} from '../src/people.js'
@@ -27,14 +27,14 @@ try{
   assert.match(await page.locator('link[rel=icon]').getAttribute('href'),/^data:image\/png/)
   await action('save');await page.fill('#slotname','Trial save');await action('snapshot')
   assert.match(await read('#modal'),/Trial save/)
-  await press('Escape');await action('load');await action('restore-0')
+  await press('Escape');await action('load');await openSaved(page,'restore-0')
   await action('settings');await action('save');await page.fill('#slotname','Doomed save');await action('snapshot')
-  await action('delete-save-0');await action('load')
+  await openSaved(page,'delete-save-0');await page.locator('#modal button:has-text("Keep")').click()
   assert.match(await read('#modal'),/Doomed save/)
-  await action('delete-save-0');await action('confirm-delete-save-0')
+  await openSaved(page,'delete-save-0');await openSaved(page,'confirm-delete-save-0')
   assert.doesNotMatch(await read('#modal'),/Doomed save/)
   assert.match(await read('#modal'),/Trial save/)
-  await action('delete-city-0');await action('confirm-delete-city-0')
+  await openSaved(page,'delete-city-0');await openSaved(page,'confirm-delete-city-0')
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('polis.cities.1')).games.length),1)
   await press('Escape')
   await press('Space')
