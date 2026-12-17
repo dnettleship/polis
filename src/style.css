@@ -1037,6 +1037,9 @@ kbd{border:1px solid #b7955b80;border-radius:4px;padding:1px 5px;background:#102
 .temples-dialog .deity{flex-wrap:nowrap}
 .temples-dialog .deity .summary{min-width:0}
 .temples-dialog .deity .action{flex-shrink:0}
+#modal.eclipse-dialog::backdrop{background:#031329cd;animation:eclipse-dusk 1.6s ease-out}
+@keyframes eclipse-dusk{from{background:transparent}}
+@media(prefers-reduced-motion:reduce){#modal.eclipse-dialog::backdrop{animation:none}}
 #modal.festival-dialog{--arena:min(31vw,219px)}
 .festival-dialog .event-view:after{background:linear-gradient(transparent 68%,#152e40 100%)}
 .festival-dialog h2{top:calc(var(--arena) - 27px);font-size:clamp(18px,5.6vw,29px)}

@@ -1,4 +1,4 @@
-import {buildings,date,mission,gods,festivalPrice,festivalDuration,festivalHappiness,canHoldFestival,quakeInterval,disasterImpact} from './game.js'
+import {offeringCost,buildings,date,mission,gods,festivalPrice,festivalDuration,festivalHappiness,canHoldFestival,quakeInterval,disasterImpact} from './game.js'
 import {festivals} from './festivals.js'
 import {regions} from './world.js'
 import {nextColony} from './campaign.js'
@@ -79,6 +79,15 @@ export const settingsPanel=(data,{sound,cityAmbience,saved,cityMenu})=>`<div cla
       <div class="actions">${button('close','Resume game',true)}</div>`
 
 const festivalTime=event=>event.left+' season'+(event.left===1?'':'s')+' left'
+export function eclipsePanel(g){
+  const afford=g.stock.coins>=offeringCost
+  return `${eventBanner('eclipse','6 April 648 BC')}
+    <p class="festival-story">Day turns to twilight. Birds fall silent and stars appear above the harbour. Your citizens gather in the streets. The priests urge you to make an offering to Helios.</p>
+    <p>Spend ${offeringCost} drachmas to raise happiness by 5 for a year. If you reassure the crowd for free, happiness falls by 5 for a year.</p>
+    <p><small>The Greek poet Archilochus wrote of the sun vanishing at midday. His poem may describe this eclipse.</small></p>
+    <div class="actions">${button('reassure','Reassure the people')}${afford?button('offer-helios','Make an offering',true):'<button class="action" disabled>Not enough drachmas</button>'}</div>`
+}
+
 export function festivalPanel(g,sim){
   const event=sim.festival,{id}=event,scene=festivals[id]
   const gift=id==='apollo'?scene.gift:scene.gift+' per season'

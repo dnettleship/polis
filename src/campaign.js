@@ -1,4 +1,4 @@
-import {createGame,newMilitia,record,seasonNotices,resolveGames,raidProgress,seasonLength,reconcileCavalry} from './game.js'
+import {eclipseTurn,offeringCost,createGame,newMilitia,record,seasonNotices,resolveGames,raidProgress,seasonLength,reconcileCavalry} from './game.js'
 import {regions} from './world.js'
 import {initTrade,addColony,sail} from './trade.js'
 
@@ -17,12 +17,28 @@ export function prepareWorld(world){
     city.militia??=newMilitia(city.turn)
     city.militia.cavalry??=0
     city.favour??={}
+    city.eclipse??=0
     city.prestige??=0
   }
   initTrade(world)
   for(const city of world.games)reconcileCavalry(city)
   if(world.mode==='campaign')world.peak=Math.max(world.peak||0,world.games[0].pop)
   return world
+}
+
+export function eclipseDue(world){
+  const city=world.games[world.current]
+  return city.turn===eclipseTurn&&!city.eclipse&&
+    (world.mode!=='campaign'||!world.games.some(other=>other.eclipse))
+}
+
+export function resolveEclipse(world,offer){
+  const city=world.games[world.current]
+  if(!eclipseDue(world)||offer&&city.stock.coins<offeringCost)return false
+  if(offer)city.stock.coins-=offeringCost
+  city.eclipse=offer?5:-5
+  record(city,'The sun vanished. '+(offer?'You made an offering to Helios. Happiness rose by 5':'You reassured your citizens. Happiness fell by 5')+' for a year.')
+  return true
 }
 
 export function newWorld(mode,region,name){
@@ -120,6 +136,7 @@ export function restoreSave(data,index){
   city.militia??=newMilitia(city.turn)
   city.militia.cavalry??=0
   city.favour??={}
+  city.eclipse??=0
   city.prestige??=0
   addColony(data,city)
   reconcileCavalry(city)

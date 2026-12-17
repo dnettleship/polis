@@ -23,6 +23,8 @@ export const guide=()=>`<details open><summary>Found a colony</summary>
       <details><summary>Mining and metalworking</summary>
       <p>Choose an iron or copper mine under Industry. Find site takes you to a deposit in the outer hills. Connect the mine and a smelter by road, then select the smelter to choose its output. Storage yards hold ore and metal. Each hoplite needs 5 iron.</p>
       <p>Make bronze from copper and imported tin. Kition sells copper and glass panes. Sardis sells silver and gold. Caere and Carthage supply tin. Project goods stay in stock until used.</p></details>
+      <details><summary>Solar eclipse</summary>
+      <p>In spring 648 BC, the eclipse pauses your game. Offer Helios 50 drachmas to gain 5 happiness for a year, or reassure your citizens for free and lose 5 happiness for a year. In Campaign, the eclipse happens once and affects only your active city.</p></details>
       <details><summary>Olympic Games</summary>
       <p>Build a gymnasium under Culture and connect it by road to the Agora. Select it or open Olympic Games under Culture. Each city can send one team every four years. Check the date for the next Games.</p>
       <p>Choose the footrace, discus or both. Each athlete costs 40 drachmas and 10 food. Send your team at least eight seasons early for a full training camp. Athletes compete even if you switch colonies.</p>

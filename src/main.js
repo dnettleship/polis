@@ -5,7 +5,7 @@ import {icon,img,esc,button,closeButton} from './icons.js'
 import {tradingPartners} from './trade.js'
 import {scheduleVisit,nextVisitDue} from './visits.js'
 import {modeChooser,campaignPanel,chooseRegion,expedition} from './campaign-ui.js'
-import {modes,prepareWorld,newWorld,nextColony,selectCity,settle,seasonReport,snapshot,switchWorld,restoreSave} from './campaign.js'
+import {eclipseDue,resolveEclipse,modes,prepareWorld,newWorld,nextColony,selectCity,settle,seasonReport,snapshot,switchWorld,restoreSave} from './campaign.js'
 import {openTrade} from './trade-ui.js'
 import {ledger} from './ledger.js'
 import {retreatDuration} from './battle.js'
@@ -24,7 +24,7 @@ import {inspectPanel} from './inspect-ui.js'
 import {speak,hush} from './voices.js'
 import {soundscape,ambience,effect,audioContext,output,battleSounds} from './sounds.js'
 import {female} from './people.js'
-import {artFor,freeplayPanel,coloniesPanel,goalsPanel,chroniclePanel,settingsPanel,templesPanel,festivalPanel,tasksPanel} from './city-ui.js'
+import {eclipsePanel,artFor,freeplayPanel,coloniesPanel,goalsPanel,chroniclePanel,settingsPanel,templesPanel,festivalPanel,tasksPanel} from './city-ui.js'
 
 const $=s=>document.querySelector(s)
 const all=s=>[...document.querySelectorAll(s)]
@@ -687,6 +687,14 @@ function act(action,walkerKey){
       break
     case 'barracks':modal.close();chooseTool('barracks');break
     case 'temples':templesDialog();break
+    case 'offer-helios':
+    case 'reassure':
+      if(resolveEclipse(data,action==='offer-helios')){
+        undoStack=[]
+        modal.close()
+        refresh()
+      }
+      break
     case 'festival':festivalDialog();break
     case 'visit-festival':{
       modal.close();cancel()
@@ -778,7 +786,7 @@ document.addEventListener('click',e=>{
   if(!scene)return
   const el=e.target.closest('button')
   if(!el){
-    if(e.target===modal){
+    if(e.target===modal&&!modal.classList.contains('eclipse-dialog')){
       const r=modal.getBoundingClientRect()
       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()
     }
@@ -816,6 +824,9 @@ document.addEventListener('click',e=>{
     }
   }
 })
+modal.addEventListener('cancel',e=>{
+  if(modal.classList.contains('eclipse-dialog'))e.preventDefault()
+})
 modal.addEventListener('close',()=>{
   dirty=true
   if(win){win=false;showDialog('goals')}
@@ -838,6 +849,11 @@ function frame(now){
       earthquakeDialog()
     }else if(!modal.open&&g.lastDisaster?.pending){
       disasterDialog()
+    }else if(!modal.open&&eclipseDue(data)){
+      dialog('The Sun Vanishes',eclipsePanel(g))
+      modal.classList.add('event-dialog','festival-dialog','eclipse-dialog')
+      modal.querySelector('.close').remove()
+      modal.querySelector('.actions button').focus({preventScroll:true})
     }
   }
   if(!inMenu&&(!modal.open||watching())&&!document.hidden){

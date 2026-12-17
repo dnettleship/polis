@@ -67,6 +67,10 @@ Unprotected cities lose 20 happiness and attract no new settlers. Connect the li
 
 **Earthquakes** strike the active city every 20 years, starting in spring 630 BC. An earthquake brings down 15% of eligible buildings, rounded up, with at least two lost when available. The Agora, roads, gardens, sacred groves and wonders survive. Ruined buildings stop working. Choose **Rebuild all** on the damage report or select individual ruins to repair them for half their construction materials and cost, rounded up. **Defence → Repair all** includes ruins from both earthquakes and raids.
 
+## Solar eclipse
+
+In spring 648 BC, the eclipse pauses your game. Offer Helios 50 drachmas to gain 5 happiness for a year, or reassure your citizens for free and lose 5 happiness for a year. In Campaign, the eclipse happens once and affects only your active city.
+
 ## Olympic Games
 
 Choose **Culture → Gymnasium** and connect it to the Agora by road. Select the gymnasium or **Culture → Olympic Games** to choose a sprinter, a discus thrower or both. Select **Send athletes** to commit your team. Travel and training cost 40 drachmas and 10 food per athlete.
@@ -214,6 +218,8 @@ Run `node tests/campaign.mjs` for the two modes, expansion order, the shared cal
 Run `node tests/ledger.mjs` to compare the ledger with a stocked city and check the responsive layout and regional animations. The battle tests also compare the casualty report with the saved roster.
 
 Run `node tests/trade.mjs` to check the trade map, harbour construction, shipments and route persistence. Run `node tests/battle.mjs` to check both raid outcomes and `node tests/neighbourhood.mjs` to check citizen selection and housing changes on desktop and mobile.
+
+Run `node tests/eclipse.mjs` to check the eclipse popup and reloads. `npm test` includes the rules in `tests/eclipse.test.mjs`.
 
 Run `node tests/wonders.mjs` to check mine placement, smelter controls, imports, monument plans, saved construction, the dedication festival and phone layouts.
 

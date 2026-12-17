@@ -73,6 +73,7 @@ export const prices = {food:2,wood:3,stone:4,pottery:4,olives:3}
 export const cargo = Object.keys(prices)
 export const stocks = ['coins',...cargo]
 export const seasonLength=18
+export const offeringCost=50
 export const disasterInterval=16
 export const disasterDuration=2
 export const quakeInterval=80
@@ -87,12 +88,13 @@ export function initStock(g){
   initMaterials(g)
 }
 export const seasons=['Spring','Summer','Autumn','Winter']
+export const eclipseTurn=2*seasons.length
 export function date(g){return seasons[g.turn%4]+', '+(650-Math.floor(g.turn/4)>0?(650-Math.floor(g.turn/4))+' BC':(Math.floor(g.turn/4)-649)+' AD')}
 export const size = b => buildings[b.type].n
 export const center = b => ({i:b.i+(size(b)-1)/2,j:b.j+(size(b)-1)/2})
 export const signature = b=>key(b.i,b.j)
 export function createGame(region='ionia',name=regions[region].city,starter=false,turn=0) {
-  const g={region,name,turn,founded:turn,progress:0,pop:starter?84:16,stage:0,prestige:0,events:[],buildings:[],militia:newMilitia(turn),favour:{},luxuries:{},
+  const g={region,name,turn,founded:turn,eclipse:0,progress:0,pop:starter?84:16,stage:0,prestige:0,events:[],buildings:[],militia:newMilitia(turn),favour:{},luxuries:{},
     stock:starter?{coins:1250,food:240,wood:180,stone:95}:{coins:1050,food:150,wood:150,stone:90}}
   initStock(g)
   const add=(type,i,j)=>g.buildings.push({type,i,j})
@@ -276,7 +278,8 @@ export function analyse(g) {
   const rations=g.stock.food+delta.food>=0
   const luxuryBonus=Math.min(12,3*luxuries.length)
   const olympicBonus=g.lastGames&&g.turn<g.lastGames.turn+4?g.lastGames.wins*prize.happiness:0
-  const morale=clamp(51+(wonder==='colossus'?5:0)+luxuryBonus+local.happiness+olympicBonus+(festival?festivalHappiness:0)+(plays?playHappiness:0)+8*blessing('apollo')+Math.round((20*water+12*trade+5*health)/Math.max(1,n('house')))
+  const eclipse=g.turn>=eclipseTurn&&g.turn<eclipseTurn+seasons.length?(g.eclipse??0):0
+  const morale=clamp(51+eclipse+(wonder==='colossus'?5:0)+luxuryBonus+local.happiness+olympicBonus+(festival?festivalHappiness:0)+(plays?playHappiness:0)+8*blessing('apollo')+Math.round((20*water+12*trade+5*health)/Math.max(1,n('house')))
     +Math.min(10,n('theatre')*10)+Math.min(10,n('garden')*2)-(rations?0:42),0,100)
   const happiness=Math.max(0,morale-(weather?disasterImpact(g,safe).happiness:0))
   const growth=!rations?-Math.min(8,Math.ceil(g.pop/8)):g.pop>capacity?-Math.min(g.pop-capacity,6):
