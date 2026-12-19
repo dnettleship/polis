@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {openBrowser,url} from './browser.mjs'
-import {analyse,apply,createGame,gods,plan} from '../src/game.js'
+import {analyse,apply,createGame,gods,plan,sanctuaries} from '../src/game.js'
 import {festivals} from '../src/festivals.js'
 import {festivalLines} from '../src/voice-lines.js'
 
@@ -12,8 +12,14 @@ try{
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     page.setDefaultTimeout(6000)
+    // Quick start honours Athena. Each other god gets a shrine of its own.
     const g=createGame('ionia','Kallipolis',true)
-    apply(g,plan(g,analyse(g),id,{i:-7,j:-7}))
+    if(id!=='athena'){
+      g.patron=id
+      g.buildings=g.buildings.filter(b=>b.type!=='athena')
+      apply(g,plan(g,analyse(g),id,{i:-4,j:-10}))
+    }
+    const gift=gods[id].text(3*sanctuaries[id==='athena'?1:0].factor)
     await page.addInitScript(city=>{
       if(!localStorage.getItem('polis.cities.1'))localStorage.setItem('polis.cities.1',JSON.stringify({games:[city],current:0}))
     },g)
@@ -38,7 +44,7 @@ try{
     },id))
     assert.ok(await fits())
     assert.match(await page.innerText('#modal'),/4 seasons left/)
-    assert.ok((await page.innerText('#modal')).includes(festivals[id].gift))
+    assert.ok((await page.innerText('#modal')).includes(gift))
     await shot('celebration')
     await click('[data-action=visit-festival]')
     await page.waitForSelector('#festival-call')

@@ -4,11 +4,11 @@
 
 To play offline, run `npm ci` and `npm run build`, then open [index.html](index.html). The game, fonts and art are bundled into that one file and work without a network. The build file isn't kept in the repository.
 
-Choose **New Game** for Campaign or Freeplay. **Continue** reopens the last game you played. On your first visit, **Quick start** offers a Freeplay game in the established port of Kallipolis.
+Choose **New Game** for Campaign or Freeplay. **Continue** reopens the last game you played. On your first visit, **Quick start** offers a Freeplay game in the established port of Kallipolis with a temple of Athena.
 
 ## Campaign and Freeplay
 
-**Campaign** starts in Syracuse, Sicily, in spring 650 BC with 16 settlers. Select the city name at the top left or the ship below your goals to see the next destination. Grow Syracuse to unlock one colony per region in order.
+**Campaign** starts in Syracuse, Sicily, in spring 650 BC with 8 settlers. Choose a patron god and select **Found Syracuse**. Select the city name at the top left or the ship below your goals to see the next destination. Grow Syracuse to unlock one colony per region in order.
 
 | Syracuse population | Next region | Default city |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Choose **New Game** for Campaign or Freeplay. **Continue** reopens the last game
 | 250 | Cyrenaica | Apollonia |
 | 400 | Cimmeria | Panticapaeum |
 
-Once Syracuse reaches a milestone, it stays unlocked. Choose **Settle**, name the colony and select **Found colony**. Each colony begins with 16 settlers in the current season. If you settle Ionia in summer 600 BC, its first chronicle entry is dated summer 600 BC. The date advances across all four cities as you play. To change cities, select the city name and choose **Resume**.
+Once Syracuse reaches a milestone, it stays unlocked. Choose **Settle**, name the colony, choose its patron and select **Found colony**. Each colony begins with 8 settlers in the current season. If you settle Ionia in summer 600 BC, its first chronicle entry is dated summer 600 BC. The date advances across all four cities as you play. To change cities, select the city name and choose **Resume**.
 
 Population, production, construction and raid countdowns pause in cities you leave. Routes involving your active city can still draw from their stores. Return to Syracuse to keep growing its population.
 
@@ -99,7 +99,7 @@ Build a **Pottery workshop** under **Industry** to see potters carrying painted 
 
 ## Trade routes
 
-Press **T** or choose **Trade → Trade routes**. Pick a partner on the chart or in the city selector. **Greece** enlarges the Aegean. When several colonies occupy a region, select its numbered marker to see them all.
+Select **Trade** beside **Ledger** on the resource bar, press **T** or choose **Trade → Trade routes**. Pick a partner on the chart or in the city selector. **Greece** enlarges the Aegean. When several colonies occupy a region, select its numbered marker to see them all.
 
 Choose **Trade → Harbour** and build on a marked beach for 120 drachmas, 35 timber and 16 marble. Connect the harbour by road to the Agora to start trading. Each colony on a route needs one. A fully staffed harbour earns 20 drachmas per season before bonuses. A connected harbour keeps a galley at anchor off its jetty. The galley sails out on voyages and comes home, but stays at anchor in a storm. Quick start gives Kallipolis a harbour and a guarded warehouse.
 
@@ -110,7 +110,7 @@ One-off trades establish lasting contacts. An automatic route qualifies after it
 - Buy or sell food, timber, marble, pottery and olives in lots of 10 between colonies. The buyer pays the seller directly. **Auto** checks each season you play either colony. Sellers keep one season of food and 20 each of timber and marble in reserve. Pottery and olives ship as soon as 10 are available.
 - A fully staffed **Pottery workshop** produces 5 units of pottery per season. An **Olive grove** produces 5 units of olives alongside its food and oil income. Drought reduces the olive harvest. The city can hold 100 pottery and 100 olives. Each connected storage yard adds 100 more of each. With a market, press **L** to buy or sell either good locally.
 - **Carthage** buys both pottery and olives. Kition, Tyre, Sparta and Thebes buy pottery. Sardis, Memphis, Caere, Athens and Corinth buy olives. All still buy their usual food, timber or marble.
-- Carthage, Memphis, Tyre, Caere, Athens, Sparta, Thebes and Corinth each offer two luxuries. Each luxury shipment supplies the city for four seasons. **Auto** reorders that good when it runs out.
+- Carthage, Memphis, Tyre, Caere, Athens, Sparta, Thebes and Corinth each offer two luxuries. Each luxury shipment lasts up to four seasons. **Auto** reorders that good when it runs out.
 - Kition buys timber and sells copper and glass panes. Sardis buys food and sells gold and silver. Caere and Carthage supply tin. Carthage also sells ivory, Memphis sells limestone and papyrus, and Tyre sells cedar beams.
 - Project supplies come in lots of 10 and keep indefinitely. **Auto** maintains 10 units before you choose a project. During construction it orders up to the remaining bill, including copper and tin for outstanding bronze. You can order manually at any time.
 - Connect a **Trade warehouse** to store four kinds of luxury. Its two guards patrol the entrance and protect the building and its cargo during raids. Each kind in active storage adds 3 happiness, up to 12. Check **Stores** for supplies and time remaining.
@@ -158,18 +158,43 @@ Each level has four or five home designs. Move the housing tool over a plot to p
 | Level | Residents | Additional requirement |
 | --- | ---: | --- |
 | Shanty | 4 | Road to the Agora |
-| House | 8 | Fountain within 9 tiles |
+| House | 8 | A sanctuary connected to the Agora and a fountain within 9 tiles |
 | Townhouse | 12 | Market within 10 tiles |
 | Villa | 14 | A connected theatre and one kind of luxury in a trade warehouse |
 | Noble villa | 18 | A second kind of luxury, a physician within 9 tiles and a garden against one side of the house |
+
+You start with eight citizens in two shanties. One working sanctuary serves the whole city, from a shrine upwards. If it loses its connection, homes revert to shanties until you restore access.
+
+Each luxury shipment contains four shares. Your city uses one share of each guarded kind per season. Each noble villa also consumes half a share of each of the two oldest guarded kinds. With one noble villa, two fresh shipments last three seasons. With two villas they last two. Set both routes to **Auto** to keep your nobles supplied.
 
 The requirements accumulate. Find the fountain, garden and physician under **Services**. A garden can serve several homes. A diagonal corner alone does not count.
 
 ## Temples and defence
 
-The **Temples** panel shows the gifts of Athena, Poseidon, Demeter and Apollo. Connect a temple to the Agora to receive its blessing. Favour falls by 3 per season. A score of 80 doubles the blessing. Below 25 it becomes a penalty.
+Choose a **patron god** when you found Syracuse, a colony or a Freeplay city. The chooser shows the blessing at each stage. You can build sanctuaries only to your patron, and the choice is permanent. Quick start's Kallipolis honours Athena with a temple.
 
-Choose **Hold festival** to spend 300 drachmas and 100 food. The Great Temple of Zeus halves the cost. The festival restores the god’s favour to 100, triples the connected temple’s base blessing and gives the city 10 extra happiness for four seasons. Each city can host one festival at a time.
+| Stage | Unlocks at | Footprint | Cost | Blessing |
+| --- | --- | --- | --- | --- |
+| Shrine | Founding | 2 × 2 | 60 drachmas, 10 timber, 15 marble | Half |
+| Temple | 150 citizens | 4 × 4 | 160 drachmas, 22 timber, 40 marble | Full |
+| Great temple | 400 citizens | 8 × 8 | 450 drachmas, 60 timber, 120 marble | One and a half |
+
+Each stage stays unlocked if the population falls. Choose **Temples → Upgrade** and place the larger building beside a road. It can cover the old site or stand elsewhere. Blocked tiles turn red. The old sanctuary and its blessing stay until the new one is placed, and favour and any running festival carry over. Repair a ruined sanctuary before you upgrade it. One connected sanctuary of any stage lets homes grow beyond shanties.
+
+| God | Influence | Temple blessing at normal favour |
+| --- | --- | --- |
+| Athena | Building | +4 timber and +3 marble per season |
+| Poseidon | Seafaring | +6 food per fishing wharf and +10 drachmas per harbour per season |
+| Demeter | Farming | +5 food per wheat farm per season |
+| Apollo | Happiness | +8 happiness |
+| Zeus | Protection | Regional disasters destroy 10% less of your stores and cost 5 less happiness |
+| Hades | Mining | +4 ore per working mine per season, scaled by staffing and limited by storage |
+| Hera | Families | Up to 2 more arrivals per season while the city has food, space and safety |
+| Hermes | Trade | +6 drachmas for each cargo sold to a foreign city, by hand or on Auto. Transfers between your colonies earn nothing extra |
+
+Favour starts at 60 and falls by 3 per season. A score of 80 doubles the blessing. Below 25 it becomes a penalty of the same size. Zeus can reduce a disaster's losses to nothing but never below. Cities saved before patrons keep their 4 × 4 temples to Athena, Poseidon, Demeter and Apollo and can build one to each of those gods.
+
+Choose **Hold festival** to spend 300 drachmas and 100 food. The Great Temple of Zeus halves the cost. The festival restores the god's favour to 100, triples the connected sanctuary's blessing and gives the city 10 extra happiness for four seasons. Each city can host one festival at a time.
 
 Each god has a [festival painting](ART.md#festivals-of-the-gods). Choose **Visit the Agora** to meet the crowd. Select guests or their speech bubbles to hear Greek greetings with translations and read their stories. Reopen the event from the objectives panel to see how long the celebration will last.
 
@@ -211,7 +236,9 @@ Run `node --test tests/fishing.test.mjs` to check that each fishing wharf's boat
 
 Run `node tests/rotation.mjs` to check rotation, selection, road drawing, building placement, saves and touch controls in Chrome.
 
-Run `node tests/festivals.mjs` to check all four festival paintings, guest conversations, saved celebrations and phone layouts.
+Run `node tests/festivals.mjs` to check all eight festival paintings, guest conversations, saved celebrations and phone layouts.
+
+Run `node --test tests/patrons.test.mjs` to check the eight patrons, shrine costs, upgrade milestones, failed and covering upgrades, road loss, blessings at each stage, colony switching, saves and older cities. Run `node tests/patrons.mjs` to check the patron chooser, the Temples panel on a phone, upgrades and every sanctuary stage in four rotations.
 
 Run `node tests/campaign.mjs` for the two modes, expansion order, the shared calendar, game switching, saves and mobile layouts.
 

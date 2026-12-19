@@ -1,4 +1,4 @@
-import {analyse,initStock,prices,record,resourceNames} from './game.js'
+import {analyse,initStock,prices,record,resourceNames,amount} from './game.js'
 
 import {materials,targetStock,capacity} from './metals.js'
 
@@ -108,7 +108,9 @@ export function trading(data){
     const validLuxury=luxury>0&&buyer?.buildings
     const validCargo=seller?.buildings&&prices[good]>0&&(buyer?.buildings||buyer?.wants?.includes(good))
     if(seller===buyer||!(validLuxury||validCargo||supply>0&&buyer?.buildings))return {error:'Invalid trade.'}
-    const price=supply||luxury||Math.round(prices[good]*(buyer.buildings?7.5:8))
+    // Hermes rewards sales abroad, never transfers between your own colonies.
+    const hermes=!buyer.buildings&&seller?.sim?amount(6,seller.sim.boon('hermes')):0
+    const price=supply||luxury||Math.max(1,Math.round(prices[good]*(buyer.buildings?7.5:8))+hermes)
     const item=luxury?goods[good]:'10 '+goods[good].toLowerCase()
     const blocked=portIssue(seller,buyer)||((luxury||supply)&&!buyer.sim.luxuryCapacity?'Connect a trade warehouse.':undefined)
     let error=blocked

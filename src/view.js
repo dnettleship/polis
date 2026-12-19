@@ -24,11 +24,11 @@ export function projection(turn){
 // Corner entrances and L-shaped courtyards need a distinct profile.
 // For gabled buildings the two views of each end share one painting.
 const profiles=new Set([
-  'agora','palaestra','gymnasium','stoa','poseidon2','theatre','warehouse','colossus','library',
+  'agora','palaestra','gymnasium','stoa','theatre','warehouse','colossus','library',
   'villaOlive','villaTerrace','noble','nobleCrimson','nobleFountain','park','market','kiln','yard'
 ])
 const facesRight=new Set([
-  'apollo','physician','farm','ironMine','copperMine','timber','townhousePergola','residence',
+  'apollo','greatTemple-apollo','physician','farm','ironMine','copperMine','timber','townhousePergola','residence',
   'townhouseGallery','nobleGarden','fountain','vineyard','orchard','hoist'
 ])
 // These are individual trees and patches of crops in a multi-part plot.

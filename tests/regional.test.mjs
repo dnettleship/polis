@@ -102,7 +102,7 @@ test('Scythian traders only visit working Cimmerian markets and the post rewards
   const [trader]=guests(g)
   assert.equal(trader.job,'Scythian trader')
   assert.equal(trader.site,market)
-  assert.equal(analyse(g).delta.coins,14+24+16)
+  assert.equal(analyse(g).delta.coins,13+24+16)
   market.burned=1
   assert.equal(guests(g).length,0)
   assert.ok(repair(g,[market]))
@@ -130,7 +130,7 @@ test('the autumn vintage pays once, and Etna signals ash one season ahead',()=>{
     assert.equal(analyse(g).local.coins,income)
     step(g)
   }
-  assert.equal(g.stock.coins,coins+4*14+72)
+  assert.equal(g.stock.coins,coins+4*13+72)
   assert.equal(guests(g).length,0)
   g.turn=11
   assert.match(analyse(g).local.story,/next season/)

@@ -7,7 +7,7 @@ import {regions} from '../src/world.js'
 test('Syracuse opens the three coasts in order at permanent population milestones',()=>{
   const world=newWorld('campaign')
   const [capital]=world.games
-  assert.deepEqual([capital.region,capital.name,capital.pop,date(capital)],['sicily','Syracuse',16,'Spring, 650 BC'])
+  assert.deepEqual([capital.region,capital.name,capital.pop,date(capital)],['sicily','Syracuse',8,'Spring, 650 BC'])
   for(const [region,pop] of [['ionia',150],['cyrene',250],['cimmeria',400]]){
     capital.pop=pop-1
     assert.equal(nextColony(world).ready,false)
@@ -33,7 +33,7 @@ test('campaign time runs from Syracuse through the 600 BC founding and every swi
   capital.progress=11
   assert.ok(settle(world,'ionia','Ephesus'))
   const colony=selectCity(world,1)
-  assert.deepEqual([colony.pop,colony.progress,colony.founded],[16,11,200])
+  assert.deepEqual([colony.pop,colony.progress,colony.founded],[8,11,200])
   assert.equal(colony.events[0].date,'Spring, 600 BC')
   assert.equal(defence(colony).remaining,10)
   const stock={...capital.stock},remaining=defence(capital).remaining

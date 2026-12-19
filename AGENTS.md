@@ -59,3 +59,7 @@ Egyptian, Etruscan and Punic trader lines are recorded with the Kokoro model kep
 * This folder is a git repository with a private GitHub remote. Only committed work can be restored, and the other agent's work may be uncommitted. Read a file again before you change it, and don't overwrite or delete files you didn't create unless you've been asked to. Commit or push only when the user asks. `index.html`, `dist/` and the Terraform state are ignored. Never commit them.
 * Don't delete art. Move it to `unused-art/` instead.
 * Keep changes focused on the task. When you finish, say which files you changed and which tests you ran.
+
+## Patron artwork
+
+[Patron integration notes for Claude](PATRONS.md) list the eight gods, sprite keys, festival banners and proposed building sizes. The artwork is bundled. The notes distinguish current rules from proposed gameplay.

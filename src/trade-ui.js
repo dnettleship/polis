@@ -12,7 +12,7 @@ const seasons=n=>n+' season'+(n===1?'':'s')
 
 export function luxuryStores(g,s){
   return `<div class="stock-luxuries"><b>Luxury goods</b> · ${stock(g,s)}
-    ${Object.entries(g.luxuries).map(([k,n])=>`<div>${img(k)} ${goods[k]} <small>${s.luxuries.includes(k)?seasons(n)+' left':'Unguarded'}</small></div>`).join('')}
+    ${Object.entries(g.luxuries).map(([k])=>`<div>${img(k)} ${goods[k]} <small>${s.luxuries.includes(k)?seasons(s.luxurySeasons(k))+' left':'Unguarded'}</small></div>`).join('')}
   </div>`
 }
 
@@ -56,12 +56,12 @@ function terms(data,fleet,view){
         ${Object.keys(city.supplies).map(k=>offer(k,true,home.stock[k]+' / '+capacity(local.sim,k)+' in store')).join('')}
         <small>Supplies keep indefinitely. Auto fills the project’s remaining needs or keeps 10 on hand before construction.</small>`:''}
       ${Object.keys(city.offers).length?'<h4>Luxury imports</h4>':''}
-      ${Object.keys(city.offers).map(k=>offer(k,true,home.luxuries[k]?seasons(home.luxuries[k])+' left':'4 seasons')).join('')}
+      ${Object.keys(city.offers).map(k=>offer(k,true,home.luxuries[k]?seasons(s.luxurySeasons(k))+' left':'Up to 4 seasons')).join('')}
       <h4>Export to ${city.name} · 10 per cargo</h4>
       ${city.wants.map(k=>offer(k,false,home.stock[k]+' in store')).join('')}
       ${!s.luxuryCapacity?`<div class="trade-alert">Imports need a connected trade warehouse. ${build('warehouse')}</div>`:''}
       <p class="note">Auto exports 10 goods per season.${Object.keys(city.offers).length?' Luxury routes reorder when supplies run out.':''}</p>
-      ${s.luxuryCapacity&&Object.keys(city.offers).length?'<p class="note">Villas need one kind of luxury. Noble villas need two.</p>':''}`:`
+      ${s.luxuryCapacity&&Object.keys(city.offers).length?'<p class="note">Villas need one kind of luxury. Noble villas consume two kinds each season.</p>':''}`:`
       <div class="trade-tabs">
         <button data-flow="sell" aria-pressed="${!buy}">Sell to colony</button>
         <button data-flow="buy" aria-pressed="${buy}">Buy from colony</button>
@@ -72,12 +72,12 @@ function terms(data,fleet,view){
       <button class="action" data-action="load-${data.games.findIndex(g=>g.id===id)}">Visit ${esc(city.name)}</button>`)
 }
 
-function ledger(data,fleet,routes){
+function ledger(data,fleet,routes,s){
   const g=data.games[data.current]
   return `<h4>Automatic routes</h4>
     ${routes.map(r=>{
       const id=otherEnd(r,g.id),partner=fleet.lookup(id),q=fleet.quote(r,true)
-      const wait=q.error==='In stock'?'Restocks in '+seasons(g.luxuries[r.good]):q.error
+      const wait=q.error==='In stock'?'Restocks in '+seasons(s.luxurySeasons(r.good)):q.error
       return `<div class="route-entry">
         <button data-port="${id}">${img(r.good)}<span><b>${r.from===g.id?'To':'From'} ${esc(partner.name)}</b>
         <small>${q.item} · ${q.price} drachmas · ${r.deliveries||0} delivered</small>
@@ -93,7 +93,7 @@ function warehousing(g,s){
     <div class="stock-luxuries"><b>Project supplies</b> · No expiry
       ${imports.map(k=>`<div>${img(k)} ${goods[k]} <small>${g.stock[k]} / ${capacity(s,k)}</small></div>`).join('')}</div>
     <p class="note">Each warehouse protects four kinds of luxury. Two guards keep the building and its contents safe from raids while it has road access.</p>
-    <p class="note">One kind supplies villas and two supply noble villas. Each kind gives +3 happiness, up to +12. A cargo lasts four seasons.</p>
+    <p class="note">One kind supplies villas and two supply noble villas. Each kind gives +3 happiness, up to +12. Each cargo holds 4 shares. The city uses 1 per season. Each noble villa takes another half share from each of the two oldest kinds.</p>
     <button class="action" data-outfit="warehouse">Build trade warehouse</button>`
 }
 
@@ -122,7 +122,7 @@ export function openTrade(data,modal,refresh,chime,partner){
           <div class="trade-tabs">${Object.entries(tabs).map(([k,label])=>`<button data-ledger="${k}" aria-pressed="${view.tab===k}">${label}</button>`).join('')}</div>
           ${home.voyage?`<button class="harbour-link" data-action="port-call">${img('vessel')}<span>Ship from ${esc(home.voyage.origin)}</span>View harbour ${icon('target')}</button>`:''}
           <div class="trade-content">
-          ${view.tab==='trade'?terms(data,fleet,view):view.tab==='routes'?ledger(data,fleet,routes):view.tab==='stores'?warehousing(home,s):group(view.tab)}
+          ${view.tab==='trade'?terms(data,fleet,view):view.tab==='routes'?ledger(data,fleet,routes,s):view.tab==='stores'?warehousing(home,s):group(view.tab)}
           <div role="status" class="trade-note">${esc(note)}</div>
           </div>
           ${view.tab==='trade'?`<button class="depot" data-ledger="stores">${img('warehouse')}<span><b>Luxury stores</b><small>${stock(home,s)}</small></span>${icon('down')}</button>`:''}

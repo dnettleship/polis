@@ -1,7 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {analyse,apply,createGame,levels,plan} from '../src/game.js'
+import {analyse,apply,createGame,levels,plan,step} from '../src/game.js'
+import {build,nobleCity} from './noble-city.mjs'
 import {homeSprite} from '../src/render.js'
 
 test('every housing level has distinct designs along both street directions',()=>{
@@ -41,6 +42,8 @@ test('a housing preview matches the finished home after a save and reload at eve
   build('remove',4,0)
   check(0)
   build('fountain',4,0)
+  check(0)
+  build('athena',-4,-7)
   check(1)
   build('market',-6,1)
   check(2)
@@ -51,4 +54,38 @@ test('a housing preview matches the finished home after a save and reload at eve
   build('physician',4,3)
   build('park',-2,6)
   check(4)
+})
+
+test('only a working temple unlocks housing, regardless of the god or favour',()=>{
+  const g=createGame()
+  const levels=()=>[...analyse(g).homes.values()].map(h=>h.level)
+  assert.equal(analyse(g).capacity,g.pop)
+  build(g,'apollo',10,4)
+  assert.deepEqual(levels(),[0,0])
+  build(g,'road',3,3,{i:10,j:3})
+  g.favour.apollo=10
+  assert.deepEqual(levels(),[1,1])
+  build(g,'remove',8,3)
+  assert.deepEqual(levels(),[0,0])
+  build(g,'demeter',-4,-7)
+  assert.deepEqual(levels(),[1,1])
+  g.buildings.at(-1).burned=true
+  assert.deepEqual(levels(),[0,0])
+})
+
+test('noble households consume the oldest pair each season, including after reload',()=>{
+  const g=nobleCity()
+  g.luxuries.wine=4
+  assert.equal(analyse(g).luxurySeasons('linen'),3)
+  step(g)
+  assert.deepEqual(g.luxuries,{linen:2.5,glass:2.5,wine:3})
+  const saved=JSON.parse(JSON.stringify(g))
+  build(saved,'park',0,6)
+  assert.equal(analyse(saved).nobles,2)
+  step(saved)
+  assert.deepEqual(saved.luxuries,{linen:0.5,glass:0.5,wine:2})
+  step(saved)
+  assert.deepEqual(saved.luxuries,{wine:1})
+  assert.equal(analyse(saved).nobles,0)
+  assert.ok([...analyse(saved).homes.values()].every(h=>h.level===3))
 })

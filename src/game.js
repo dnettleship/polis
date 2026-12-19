@@ -12,8 +12,8 @@ export const buildings = {
   fishery: {name:'Fishing wharf', n:2, cost:{coins:70,wood:20}, jobs:4, info:'A coastal fishing fleet brings in 16 food per season. Poseidon’s blessing improves the catch.'},
   barracks: {name:'Barracks', icon:'palaestra', n:3, cost:{coins:100,wood:20,stone:15}, info:'A palaestra for the citizen militia. Each connected barracks provides six recruitment places. Recruits remain on duty if their barracks is damaged.'},
   road: {name:'Road', n:1, cost:{coins:2}, info:'Connect buildings to the Agora. Drag to lay a continuous road.'},
-  house: {name:'Housing', n:2, cost:{coins:35,wood:10}, info:'Starts as a shanty for 4. Improve services and plant a garden next door to grow into a noble villa for 18.'},
-  fountain: {name:'Fountain', n:2, cost:{coins:50,stone:12}, info:'Provides fresh water to homes within 9 tiles. Shanties grow into houses.'},
+  house: {name:'Housing', n:2, cost:{coins:35,wood:10}, info:'Starts as a shanty for 4. Connect a shrine or temple and supply water to upgrade. A noble villa holds 18.'},
+  fountain: {name:'Fountain', n:2, cost:{coins:50,stone:12}, info:'Provides fresh water to homes within 9 tiles. Shanties also need a connected shrine or temple to grow.'},
   physician: {name:'Physician', n:3, cost:{coins:115,wood:20,stone:20}, jobs:4, info:'The iatreion is a Greek physician’s office. Provides healthcare within 9 tiles and helps villas reach the highest level.'},
   park: {name:'Garden', n:2, cost:{coins:40,wood:5,stone:4}, info:'Plant directly against the side of a home to unlock noble villas. A shared corner does not count. Needs no road.'},
   farm: {name:'Wheat farm', n:4, cost:{coins:65,wood:18}, jobs:6, info:'Grows 18 food per season before regional effects. Each unit feeds four citizens.'},
@@ -34,13 +34,54 @@ export const buildings = {
 }
 for(const [region,def] of Object.entries(specialties))buildings[def.type]={...def,region}
 for(const [type,def] of Object.entries(wonders))buildings[type]={name:def.name,n:def.n,category:'culture',cost:{coins:250},info:def.benefit}
+// Each god's blessing scales with favour and with the size of the sanctuary.
+// One function writes the numbers for the rules, chooser, panels and guide.
+export const amount=(k,m)=>Math.round(k*m)
 export const gods={
-  athena:{name:'Athena',gift:'4 timber and 3 marble'},
-  poseidon:{name:'Poseidon',gift:'6 food per wharf and 10 drachmas per harbour'},
-  demeter:{name:'Demeter',gift:'5 food per wheat farm'},
-  apollo:{name:'Apollo',gift:'8 happiness'}
+  athena:{name:'Athena',influence:'Building',text:m=>'+'+amount(4,m)+' timber and +'+amount(3,m)+' marble per season'},
+  poseidon:{name:'Poseidon',influence:'Seafaring',text:m=>'+'+amount(6,m)+' food per fishing wharf and +'+amount(10,m)+' drachmas per harbour per season'},
+  demeter:{name:'Demeter',influence:'Farming',text:m=>'+'+amount(5,m)+' food per wheat farm per season'},
+  apollo:{name:'Apollo',influence:'Happiness',text:m=>'+'+amount(8,m)+' happiness'},
+  zeus:{name:'Zeus',influence:'Protection',text:m=>'Regional disasters destroy '+amount(10,m)+'% less of your stores and cost '+amount(5,m)+' less happiness'},
+  hades:{name:'Hades',influence:'Mining',text:m=>'+'+amount(4,m)+' ore per working mine per season'},
+  hera:{name:'Hera',influence:'Families',text:m=>'Up to '+amount(2,m)+' more '+(amount(2,m)===1?'arrival':'arrivals')+' per season while the city grows'},
+  hermes:{name:'Hermes',influence:'Trade',text:m=>'+'+amount(6,m)+' drachmas for each cargo sold to a foreign city'}
 }
-for(const [id,god] of Object.entries(gods))buildings[id]={name:'Temple of '+god.name,icon:({athena:'hall',poseidon:'poseidon2'})[id]||id,n:4,cost:{coins:160,wood:22,stone:40},info:'At normal favour, grants '+god.gift+' each season. Hold festivals to keep the blessing.'}
+for(const god of Object.values(gods))god.gift=god.text(1)
+// Cities founded before patrons keep a temple for each of the first four gods.
+export const legacyGods=['athena','poseidon','demeter','apollo']
+const templeArt={athena:'hall',poseidon:'poseidon2',demeter:'demeter',apollo:'apollo'}
+for(const [id,god] of Object.entries(gods))buildings[id]={name:'Temple of '+god.name,icon:templeArt[id]||'temple-'+id,n:4,cost:{coins:160,wood:22,stone:40},info:'Allows homes to upgrade across the city. At normal favour, grants '+god.gift+'. Hold festivals to keep the blessing.'}
+// A patron city raises one sanctuary and rebuilds it larger as it grows.
+// Each stage unlocks for good the first time the city reaches its population.
+export const sanctuaries=[
+  {name:'Shrine',n:2,pop:0,factor:.5,cost:{coins:60,wood:10,stone:15}},
+  {name:'Temple',n:4,pop:150,factor:1,cost:{coins:160,wood:22,stone:40}},
+  {name:'Great temple',n:8,pop:400,factor:1.5,cost:{coins:450,wood:60,stone:120}}
+]
+// Temples built before patrons have no tier and stay 4 × 4.
+export const tierOf=b=>b.tier??1
+export const unlockedTier=g=>{
+  const best=Math.max(g.best??0,g.pop)
+  return sanctuaries.findLastIndex(t=>best>=t.pop)
+}
+export const sanctuary=(g,id=g.patron)=>g.buildings.find(b=>b.type===id)
+// The stage the next placement of this god's sanctuary would build.
+export function nextTier(g,id){
+  if(!g.patron)return 1
+  const current=sanctuary(g,id)
+  return current?tierOf(current)+1:0
+}
+export const sanctuaryName=(id,tier)=>(tier===1?'Temple':tier===2?'Great temple':'Shrine')+' of '+gods[id].name
+export const sanctuaryArt=(id,tier)=>tier===0?'shrine-'+id:tier===2?'greatTemple-'+id:buildings[id].icon
+export const nameOf=b=>gods[b.type]?sanctuaryName(b.type,tierOf(b)):buildings[b.type].name
+export const costOf=b=>gods[b.type]?sanctuaries[tierOf(b)].cost:buildings[b.type].cost||{}
+// The name, cost and footprint of the building a tool would place next.
+export function toolFor(g,type){
+  if(!gods[type])return {name:buildings[type].name,cost:buildings[type].cost,n:buildings[type].n}
+  const tier=nextTier(g,type),stage=sanctuaries[Math.min(tier,2)]
+  return {name:sanctuaryName(type,Math.min(tier,2)),cost:stage.cost,n:stage.n,tier}
+}
 export const coastal=t=>t==='harbour'||t==='fishery'
 // Each connected theatre stages a yearly play once a third of the citizens
 // can fill at least 12 seats in every theatre. While plays are staged they
@@ -77,9 +118,10 @@ export const offeringCost=50
 export const disasterInterval=16
 export const disasterDuration=2
 export const quakeInterval=80
-export function disasterImpact(g,safe){
+// Zeus shields stores and spirits, but never below zero: a disaster stays a loss.
+export function disasterImpact(g,safe,shield=0){
   const resource=g.region==='ionia'?'coins':'food'
-  return {resource,percent:safe?10:30,happiness:safe?5:20}
+  return {resource,percent:clamp((safe?10:30)-amount(10,shield),0,100),happiness:clamp((safe?5:20)-amount(5,shield),0,100)}
 }
 export const levels=['Shanty','House','Townhouse','Villa','Noble villa']
 export const resourceNames = {coins:'Drachmas',food:'Food',wood:'Timber',stone:'Marble',pottery:'Pottery',olives:'Olives',people:'Citizens',happiness:'Happiness'}
@@ -90,11 +132,12 @@ export function initStock(g){
 export const seasons=['Spring','Summer','Autumn','Winter']
 export const eclipseTurn=2*seasons.length
 export function date(g){return seasons[g.turn%4]+', '+(650-Math.floor(g.turn/4)>0?(650-Math.floor(g.turn/4))+' BC':(Math.floor(g.turn/4)-649)+' AD')}
-export const size = b => buildings[b.type].n
+export const size = b => gods[b.type]?sanctuaries[tierOf(b)].n:buildings[b.type].n
 export const center = b => ({i:b.i+(size(b)-1)/2,j:b.j+(size(b)-1)/2})
 export const signature = b=>key(b.i,b.j)
-export function createGame(region='ionia',name=regions[region].city,starter=false,turn=0) {
-  const g={region,name,turn,founded:turn,eclipse:0,progress:0,pop:starter?84:16,stage:0,prestige:0,events:[],buildings:[],militia:newMilitia(turn),favour:{},luxuries:{},
+export function createGame(region='ionia',name=regions[region].city,starter=false,turn=0,patron) {
+  if(starter)patron='athena'
+  const g={region,name,turn,founded:turn,...(gods[patron]?{patron}:{}),eclipse:0,progress:0,pop:starter?84:8,stage:0,prestige:0,best:starter?84:8,events:[],buildings:[],militia:newMilitia(turn),favour:{},luxuries:{},
     stock:starter?{coins:1250,food:240,wood:180,stone:95}:{coins:1050,food:150,wood:150,stone:90}}
   initStock(g)
   const add=(type,i,j)=>g.buildings.push({type,i,j})
@@ -109,6 +152,7 @@ export function createGame(region='ionia',name=regions[region].city,starter=fals
     road(9,-11,9,4);road(-3,-8,12,-8);road(-3,-8,-3,-3);road(-8,-3,-3,-3)
     ;[[-7,-2],[-7,0],[-5,0],[-7,4],[-5,4],[4,4],[6,4],[4,6],[6,6],
       [-2,-7],[0,-7],[4,0],[7,0],[4,-3]].forEach(([a,b])=>add('house',a,b))
+    g.buildings.push({type:'athena',i:-5,j:-12,tier:1});g.favour.athena=60
     add('market',-2,4);add('fountain',1,5)
     add('harbour',1,13);add('timber',-11,-1)
     add('orchard',4,-7);add('farm',10,-7);add('farm',4,-12)
@@ -209,10 +253,16 @@ export function analyse(g) {
   const n=t=>counts[t]||0
   const monument=project(g),wonder=monument?.dedicated?monument.type:null
   const productivity=wonder==='library'?1.25:1
+  const temple=Object.keys(gods).some(id=>n(id))
   const luxuryCapacity=4*n('warehouse')
   const luxuries=Object.keys(g.luxuries||{}).slice(0,luxuryCapacity)
   const festival=currentFestival(g)
   const blessing=id=>!n(id)?0:festival?.id===id?3:g.favour[id]>=80?2:g.favour[id]<25?-1:1
+  // The blessing level scaled by the size of the sanctuary that grants it.
+  const scale={}
+  for(const b of live)if(gods[b.type])scale[b.type]=sanctuaries[tierOf(b)].factor
+  const boon=id=>blessing(id)*(scale[id]??0)
+  const bless=(id,k)=>amount(k,boon(id))
   // Index the live service buildings once, so each home checks only the few
   // that can serve it rather than every building in the city.
   const services={fountain:[],market:[],physician:[],park:[]}
@@ -225,7 +275,7 @@ export function analyse(g) {
   function housingAt(b,connected){
     const wet=near(b,'fountain',9),market=near(b,'market',10),care=near(b,'physician',9)
     const park=services.park.some(a=>neighbours(a,b))
-    const level=!connected||!wet?0:!market?1:!n('theatre')||!luxuries.length?2:!care||!park||luxuries.length<2?3:4
+    const level=!connected||!wet||!temple?0:!market?1:!n('theatre')||!luxuries.length?2:!care||!park||luxuries.length<2?3:4
     const max=connected?[4,8,12,14,18][level]:0
     return {wet,market,care,park,max,level}
   }
@@ -246,12 +296,12 @@ export function analyse(g) {
   const danger=weather&&!safe
   const local=localLife(g,n,weather,until)
   const staff=Math.min(1,g.pop/Math.max(1,jobs))
-  const farmYield=g.region==='sicily'&&danger?0:(g.region==='sicily'?27:18)+5*blessing('demeter')
+  const farmYield=g.region==='sicily'&&danger?0:(g.region==='sicily'?27:18)+bless('demeter',5)
   const foodFactor=danger&&g.region==='cyrene'?.25:1
   const storm=danger&&g.region==='ionia'
   const maritime=wonder==='pharos'?1.5:wonder==='colossus'?1.3:1
-  const portProfit=storm?0:Math.round(maritime*((g.region==='ionia'?30:20)+(n('beacon')?8:0)+10*blessing('poseidon')))
-  const catchSize=storm?0:16+6*blessing('poseidon')
+  const portProfit=storm?0:Math.round(maritime*((g.region==='ionia'?30:20)+(n('beacon')?8:0)+bless('poseidon',10)))
+  const catchSize=storm?0:16+bless('poseidon',6)
   const fishing=catchSize*n('fishery')
   const yieldFood=Math.floor(staff*((farmYield*n('farm')+6*n('orchard'))*foodFactor+fishing+local.food))
   const meals=Math.ceil(g.pop/4)*(danger&&g.region==='cimmeria'?3:1)
@@ -261,12 +311,12 @@ export function analyse(g) {
   const delta={
     coins:-playCost+12+Math.floor(g.pop/6)+Math.floor(staff*(portProfit*n('harbour')+marketProfit*n('market')+8*n('orchard')*foodFactor+potteryProfit*n('kiln')+local.coins)),
     food:4+yieldFood-meals,
-    wood:Math.max(0,3+Math.floor(staff*12*n('timber')*productivity)+4*blessing('athena')),
-    stone:Math.max(0,2+Math.floor(staff*(g.region==='cyrene'?16:8)*n('quarry')*productivity)+3*blessing('athena')),
+    wood:Math.max(0,3+Math.floor(staff*12*n('timber')*productivity)+bless('athena',4)),
+    stone:Math.max(0,2+Math.floor(staff*(g.region==='cyrene'?16:8)*n('quarry')*productivity)+bless('athena',3)),
     pottery:Math.floor(staff*5*n('kiln')),
     olives:Math.floor(staff*5*n('orchard')*foodFactor)
   }
-  const workshops=industry(g,{n,staff,delta,live},productivity)
+  const workshops=industry(g,{n,staff,delta,live,ore:bless('hades',4)},productivity)
   const capacityByResource={food:300+300*n('granary'),wood:200+200*n('yard'),stone:150+200*n('yard'),
     pottery:100+100*n('yard'),olives:100+100*n('yard')}
   // Losing access to a store pauses deliveries. Existing goods remain available to spend.
@@ -276,16 +326,22 @@ export function analyse(g) {
   }
   for(const r in materials)storedDelta[r]=clamp(delta[r],-g.stock[r],Math.max(0,storageLimit({n},r)-g.stock[r]))
   const rations=g.stock.food+delta.food>=0
+  // Saves measure cargo in seasons of ordinary demand. Noble households
+  // draw an extra half-share from each of the two oldest active cargoes.
+  const luxuryUse=Object.fromEntries(luxuries.map((id,i)=>[id,i<2?1+nobles/2:1]))
+  const luxurySeasons=id=>Math.ceil(g.luxuries[id]/(luxuryUse[id]||1))
   const luxuryBonus=Math.min(12,3*luxuries.length)
   const olympicBonus=g.lastGames&&g.turn<g.lastGames.turn+4?g.lastGames.wins*prize.happiness:0
   const eclipse=g.turn>=eclipseTurn&&g.turn<eclipseTurn+seasons.length?(g.eclipse??0):0
-  const morale=clamp(51+eclipse+(wonder==='colossus'?5:0)+luxuryBonus+local.happiness+olympicBonus+(festival?festivalHappiness:0)+(plays?playHappiness:0)+8*blessing('apollo')+Math.round((20*water+12*trade+5*health)/Math.max(1,n('house')))
+  const morale=clamp(51+eclipse+(wonder==='colossus'?5:0)+luxuryBonus+local.happiness+olympicBonus+(festival?festivalHappiness:0)+(plays?playHappiness:0)+bless('apollo',8)+Math.round((20*water+12*trade+5*health)/Math.max(1,n('house')))
     +Math.min(10,n('theatre')*10)+Math.min(10,n('garden')*2)-(rations?0:42),0,100)
-  const happiness=Math.max(0,morale-(weather?disasterImpact(g,safe).happiness:0))
+  const shield=boon('zeus')
+  const happiness=Math.max(0,morale-(weather?disasterImpact(g,safe,shield).happiness:0))
+  // Hera brings more families only while there is food, space and safety.
   const growth=!rations?-Math.min(8,Math.ceil(g.pop/8)):g.pop>capacity?-Math.min(g.pop-capacity,6):
-    danger?0:Math.min(capacity-g.pop,happiness>=80?6:happiness>=65?4:2)
-  return {occ,roads,live,queue,scenery,trees,idle,n,jobs,staff,homes,housingAt,capacity,water,trade,health,nobles,happiness,luxuries,luxuryCapacity,luxuryBonus,delta,capacityByResource,storedDelta,meals,rations,
-    growth:Math.max(4-g.pop,growth),plays,playCost,safe,danger,weather,weatherLeft,until,portProfit,farmYield,catchSize,blessing,local,workshops,wonder,olympicBonus,festival}
+    danger?0:clamp((happiness>=80?6:happiness>=65?4:2)+bless('hera',2),0,capacity-g.pop)
+  return {occ,roads,live,queue,scenery,trees,idle,n,jobs,staff,homes,housingAt,capacity,water,trade,health,nobles,temple,happiness,luxuries,luxuryUse,luxurySeasons,luxuryCapacity,luxuryBonus,delta,capacityByResource,storedDelta,meals,rations,
+    growth:Math.max(4-g.pop,growth),plays,playCost,safe,danger,weather,weatherLeft,until,portProfit,farmYield,catchSize,blessing,boon,shield,local,workshops,wonder,olympicBonus,festival}
 }
 export function mission(g,s) {
   if(g.stage===5)return {title:'The Age of Heroes',goals:[['Reach 500 citizens',g.pop,500],['Reach 85% happiness',s.happiness,85],['Dedicate a wonder',0,1]]}
@@ -348,10 +404,10 @@ export function resolveGames(g){
   delete g.delegation
   if(wins){
     g.prestige+=wins*prize.prestige
-    for(const id in gods)g.favour[id]=Math.min(100,(g.favour[id]??60)+wins*prize.favour)
+    for(const id in gods)if(!g.patron||id===g.patron)g.favour[id]=Math.min(100,(g.favour[id]??60)+wins*prize.favour)
   }
   const message=wins?'Olympic victory! '+winners.map(a=>a.name+' ('+a.event+')').join(' and ')+
-    ' won +'+wins*prize.prestige+' prestige, +'+wins*prize.happiness+' happiness for a year and +'+wins*prize.favour+' favour with each god.':
+    ' won +'+wins*prize.prestige+' prestige, +'+wins*prize.happiness+' happiness for a year and +'+wins*prize.favour+' favour with '+(g.patron?gods[g.patron].name:'each god')+'.':
     'Olympic Games · '+team.map(a=>a.name).join(' and ')+' returned from Olympia without a wreath.'
   record(g,message)
   return message
@@ -359,7 +415,7 @@ export function resolveGames(g){
 // Charge the initial loss just once. Building protection during the event
 // can restore production but cannot retroactively recover lost stores.
 function regionalDisaster(g,s){
-  const {resource,percent}=disasterImpact(g,s.safe)
+  const {resource,percent}=disasterImpact(g,s.safe,s.shield)
   const lost=Math.ceil(g.stock[resource]*percent/100)
   g.stock[resource]-=lost
   g.lastDisaster={turn:g.turn,resource,percent,lost,pending:true}
@@ -384,7 +440,7 @@ function earthquake(g,s){
 
 // Rank seasonal news so that one event never hides another. Every notice is
 // kept in the chronicle, and the game shows them in this order.
-const urgency={raid:0,disaster:1,quake:1,progress:2,games:2,famine:3,dismissal:3,forecast:4,favour:5,passed:6,olympics:7,fair:8}
+const urgency={raid:0,disaster:1,quake:1,progress:2,games:2,famine:3,dismissal:3,forecast:4,favour:5,sanctuary:5,passed:6,olympics:7,fair:8}
 export function seasonNotices(g,s=analyse(g),deliveries) {
   // An unattended season can advance without opening its report (simulations,
   // imported saves). Never present an expired forecast as a new emergency.
@@ -392,8 +448,12 @@ export function seasonNotices(g,s=analyse(g),deliveries) {
   if(g.lastQuake?.pending)delete g.lastQuake.pending
   for(const [r,v] of Object.entries(s.storedDelta))g.stock[r]+=v
   const progress=buildSeason(g,s)
-  for(const id of s.luxuries)if(--g.luxuries[id]<=0)delete g.luxuries[id]
+  for(const id of s.luxuries)if((g.luxuries[id]-=s.luxuryUse[id])<=0)delete g.luxuries[id]
+  // Announce a stage the first time the city's peak reaches its milestone.
+  const opened=sanctuaries.findLastIndex(t=>(g.best??0)>=t.pop)
+  g.best=Math.max(g.best??0,g.pop)
   g.pop+=s.growth;g.turn++
+  g.best=Math.max(g.best,g.pop)
   const notices=[]
   // Some events record themselves in the chronicle. The rest are recorded here.
   const note=(kind,text,logged=false)=>{
@@ -410,6 +470,8 @@ export function seasonNotices(g,s=analyse(g),deliveries) {
   note('games',games,true)
   // An Olympic victory can restore favour this season, so warn only afterwards.
   for(const id in before)if(before[id]>=35&&g.favour[id]<35)note('favour',gods[id].name+' is losing favour. Hold a festival under Temples.')
+  const tier=unlockedTier(g)
+  if(g.patron&&tier>opened)note('sanctuary',sanctuaries[tier].pop+' citizens! You can now raise a '+sanctuaries[tier].name.toLowerCase()+' to '+gods[g.patron].name+'. Upgrade under Temples.')
   const r=regions[g.region]
   if(s.until===1)note('disaster',regionalDisaster(g,s))
   else if(s.until===3&&!s.safe)note('forecast',r.event+' expected in two seasons. '+r.shield)
@@ -444,8 +506,11 @@ export function plan(g,s,type,start,end=start) {
       error:!target?'Choose a building or road':target.type==='hall'?'The founding Agora is permanent':wonders[target.type]?'Manage this site under Wonders':null}
   }
   const isRoad=type==='road'
-  const tiles=isRoad?line(start,end).filter(p=>!s.roads.has(signature(p))):cells(i,j,buildings[type].n)
-  const cost=costFor(type,isRoad?tiles.length:1)
+  // A patron's larger sanctuary may cover its predecessor, which it replaces.
+  const god=gods[type],tool=toolFor(g,type),tier=god?tool.tier:undefined
+  const replaces=god&&g.patron?sanctuary(g,type):undefined
+  const tiles=isRoad?line(start,end).filter(p=>!s.roads.has(signature(p))):cells(i,j,tool.n)
+  const cost=god?{...tool.cost}:costFor(type,isRoad?tiles.length:1)
   const missing=Object.keys(cost).filter(r=>cost[r]>g.stock[r])
   let error
   if(!tiles.length)error='Road already built'
@@ -455,15 +520,24 @@ export function plan(g,s,type,start,end=start) {
   else if(mines.includes(type)&&depositIndex(g.region,type,i,j)<0)error='Choose a marked '+(type==='ironMine'?'iron':'copper')+' deposit in the outer hills'
   else if(buildings[type].region&&type!==s.local.type)error='Only available in '+regions[buildings[type].region].name
   else if(coastal(type)&&!portSite(g.region,i,j))error='Choose a highlighted beach'
-  else if(gods[type]&&g.buildings.some(b=>b.type===type))error='This deity already has a temple'
+  else if(god&&!g.patron&&!legacyGods.includes(type))error=god.name+' has no temple in this older city'
+  else if(god&&!g.patron&&sanctuary(g,type))error='This deity already has a temple'
+  else if(god&&g.patron&&type!==g.patron)error=gods[g.patron].name+' is the patron of this city'
+  else if(god&&tier>2)error='The great temple is already built'
+  else if(replaces?.burned)error='Repair the '+nameOf(replaces).toLowerCase()+' first'
+  else if(god&&g.patron&&unlockedTier(g)<tier)error='Reach '+sanctuaries[tier].pop+' citizens to build a '+sanctuaries[tier].name.toLowerCase()
   else if(type==='quarry'&&!onHillside(g.region,i,j))error='Quarries need a rocky hillside'
   else if(type==='timber'&&!nearTrees(s.trees,i,j))error='Leave mature trees beside the yard'
+  // Mark the tiles in the way, so a large footprint shows where it clashes.
+  const blocked=isRoad?[]:tiles.filter(p=>!coastal(type)&&!land(g.region,p.i,p.j)||s.occ.has(signature(p))&&s.occ.get(signature(p))!==replaces)
+  if(error);
   else if(!coastal(type)&&tiles.some(p=>!land(g.region,p.i,p.j)))error='Choose open land'
-  else if(tiles.some(p=>s.occ.has(signature(p))))error='This space is occupied'
+  else if(blocked.length)error='This space is occupied'
   else if(missing.length)error='Need more '+missing.map(r=>resourceNames[r].toLowerCase()).join(' and ')
   let connected=type==='park'
   if(!isRoad)adjacent({i,j,type},(a,b)=>{if(s.live.has(s.roads.get(key(a,b))))connected=true})
-  const proposal={type,tiles,i,j,cost,error,detached:!isRoad&&!connected}
+  const proposal={type,tiles,i,j,cost,error,blocked,detached:!isRoad&&!connected}
+  if(god&&g.patron){proposal.tier=tier;proposal.replaces=replaces}
   if(type==='house')proposal.level=s.housingAt(proposal,connected).level
   return proposal
 }
@@ -473,13 +547,17 @@ export function apply(g,p) {
     const idx=g.buildings.indexOf(p.target)
     if(idx<=0)return
     g.buildings.splice(idx,1)
-    if(!p.target.burned)for(const [r,c] of Object.entries(costFor(p.target.type)))g.stock[r]+=Math.floor(c/2)
+    if(!p.target.burned)for(const [r,c] of Object.entries(costOf(p.target)))g.stock[r]+=Math.floor(c/2)
     reconcileCavalry(g)
   } else {
     if(gods[p.type])g.favour[p.type]??=60
     for(const [r,c] of Object.entries(p.cost))g.stock[r]-=c
+    // The old sanctuary goes only once the new one is paid for and placed.
+    // Favour and any festival belong to the god, so both carry over.
+    if(p.replaces)g.buildings.splice(g.buildings.indexOf(p.replaces),1)
     if(p.type==='road')g.buildings.push(...p.tiles.map(({i,j})=>({type:'road',i,j})))
     else if(wonders[p.type])g.buildings.push({type:p.type,i:p.i,j:p.j,phase:0,delivered:{},work:0,started:g.turn})
+    else if(p.tier!=null)g.buildings.push({type:p.type,i:p.i,j:p.j,tier:p.tier})
     else g.buildings.push({type:p.type,i:p.i,j:p.j})
   }
 }
@@ -715,7 +793,7 @@ function advanceRaid(g,s){
 }
 export function repairCost(list){
   const cost={}
-  for(const b of list)if(b.burned)for(const [r,n] of Object.entries(buildings[b.type].cost)){
+  for(const b of list)if(b.burned)for(const [r,n] of Object.entries(costOf(b))){
     cost[r]=(cost[r]||0)+Math.ceil(n/2)
   }
   return cost

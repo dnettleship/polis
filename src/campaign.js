@@ -19,6 +19,8 @@ export function prepareWorld(world){
     city.favour??={}
     city.eclipse??=0
     city.prestige??=0
+    // A city without a patron predates them and keeps its original temples.
+    city.best??=city.pop
   }
   initTrade(world)
   for(const city of world.games)reconcileCavalry(city)
@@ -41,8 +43,8 @@ export function resolveEclipse(world,offer){
   return true
 }
 
-export function newWorld(mode,region,name){
-  const city=mode==='campaign'?createGame('sicily','Syracuse'):createGame(region,name)
+export function newWorld(mode,region,name,patron){
+  const city=mode==='campaign'?createGame('sicily','Syracuse',false,0,patron):createGame(region,name,false,0,patron)
   return prepareWorld({mode,current:0,games:[city]})
 }
 
@@ -70,12 +72,12 @@ export function selectCity(world,index){
   return city
 }
 
-export function settle(world,region,name){
+export function settle(world,region,name,patron){
   if(!Object.hasOwn(regions,region))return false
   const target=nextColony(world)
   if(world.mode!=='classic'&&(!target?.ready||region!==target.region))return false
   const capital=world.games[0]
-  const city=createGame(region,name,false,target?capital.turn:0)
+  const city=createGame(region,name,false,target?capital.turn:0,patron)
   addColony(world,city)
   if(target)record(capital,city.name+' was founded in '+regions[region].name+'.')
   return true
@@ -138,6 +140,7 @@ export function restoreSave(data,index){
   city.favour??={}
   city.eclipse??=0
   city.prestige??=0
+  city.best??=city.pop
   addColony(data,city)
   reconcileCavalry(city)
   data.current=data.games.length-1

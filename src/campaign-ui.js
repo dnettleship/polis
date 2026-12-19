@@ -1,4 +1,4 @@
-import {date} from './game.js'
+import {date,gods,sanctuaries} from './game.js'
 import {regions} from './world.js'
 import {specialties} from './regional.js'
 import {expansion,nextColony,modes} from './campaign.js'
@@ -35,7 +35,7 @@ export function campaignPanel(data){
     <p class="${target&&!target.ready?'':'good'}">${status}</p>
     <div class="journey">${journey.map(({region,population},i)=>{
       const city=data.games[i],place=regions[region].name,ready=target?.region===region&&target.ready
-      const description=city?`${esc(city.name)} · ${city.pop} citizens${city.prestige?' · '+city.prestige+' prestige':''}`:ready?'16 settlers ready to sail':
+      const description=city?`${esc(city.name)} · ${city.pop} citizens${city.prestige?' · '+city.prestige+' prestige':''}`:ready?'8 settlers ready to sail':
         data.peak>=population?'Population goal reached':`Reach ${population} citizens in Syracuse`
       const detail=city?'Founded '+date({turn:city.founded}):ready?regions[region].bonus:
         i>data.games.length?'Settle '+regions[journey[i-1].region].name+' first':''
@@ -54,26 +54,49 @@ function naming(region){
   return `<label for="newname"><span>City name</span><input id="newname" type="text" maxlength="18" autocomplete="off" value="${regions[region].city}"><button class="round" data-action="randomname" aria-label="Random historic name" data-tip="Pick a historic Greek settlement from this region">${icon('dice')}</button></label>`
 }
 
-export function expedition(region,capital){
+// The same blessing text appears in the chooser, the Temples panel and the guide.
+export function patronBlessing(id){
+  const god=gods[id]
+  return `<b>${god.name} · ${god.influence}</b>
+    <span class="patron-tiers">${sanctuaries.map(t=>`<span><small>${t.name}${t.pop?' · '+t.pop+' citizens':' · From founding'}</small>${god.text(t.factor)}</span>`).join('')}</span>`
+}
+export function patronPicker(chosen){
+  return `<div class="patron-picker"><h4>Patron deity</h4>
+    <div class="patrons">${Object.entries(gods).map(([id,god])=>`<button data-patron="${id}" aria-pressed="${id===chosen}" class="patron ${id===chosen?'active':''}" aria-label="${god.name}, ${god.influence}">${img('patron-'+id)}<b>${god.name}</b><small>${god.influence}</small></button>`).join('')}</div>
+    <div class="patron-blessing" id="patron-blessing">${patronBlessing(chosen)}</div>
+    <p class="note">You can raise sanctuaries only to your patron. Blessings shown at normal favour. The patron cannot be changed later.</p></div>`
+}
+
+export function foundSyracuse(patron){
+  return `<div class="voyage-view">${img('landscape-sicily')}</div>
+    <div class="row"><h3>Syracuse · Sicily</h3><span class="chip">Spring, 650 BC</span></div>
+    <p>Eight settlers from Corinth land on the island of Ortygia. Choose the god who will watch over the new city.</p>
+    ${patronPicker(patron)}
+    <div class="actions">${button('new','Back')}${button('start-campaign','Found Syracuse',true)}</div>`
+}
+
+export function expedition(region,capital,patron){
   const r=regions[region]
   return `<div class="voyage-view">${img('landscape-'+region)}</div>
     <div class="row"><h3>${r.sea}</h3><span class="chip">${date(capital)}</span></div>
     <p>${specialties[region].flavour} <span class="good">${r.bonus}</span></p>
     <p>${r.risk} ${r.shield}</p>
     ${naming(region)}
-    <p class="note">16 settlers will found the colony this season. You can return to Syracuse at any time.</p>
+    ${patronPicker(patron)}
+    <p class="note">8 settlers will found the colony this season. You can return to Syracuse at any time.</p>
     <div class="actions">${button('colonies','Back')}${button('settle','Found colony',true)}</div>`
 }
 
-export function chooseRegion(chosen,freeplay){
+export function chooseRegion(chosen,freeplay,patron){
   return `<div class="region-cards">
     ${Object.entries(regions).map(([id,t])=>`<button data-region="${id}" aria-pressed="${id===chosen}" class="region ${id===chosen?'active':''}">
       ${img('landscape-'+id)}
       <span class="info"><strong>${t.name}${icon('check')}</strong><span>${specialties[id].flavour}</span>
         <b>${specialties[id].name}</b><span class="good">${t.bonus}</span><span>${t.risk}</span><span class="note">${t.shield}</span></span></button>`).join('')}</div>
+      ${patronPicker(patron)}
       <div class="row">${naming(chosen)}
       <div class="row">${freeplay?button('new','Back')+button('found','Start freeplay',true):button('colonies','My colonies')+button('settle','Found colony',true)}</div></div>
-      <p class="note" style="margin:16px 0 0">Begin with 16 settlers, an Agora, a fountain and two houses. ${freeplay?'This city has its own save and calendar.':'You can return to your other colonies at any time.'}</p>`
+      <p class="note" style="margin:16px 0 0">Begin with 8 settlers, an Agora, a fountain and two shanties. Connect a shrine to upgrade them. ${freeplay?'This city has its own save and calendar.':'You can return to your other colonies at any time.'}</p>`
 }
 
 export function worldSummary(world,label){

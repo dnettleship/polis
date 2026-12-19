@@ -105,6 +105,26 @@ export const festivalLines={
     ['Ἰὴ Παιάν!','Ie Paian!','Hail, Apollo the healer!'],
     ['Ἄκουε τῆς λύρας!','Akoue tes luras!','Listen to the lyre!'],
     ['Ἄγε, χορεύωμεν!','Age, khoreuomen!','Come, let us dance!']
+  ],
+  zeus:[
+    ['Χαῖρε, Ζεῦ Σωτήρ!','Khaire, Zeu Soter!','Hail, Zeus the Saviour!'],
+    ['Ἰδού, αἴθρη!','Idou, aithre!','Look, clear skies!'],
+    ['Ἔπαυσεν ὁ χειμών.','Epausen ho kheimon.','The storm has ended.']
+  ],
+  hades:[
+    ['Χαῖρε, Πλούτων!','Khaire, Plouton!','Hail, Plouton, giver of wealth!'],
+    ['Ἰδού, ὁ σίδηρος!','Idou, ho sideros!','Look, the iron!'],
+    ['Φυλάσσετε τοὺς λύχνους!','Phulassete tous lukhnous!','Keep your lamps lit!']
+  ],
+  hera:[
+    ['Ὑμὴν Ὑμέναιε!','Humen Humenaie!','Hymen, god of weddings!'],
+    ['Χαῖρε, Ἥρα!','Khaire, Hera!','Hail, Hera!'],
+    ['Εὐτυχεῖτε, ὦ νυμφίοι!','Eutukheite, o numphioi!','Good fortune to the couple!']
+  ],
+  hermes:[
+    ['Χαῖρε, Ἑρμῆ!','Khaire, Herme!','Hail, Hermes!'],
+    ['Κοινὸς Ἑρμῆς!','Koinos Hermes!','Hermes shares the luck!'],
+    ['Εὐπλοΐα!','Euploia!','Fair sailing!']
   ]
 }
 

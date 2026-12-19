@@ -33,7 +33,7 @@ export function disasterPanel(g,s,costMarkup){
   const period=duration+' season'+(duration===1?'':'s')
   const when=s.weather?period+' remaining':'In '+period
   const status=s.safe?'Protected':s.weather?'Active':'Forecast'
-  const impact=disasterImpact(g,s.safe)
+  const impact=disasterImpact(g,s.safe,s.shield)
   const hit=s.weather&&g.lastDisaster?.turn===g.turn+s.weatherLeft-disasterDuration?g.lastDisaster:null
   const loss=hit?'−'+hit.lost.toLocaleString('en-US')+' '+resourceNames[hit.resource].toLowerCase()+' ('+hit.percent+'%)':
     s.weather?'':'−'+impact.percent+'% '+(impact.resource==='coins'?'treasury':'stored food')
@@ -68,7 +68,7 @@ export function earthquakePanel(g,costMarkup){
   const counts=new Map()
   for(const type of event.types)counts.set(type,(counts.get(type)||0)+1)
   const damage=Array.from(counts,([type,n])=>{
-    const label=img(buildings[type].icon||type)+n+' × '+buildings[type].name
+    const label=img(buildings[type].icon||type)+n+' × '+buildings[type].name.replace(/^Temple of /,'Sanctuary of ')
     return ruins.some(b=>b.type===type)?
       `<button data-action="ruin-${type}" title="Find a ruin in the city">${label} ›</button>`:
       `<span>${label}</span>`

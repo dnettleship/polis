@@ -1,10 +1,10 @@
 import {DY,tile,regions,clamp} from './world.js'
-import {buildings,resourceNames,createGame,analyse,apply,plan,complete,exchange,date,sites,seasonLength,center,depositIndex,gods,record,festival,coastal,defence,tribute,recruit,repair,sendAthletes,advanceVolleys,reconcileCavalry,playHappiness} from './game.js'
+import {buildings,toolFor,nameOf,resourceNames,createGame,analyse,apply,plan,complete,exchange,date,sites,seasonLength,center,depositIndex,gods,record,festival,coastal,defence,tribute,recruit,repair,sendAthletes,advanceVolleys,reconcileCavalry,playHappiness} from './game.js'
 import {Scene,loadArt,overlays,art} from './render.js'
 import {icon,img,esc,button,closeButton} from './icons.js'
 import {tradingPartners} from './trade.js'
 import {scheduleVisit,nextVisitDue} from './visits.js'
-import {modeChooser,campaignPanel,chooseRegion,expedition} from './campaign-ui.js'
+import {modeChooser,campaignPanel,chooseRegion,expedition,foundSyracuse,patronBlessing} from './campaign-ui.js'
 import {eclipseDue,resolveEclipse,modes,prepareWorld,newWorld,nextColony,selectCity,settle,seasonReport,snapshot,switchWorld,restoreSave} from './campaign.js'
 import {openTrade} from './trade-ui.js'
 import {ledger} from './ledger.js'
@@ -38,7 +38,7 @@ const categories=[
   ['trade','Trade','market',['market','harbour','warehouse']],['temples','Temples','hall'],['culture','Culture','theatre',['theatre','gymnasium','garden','beacon']],['defence','Defence','defence'],['remove','Clear','remove']
 ]
 const resources=['coins','food','wood','stone','people','happiness']
-let scene,sim,tool,menu,selected,preview,hover,pointer,drag,chosenRegion
+let scene,sim,tool,menu,selected,preview,hover,pointer,drag,chosenRegion,chosenPatron='athena'
 let speed=1,lastSpeed=1,collapsed=false,sound=false,cityAmbience=true,listened=0,toastTimer,win=false
 let dirty=true,saved=true,undoStack=[]
 let inMenu=true,pendingGames
@@ -132,7 +132,8 @@ function makeHud(){
   for(const node of all('[data-icon]'))node.innerHTML=icon(node.dataset.icon)
   soundUI()
   $('#resources').innerHTML=resources.map(r=>`<button data-resource="${r}" aria-label="${resourceNames[r]}" class="resource">${img(r)}<span></span></button>`).join('')+
-    `<button id="ledger" data-action="ledger" data-tip="City ledger · L" aria-label="City ledger">${img('scroll')}<span>Ledger</span></button>`
+    `<button id="ledger" data-action="ledger" data-tip="City ledger · L" aria-label="City ledger">${img('scroll')}<span>Ledger</span></button>
+    <button id="trade-routes" data-action="routes" data-tip="Trade routes · T" aria-label="Trade routes">${img('vessel')}<span>Trade</span></button>`
   $('#speeds').innerHTML=speedControls()
   $('#toolbar').innerHTML=categories.map(([id,label,image,sub])=>`<button class="${sub?'multi':''}" data-id="${id}" aria-label="${label}">${img(image)}<span>${label}</span></button>`).join('')
   updateSpeed()
@@ -232,7 +233,7 @@ function resetChoice(){
   map.className='';dirty=true
 }
 function projectChoices(){
-  const offset=(buildings[tool].n-1)/2
+  const offset=(toolFor(g,tool).n-1)/2
   for(const p of choices)Object.assign(p,scene.view.point(p.i+offset,p.j+offset))
 }
 function findSite(auto=false){
@@ -293,7 +294,8 @@ function chooseTool(id){
   }else{
     tool=id;map.className='placing'
     const el=$('#chosen')
-    el.innerHTML=`<strong>${buildings[id].name}</strong>${costMarkup(buildings[id].cost)}<button aria-label="Cancel tool" data-action="cancel">${icon('close')}</button>`
+    const chosen=toolFor(g,id)
+    el.innerHTML=`<strong>${chosen.name}</strong>${costMarkup(chosen.cost)}<button aria-label="Cancel tool" data-action="cancel">${icon('close')}</button>`
     el.hidden=false
     if(restricted[id]){
       el.insertAdjacentHTML('beforeend','<button class="find" data-action="find">'+icon('target')+' Find site</button>')
@@ -311,7 +313,7 @@ function placement(p){
     const b=scene.hit(p.x,p.y,false)
     return b?{i:b.i,j:b.j}:tile(z.x,z.y)
   }
-  const n=buildings[tool].n
+  const n=toolFor(g,tool).n
   const dest=tile(z.x,z.y-(n-1)*DY)
   if(coastal(tool)||mines.includes(tool)||wonders[tool]?.coast){
     const cursor=scene.viewPoint(p.x,p.y)
@@ -333,7 +335,7 @@ function aim(p){
   }
   const end=placement(p)
   preview=plan(g,sim,tool,drag?.start||end,end)
-  const msg=preview.error||(preview.detached?'Needs a road to operate':tool==='road'?preview.tiles.length+' tiles · '+preview.cost.coins+' drachmas':tool==='remove'?'Remove '+buildings[preview.target.type].name:'')
+  const msg=preview.error||(preview.detached?'Needs a road to operate':tool==='road'?preview.tiles.length+' tiles · '+preview.cost.coins+' drachmas':tool==='remove'?'Remove '+nameOf(preview.target):'')
   if(msg){
     el.textContent=msg;el.className=preview.error?'bad':'';el.hidden=false
     el.style.left=clamp(p.x+14,8,innerWidth-el.offsetWidth-8)+'px'
@@ -459,15 +461,15 @@ function showDialog(type) {
     modal.classList.add('mode-dialog')
   }else if(type==='freeplay'){
     chosenRegion='ionia'
-    dialog('Freeplay · 650 BC',chooseRegion(chosenRegion,true),true)
+    dialog('Freeplay · 650 BC',chooseRegion(chosenRegion,true,chosenPatron),true)
   }else if(type==='expand'){
     const target=nextColony(data)
     if(target?.ready){
       chosenRegion=target.region
-      dialog('Settle '+regions[chosenRegion].name,expedition(chosenRegion,data.games[0]))
+      dialog('Settle '+regions[chosenRegion].name,expedition(chosenRegion,data.games[0],chosenPatron))
     }else if(data.mode==='classic'){
       chosenRegion=g.region
-      dialog('Choose a region',chooseRegion(chosenRegion,false),true)
+      dialog('Choose a region',chooseRegion(chosenRegion,false,chosenPatron),true)
     }else showDialog('colonies')
   }else if(type==='colonies'){
     if(data.mode==='campaign')return dialog('Campaign',campaignPanel(data))
@@ -654,7 +656,10 @@ function act(action,walkerKey){
     case 'menu':titleScreen();break
     case 'continue':delete data.quick;enterGame();save();chime([392,523,659]);break
     case 'campaign':
-      data=switchWorld(data,newWorld('campaign'))
+      dialog('Found Syracuse',foundSyracuse(chosenPatron))
+      break
+    case 'start-campaign':
+      data=switchWorld(data,newWorld('campaign',undefined,undefined,chosenPatron))
       load(0)
       break
     case 'snapshot':{
@@ -763,9 +768,9 @@ function act(action,walkerKey){
     case 'found':{
       const name=$('#newname').value.trim()||regions[chosenRegion].city
       if(action==='found'){
-        data=switchWorld(data,newWorld('freeplay',chosenRegion,name))
+        data=switchWorld(data,newWorld('freeplay',chosenRegion,name,chosenPatron))
         load(0)
-      }else if(settle(data,chosenRegion,name))load(data.games.length-1)
+      }else if(settle(data,chosenRegion,name,chosenPatron))load(data.games.length-1)
       else showDialog('colonies')
       break
     }
@@ -811,6 +816,14 @@ document.addEventListener('click',e=>{
   else if(build)chooseTool(build)
   else if(resource)showDialog('stock')
   else if(rate!==undefined){speed=+rate;updateSpeed()}
+  else if(el.dataset.patron){
+    chosenPatron=el.dataset.patron
+    for(const node of all('[data-patron]')){
+      node.classList.toggle('active',node===el)
+      node.setAttribute('aria-pressed',String(node===el))
+    }
+    $('#patron-blessing').innerHTML=patronBlessing(chosenPatron)
+  }
   else if(region){
     const input=$('#newname')
     const old=regions[chosenRegion]
