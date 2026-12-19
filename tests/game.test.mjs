@@ -173,7 +173,7 @@ for(const region in regions)test('all six chapters reachable in '+region,t=>{
   add('beacon',16,-10)
   add('warehouse',19,-10)
   toggleRoute(data,{from:'memphis',to:g.id,good:'linen'})
-  toggleRoute(data,{from:'carthage',to:g.id,good:'glass'})
+  toggleRoute(data,{from:'corinth',to:g.id,good:'cups'})
   add('road',last.i,3,last.i,last.j-1)
   add('harbour',last.i,last.j)
   add('physician',last.i-3,8)
@@ -324,7 +324,10 @@ test('five home levels respond to services, stocked luxuries and a shared garden
   change('physician',4,3);assert.equal(level(),3)
   change('park',0,6);assert.equal(level(),3)
   change('park',-2,6);assert.equal(level(),3)
-  g.luxuries.glass=4;assert.equal(level(),4)
+  // Two imports are not enough. One of the two kinds must be a craft.
+  g.luxuries.glass=4;assert.equal(level(),3)
+  g.luxuries.cups=4;assert.equal(level(),4)
+  delete g.luxuries.glass;assert.equal(level(),4)
   change('remove',4,3);assert.equal(level(),3)
 })
 test('a failed defence burns buildings, preserves the Agora, and allows repairs',()=>{
