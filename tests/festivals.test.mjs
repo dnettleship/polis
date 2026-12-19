@@ -86,8 +86,13 @@ test('an inactive colony’s festival ends on the shared campaign calendar',()=>
 
 test('each celebration brings more people to the Agora with its own remarks and recorded greetings',()=>{
   for(const id of Object.keys(gods)){
+    // Quick start honours Athena. Give the other gods a shrine of their own.
     const g=createGame('ionia',undefined,true)
-    build(g,id,-7,-7)
+    if(id!=='athena'){
+      g.patron=id
+      g.buildings=g.buildings.filter(b=>b.type!=='athena')
+      build(g,id,-4,-10)
+    }
     const citizens=()=>walk(residents(analyse(g)),g.pop,1)
     const regular=citizens().map(p=>p.k)
     assert.ok(festival(g,analyse(g),id))

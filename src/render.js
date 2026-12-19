@@ -8,7 +8,7 @@ import {visitFrame} from './visits.js'
 import {festivals} from './festivals.js'
 import {gulls} from './gulls.js'
 import {performance,seating} from './theatre.js'
-import {size,center,signature,neighbours,coastal,gods,deposits} from './game.js'
+import {size,center,signature,neighbours,coastal,gods,deposits,tierOf,sanctuaryArt} from './game.js'
 
 export const art={}
 export async function loadArt(){
@@ -67,6 +67,8 @@ export function spriteList(b,s,view){
     if(shape.image==='olympion'){shape.slope=.075;shape.base=.25}
     return [shape]
   }
+  // Each sanctuary's paving fills its footprint, whatever its stage.
+  if(gods[b.type])return [item(sanctuaryArt(b.type,tierOf(b)),size(b)*2*DX,0,0,DY/(2*DX))]
   switch(b.type){
     case 'house':{
       const level=b.oldLevel??s.homes.get(b)?.level??b.level??1
@@ -83,17 +85,6 @@ export function spriteList(b,s,view){
       if(s.local.fair)square.push(item('fair',37,-31,5,.22))
       return square
     }
-    // Centre the stepped bases on the plot. Athena and Apollo face opposite
-    // directions and their stairs project past different sides of the plinth.
-    case 'athena':case 'apollo':{
-      const athena=b.type==='athena'
-      const temple=athena?item('hall',112,1,0,.212):item('apollo',108,-2,0,.22)
-      if(temple.image===temple.name)temple.slope=athena?.085:-.15
-      if(athena)temple.h=111
-      return [temple]
-    }
-    case 'demeter':return [item('demeter',111,0,0,.19)]
-    case 'poseidon':return [{...item('poseidon2',128,0,0,DY/(2*DX)),h:114}]
     case 'barracks':return [item('palaestra',96,0,0,.268)]
     case 'gymnasium':return [item('gymnasium',99,0,0,.26)]
     case 'physician':return [item('physician',96,0,0,.26)]
@@ -118,64 +109,41 @@ export function spriteList(b,s,view){
 const groundHeights={trench:.59,footings:.68}
 const spriteHeight=o=>o.h??o.w*(groundHeights[o.name]??art[o.image||o.name].height/art[o.image||o.name].width)
 const spriteBottom=(o,x)=>o.y+o.w*o.base+(o.slope||0)*(o.flip?-1:1)*(x-o.x)
-// Contact edges in the original paintings' pixel coordinates. The far edges
-// sit behind the columns, so only the bottom steps cast a visible shadow.
-const polygon=points=>c=>{for(const [u,v] of points)c.lineTo(u,v)}
-const templeSteps={
-  hall:polygon([[12,281],[33,287],[35,295],[171,327],[183,323],[224,334],[364,261],[224,215]]),
-  apollo:polygon([[4,323],[147,434],[178,430],[198,445],[417,408],[405,393],[431,387],[431,370],[406,347],[154,291]]),
-  poseidon2:polygon([[1,404],[305,576],[609,403],[305,265]]),
-  demeter:c=>c.ellipse(225,382,197,65,0,0,2*Math.PI)
-}
-function templeShadow(c,img,steps,w,h){
-  const scale=Math.abs(c.getTransform().a)
-  c.save()
-  c.translate(-w/2,-h);c.scale(w/img.width,h/img.height)
-  c.beginPath();steps(c);c.closePath()
-  c.fillStyle='#443021cc'
-  c.shadowColor='#412914c9';c.shadowBlur=2*scale;c.shadowOffsetY=.55*scale
-  c.fill()
-  c.shadowColor='#50371b80';c.shadowBlur=6*scale;c.shadowOffsetX=2*scale;c.shadowOffsetY=1.5*scale
-  c.fill()
-  c.restore()
-}
 function sprite(c,o,shadow=true){
   const {name,x,y,w,base,flip}=o,img=art[o.image||name]
-  const h=spriteHeight(o),steps=templeSteps[o.image||name]
-  if(shadow&&!steps){
+  const h=spriteHeight(o)
+  c.save()
+  if(shadow){
     const tree=['pine','olive','cypress','pots'].includes(name)
-    if(o.b&&(wonders[o.b.type]||name==='agora'||name==='yard'||o.b.type==='barracks'||o.b.type==='gymnasium')){
-      // Keep the shadow tight to the stepped marble edge, even at maximum zoom.
-      c.save()
-      c.shadowBlur=4*c.getTransform().a
-      c.shadowColor='#2c241a99'
-      c.shadowOffsetX=2*c.getTransform().a
-      c.shadowOffsetY=c.getTransform().a
-      if(wonders[o.b.type])diamond(c,x,y+w*.025,w*.42,w*.195)
-      else diamond(c,x,y,w*.465,w*.235)
-      c.fillStyle='#ae9171';c.fill()
-      c.restore()
+    if(o.b&&(wonders[o.b.type]||gods[o.b.type]||name==='agora'||name==='yard'||o.b.type==='barracks'||o.b.type==='gymnasium')){
+      // Follow each painting's silhouette. A selection glow takes precedence.
+      if(!c.shadowBlur){
+        const scale=c.getTransform().a
+        c.shadowBlur=4*scale
+        c.shadowColor='#2c241a99'
+        c.shadowOffsetX=2*scale
+        c.shadowOffsetY=scale
+      }
     }else if(!coastal(name)){
       glow(c,x+w*.15,y+w*.07,w*.57,h*.29,'rgba(25,22,13,.58)',.08)
       if(tree)glow(c,x+h*.27,y+h*.085,h*.61,h*.21,'rgba(26,34,22,.58)',.24)
     }else glow(c,x+7,y+5,w*.58,w*.14,'rgba(10,49,58,.65)',flip?.48:-.48)
   }
-  c.save();c.translate(x,y+w*base);if(flip)c.scale(-1,1)
+  c.translate(x,y+w*base);if(flip)c.scale(-1,1)
   if(wonders[o.b?.type])c.imageSmoothingQuality='high'
   if(o.slope)c.transform(1,o.slope,0,1,0,0)
-  if(steps&&shadow)templeShadow(c,img,steps,w,h)
   c.drawImage(img,-w/2,-h,w,h);c.restore()
 }
 function pave(c,b,rand){
   const {i,j}=center(b), {x,y}=point(i,j), n=size(b), road=b.type==='road'
-  if(wonders[b.type]||coastal(b.type)||['garden','yard','barracks','gymnasium','poseidon','hall','house'].includes(b.type))return
+  if(wonders[b.type]||gods[b.type]||coastal(b.type)||['garden','yard','barracks','gymnasium','house'].includes(b.type))return
   c.save();c.translate(x,y);c.transform(DX,DY,-DX,DY,0,0)
   const edge=n/2
   if(!road){
-    const marble=!!gods[b.type]
-    const hues=marble?['#eedabc','#f6e6ce','#ead4b8','#f1dfc6']:['#dfbd85','#d8b980','#d0a972','#dbb87d']
-    const inset=marble?.04:.11
-    c.fillStyle=marble?'#bd9972':'#bf985f'
+    const hues=['#dfbd85','#d8b980','#d0a972','#dbb87d']
+    // The Agora's steps open directly onto the surrounding roads.
+    const inset=b.type==='hall'?0:.11
+    c.fillStyle='#bf985f'
     c.fillRect(-edge+inset,-edge+inset,n-2*inset,n-2*inset)
     const pitch=(n-2*inset)/(n*3)
     for(let a=0;a<n*3;a++)for(let d=0;d<n*3;d++){
@@ -752,10 +720,12 @@ export class Scene {
           ellipse(c,a.x,this.plan?a.y:a.y-38,5,5,'#296845');c.strokeStyle='#ceffac';c.stroke()
         }
       }
-      for(const {i,j} of p.tiles){
-        const {x,y}=point(i,j);diamond(c,x,y)
-        c.fillStyle=bad?'#ed412988':'#56efac88';c.fill()
-        c.strokeStyle=bad?'#ffbd95':'#eeffcd';c.lineWidth=1.3/this.scale;c.stroke()
+      for(const tile of p.tiles){
+        const {x,y}=point(tile.i,tile.j);diamond(c,x,y)
+        // An occupied site shows only the tiles in the way in red.
+        const red=bad&&(tool==='remove'||!p.blocked?.length||p.blocked.includes(tile))
+        c.fillStyle=red?'#ed412988':'#56efac88';c.fill()
+        c.strokeStyle=red?'#ffbd95':'#eeffcd';c.lineWidth=1.3/this.scale;c.stroke()
       }
       if(tool!=='remove'&&tool!=='road'){
         c.globalAlpha=p.error?.5:.84

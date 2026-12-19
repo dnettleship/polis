@@ -19,7 +19,7 @@ export function inventory(g,s){
   const site=project(g)
   return {
     supplies:stocks.map(stock),metals:yardGoods.map(stock),imports:warehouseGoods.map(stock),
-    luxuries:Object.entries(g.luxuries).map(([key,seasons])=>({key,seasons,active:s.luxuries.includes(key)})),
+    luxuries:Object.entries(g.luxuries).map(([key])=>({key,seasons:s.luxurySeasons(key),active:s.luxuries.includes(key)})),
     dedicated:Object.entries(site?.delivered||{}).filter(([,n])=>n>0),
     projectName:site&&wonders[site.type].name
   }
@@ -27,7 +27,7 @@ export function inventory(g,s){
 
 export function ledger(g,s){
   const items=inventory(g,s),market=s.n('market')
-  const {resource,percent,happiness}=disasterImpact(g,s.safe)
+  const {resource,percent,happiness}=disasterImpact(g,s.safe,s.shield)
   const emergency=s.weather?'−'+happiness+' happiness'+(s.danger?' · No new settlers':''):
     s.until===1?'Next season · −'+percent+'% '+(resource==='coins'?'treasury':'stored food'):''
   function section(title,rows,buy=false){
@@ -61,6 +61,7 @@ export function ledger(g,s){
       <div>${section('Trade warehouse',items.imports)}
         <section class="ledger-luxuries">
           <div class="row"><h4>Luxury stores</h4><small>${s.luxuries.length} / ${s.luxuryCapacity} guarded · +${s.luxuryBonus} happiness</small></div>
+          ${s.nobles?`<p class="note">Noble villas use an extra ${s.nobles/2} shares of each of the two oldest luxuries per season.</p>`:''}
           ${items.luxuries.map(({key,seasons,active})=>`<div class="row" data-luxury="${esc(key)}"><span>${img(key)}${esc(goods[key]||key)}</span>
             <small class="${active?'':'bad'}">${active?'':'Unguarded · '}${seasons} season${seasons===1?'':'s'} left</small></div>`).join('')||
             '<p class="note">No luxury goods held. Import them through Trade routes.</p>'}

@@ -1,6 +1,6 @@
 import {wonders,currentPhase} from './wonders.js'
 import {dirs,key,point,clamp} from './world.js'
-import {buildings,size,center,levels,defence,neighbours,gods} from './game.js'
+import {buildings,size,center,levels,defence,neighbours,gods,nameOf} from './game.js'
 import {festivals} from './festivals.js'
 import {theatres} from './theatre.js'
 
@@ -60,7 +60,11 @@ const work={
   athena:['priestess','Priestess of Athena','Blessing the work of local craftspeople','Returning to tend Athena’s sacred flame','May Athena grant our archon the wisdom to build well.'],
   poseidon:['priestess','Priestess of Poseidon','Praying for the safe return of the fishing boats','Bringing a prayer for calm seas to Poseidon','Our archon must remember Poseidon, especially when the seas are calm.'],
   demeter:['priestess','Priestess of Demeter','Blessing the grain for the coming season','Preparing the first fruits for Demeter','The archon honours Demeter. I pray the next harvest rewards us.'],
-  apollo:['bard','Lyre player','Playing a hymn to Apollo in the street','Returning to Apollo’s temple for rehearsal','I’ve written a verse about the archon for the next festival.']
+  apollo:['bard','Lyre player','Playing a hymn to Apollo in the street','Returning to Apollo’s temple for rehearsal','I’ve written a verse about the archon for the next festival.'],
+  zeus:['priestess','Priestess of Zeus','Reading the clouds above the harbour','Carrying an oak garland back to Zeus’s altar','Zeus watches over our stores. The archon should keep the altar fire burning.'],
+  hades:['labourer','Servant of Hades','Taking a black ram to the altar for the miners','Returning to the sanctuary with lamp oil','The miners leave their first ore for Hades. The archon is wise to honour him.'],
+  hera:['priestess','Priestess of Hera','Blessing a newly married couple','Returning to weave a veil for Hera','Every wedding brings another family to our streets. The archon honours Hera well.'],
+  hermes:['merchant','Herald of Hermes','Blessing a merchant’s scales at the quay','Returning to the sanctuary with a traveller’s offering','Hermes guides the traders to our harbour. The archon should thank him often.']
 }
 const visitors={
   ionia:['poet','Ionian poet','Singing a new verse to the crowd','Returning to the Agora to tune my lyre','The archon listens from the steps. I save the sharpest lines for the walk home.'],
@@ -192,7 +196,7 @@ export function residents(s){
     const {i,j}=center(site),{x,y}=point(i,j)
     const side=second?1:-1
     const path=guard?[{x:x+side*10,y:y+17},{x:x+side*27,y:y+9}]:route(door,s,seed,home?2:3+seed%2,site,traffic)
-    locals.push({k,name,image,job,site,place:home?levels[home.level]:buildings[site.type].name,
+    locals.push({k,name,image,job,site,place:home?levels[home.level]:nameOf(site),
       activity,returning,opinion,path,guard,visitor,horse:visitor&&s.local.fair,priority:visitor?-2:guard?-1:priority,offset:(seed%997)/997})
   }
   for(const b of s.live){

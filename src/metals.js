@@ -35,7 +35,8 @@ export function industry(g,s,productivity){
   for(const mine of mines){
     const key=mine==='ironMine'?'ironOre':'copperOre'
     const rate=(g.region==='cimmeria'&&mine==='ironMine')||(g.region==='sicily'&&mine==='copperMine')?16:12
-    delta[key]=Math.floor(n(mine)*rate*staff*productivity)
+    // Hades adds ore at each staffed mine. The yard's limit still applies.
+    delta[key]=Math.max(0,Math.floor(n(mine)*(rate*productivity+(s.ore||0))*staff))
   }
   for(const b of live){
     if(b.type!=='smelter')continue

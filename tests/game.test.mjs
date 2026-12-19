@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {createGame,analyse,plan,apply,step,complete,exchange,mission,size,sites,recruit,defence,tribute,repair,festival} from '../src/game.js'
+import {createGame,analyse,plan,apply,step,complete,exchange,mission,size,sites,recruit,defence,tribute,repair,festival,unlockedTier} from '../src/game.js'
 import {regions,portSites,tile,point} from '../src/world.js'
 import {toggleRoute,tradingPartners,merchants} from '../src/trade.js'
 import {newWorld,advanceSeason,nextColony,settle} from '../src/campaign.js'
@@ -59,6 +59,7 @@ test('each hazard interrupts the associated income for exactly two seasons',()=>
   for(const region in regions){
     const g=createGame(region)
     const place=(type,i,j,to)=>apply(g,plan(g,analyse(g),type,{i,j},to))
+    g.pop=16 // Compare the same workforce in every region.
     const resource=region==='ionia'?'coins':'food'
     if(region==='ionia'){place('road',-3,3,{i:-3,j:11});place('harbour',-3,12)}
     else if(region==='cimmeria'){
@@ -92,11 +93,17 @@ test('each hazard interrupts the associated income for exactly two seasons',()=>
 for(const region in regions)test('all six chapters reachable in '+region,t=>{
   // Play the campaign under the least favourable roll at every raid.
   t.mock.method(Math,'random',()=>0)
-  const data=newWorld(region==='sicily'?'campaign':'freeplay',region)
+  // Found the city under Athena, as a new player would.
+  const data=newWorld(region==='sicily'?'campaign':'freeplay',region,undefined,'athena')
   const g=data.games[0]
   // The chronicle only retains the last 20 entries, including shipments and fairs.
   const completed=[]
   function update(){
+    // Homes need the sanctuary, so restore it after a raid, buying marble if
+    // short. Then rebuild any other ruins the treasury can cover.
+    for(const b of g.buildings)if(b.type==='athena'&&b.burned)
+      while(!repair(g,[b])&&exchange(g,analyse(g),'stone',true));
+    for(const b of g.buildings)if(b.burned)repair(g,[b])
     const s=analyse(g),reward=complete(g,s)
     if(reward){
       assert.equal(g.events[0].message,reward)
@@ -113,9 +120,11 @@ for(const region in regions)test('all six chapters reachable in '+region,t=>{
       return d.close||d.power<d.force
     }
     if(defence(g).remaining<=4){
-      for(let k=0;k<4&&atRisk();k++)recruit(g,region==='ionia'||region==='sicily'?'hoplite':'peltast')
+      // Hoplites need iron. Without a mine, fall back on peltasts.
+      for(let k=0;k<4&&atRisk();k++)(region==='ionia'||region==='sicily')&&recruit(g,'hoplite')||recruit(g,'peltast')
     }
     if(g.militia.attacking&&atRisk())tribute(g)
+    if(g.stage>=5&&g.favour.athena<35)festival(g,analyse(g),'athena')
     advanceSeason(data);update()
     const target=nextColony(data)
     if(target?.ready){
@@ -132,6 +141,8 @@ for(const region in regions)test('all six chapters reachable in '+region,t=>{
     assert.ok(!p.detached,'Road missing for '+type+' at '+i+','+j)
     apply(g,p);update()
   }
+  add('athena',-5,-4)
+  assert.equal(size(g.buildings.at(-1)),2)
   add('barracks',-6,0)
   const hoplites=['ionia','sicily'].includes(region)?3:2
   for(let k=0;k<4;k++)assert.ok(recruit(g,k<hoplites?'hoplite':'peltast'))
@@ -173,6 +184,11 @@ for(const region in regions)test('all six chapters reachable in '+region,t=>{
   for(const i of [18,20,22])add('house',i,1)
   add('house',24,1)
   add('fountain',24,4)
+  if(analyse(g).luxuries.length<2)wait()
+  // At 150 citizens the shrine is rebuilt as a temple over its old site.
+  while(unlockedTier(g)<1)wait()
+  add('athena',-7,-6)
+  assert.deepEqual([g.buildings.filter(b=>b.type==='athena').length,size(g.buildings.at(-1))],[1,4])
   assert.ok(analyse(g).capacity>=400)
   while(g.stage<5)wait()
   assert.equal(mission(g,analyse(g)).title,'The Age of Heroes')
@@ -297,7 +313,9 @@ test('five home levels respond to services, stocked luxuries and a shared garden
   }
   const level=()=>analyse(g).homes.get(target).level
   change('remove',4,0);assert.equal(level(),0)
-  change('fountain',4,0);assert.equal(level(),1)
+  change('fountain',4,0);assert.equal(level(),0)
+  g.stock.stone+=40
+  change('athena',-4,-7);assert.equal(level(),1)
   change('market',-6,1);assert.equal(level(),2);exchange(g,analyse(g),'stone',true);exchange(g,analyse(g),'stone',true)
   change('theatre',-7,-3);assert.equal(level(),2)
   assert.ok(exchange(g,analyse(g),'stone',true))
@@ -344,6 +362,7 @@ test('the fishing wharf, Poseidon, festivals and neglect influence production',(
     assert.ok(!p.error,p.error)
     apply(g,p)
   }
+  g.pop=16
   add('road',-3,3,-3,11);add('fishery',-3,12)
   assert.equal(analyse(g).delta.food,16)
   add('poseidon',4,3)

@@ -179,7 +179,7 @@ for(const type in wonders)test(type+' follows its five-stage budget, dedication 
   assert.equal(next.wonder,type)
   if(type==='olympion')assert.deepEqual(festivalPrice(next),{coins:150,food:50})
   if(type==='pharos'){assert.ok(next.safe);assert.equal(next.portProfit,45)}
-  if(type==='library')assert.equal(next.delta.wood,18)
+  if(type==='library')assert.equal(next.delta.wood,18+4*next.blessing('athena'))
   if(type==='colossus'){
     g.turn=15
     assert.equal(analyse(g).portProfit,39)

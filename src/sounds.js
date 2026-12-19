@@ -4,7 +4,7 @@
 // building, trade and danger. Everything is synthesised with Web Audio, so the
 // standalone game needs no sound files and no network.
 import {land,tile,clamp,foliage} from './world.js'
-import {buildings,impacts} from './game.js'
+import {buildings,impacts,size} from './game.js'
 import {performance,theatreMix} from './theatre.js'
 
 // What each building adds to the soundscape.
@@ -28,7 +28,7 @@ export function soundscape(g,s,view,{speed=1,vessels=[]}={}){
   for(const b of g.buildings){
     const group=Object.keys(groups).find(k=>groups[k][b.type])
     if(!group)continue
-    const n=buildings[b.type]?.n||1,p=view.point(b.i+(n-1)/2,b.j+(n-1)/2)
+    const n=buildings[b.type]?size(b):1,p=view.point(b.i+(n-1)/2,b.j+(n-1)/2)
     const dx=p.x-view.x,w=clamp(1-Math.hypot(dx,p.y-view.y)/view.radius,0,1)*groups[group][b.type]
     if(!w)continue
     sum[group]=(sum[group]||0)+w;side[group]=(side[group]||0)+w*clamp(dx/view.radius,-1,1)

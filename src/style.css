@@ -47,7 +47,7 @@ header>*{pointer-events:auto}
 .identity strong{font:700 22px/1.3 var(--serif);color:#ffe6ad;letter-spacing:.025em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:200px}
 .identity small{font-size:14px;color:#e1ddd0;line-height:1.55;white-space:nowrap}
 .city .icon{margin-left:5px;color:var(--gold);width:17px}
-.resources{height:61px;display:flex;align-items:stretch;justify-content:space-around;padding:4px 6px;position:absolute;left:50%;transform:translateX(-50%)}
+.resources{height:61px;display:flex;align-items:stretch;justify-content:space-around;padding:4px 6px;position:absolute;left:53%;transform:translateX(-50%)}
 .resource{gap:8px;position:relative;padding:0 clamp(12px,1.36vw,26px);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
 .resource+.resource:before,#toolbar button+button:before{content:"";position:absolute;left:0;width:1px;top:14%;bottom:14%;background:linear-gradient(transparent,#c89d5f8c 22% 78%,transparent)}
 .resource img{width:34px;height:34px}
@@ -974,8 +974,8 @@ kbd{border:1px solid #b7955b80;border-radius:4px;padding:1px 5px;background:#102
 .raid-report tbody tr{border-top:var(--line)}
 .raid-report tbody tr:last-child th{color:#f6b890}
 .raid-volley{display:block;border-top:var(--line);margin-top:5px;padding-top:7px;text-align:center}
-#ledger{color:var(--gold);border-left:var(--line);flex-direction:column;justify-content:center;padding:0 12px;font-size:13px}
-#ledger img{width:30px;height:28px}
+:is(#ledger,#trade-routes){color:var(--gold);border-left:var(--line);flex-direction:column;justify-content:center;padding:0 12px;font-size:13px}
+:is(#ledger,#trade-routes) img{width:30px;height:28px}
 #modal.city-ledger{width:min(1000px,95vw);font-variant-numeric:tabular-nums}
 .ledger-city,.ledger-city span,.goods-row span:first-child,.ledger-luxuries span,.site-goods span,.ledger-market{display:flex;gap:7px;align-items:center}
 .ledger-city{justify-content:space-between;flex-wrap:wrap;padding-bottom:14px}
@@ -1006,14 +1006,15 @@ kbd{border:1px solid #b7955b80;border-radius:4px;padding:1px 5px;background:#102
 .ledger-luxuries,.site-goods{margin-top:15px}
 .ledger-luxuries .row+.row,.ledger-luxuries p.note,.site-goods{padding:6px 12px}
 .city-ledger details{padding:7px 0 11px;border-top:var(--line)}
-@media(max-width:1330px){#ledger{padding:0 8px}#ledger img{width:25px;height:24px}}
+@media(max-width:1330px){:is(#ledger,#trade-routes){padding:0 8px}:is(#ledger,#trade-routes) img{width:25px;height:24px}}
 @media(min-width:816px) and (max-width:1130px){
   .resource{padding:0 6px}
-  #ledger{padding:0 6px}
+  :is(#ledger,#trade-routes){padding:0 6px}
   #ledger span{display:none}
+  #trade-routes{font-size:12px;padding:0 4px}
 }
 @media(max-width:815px){
-  #ledger{padding:0 5px;font-size:12px}
+  :is(#ledger,#trade-routes){padding:0 5px;font-size:12px}
   .ledger-grid{grid-template-columns:1fr;gap:14px}
   .ledger-city{font-size:14px}
   .ledger-city h3{font-size:17px}
@@ -1075,3 +1076,25 @@ kbd{border:1px solid #b7955b80;border-radius:4px;padding:1px 5px;background:#102
 .save-region summary small{color:var(--muted);font-weight:400;font-size:14px;margin-left:6px}
 .save-region .subrow:first-of-type{padding-top:12px}
 .save-list .chip{white-space:nowrap}
+/* Patron chooser at founding and the patron's sanctuary under Temples. */
+.patron-picker{margin:0 0 16px}
+.patron-picker h4{margin:0 0 8px}
+.patrons{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+.patron{border:1px solid #b4905880;background:#091d2c73;border-radius:7px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.patron img{width:46px;height:46px;object-fit:contain}
+.patron b{font:700 15px var(--serif);color:#ffe1a2}
+.patron small{font-size:12px;color:#d9d2bf}
+.patron.active{border-color:#ffe3a3;box-shadow:0 0 0 2px #e6b76966;background-color:#dbad5e1a}
+.patron-blessing{margin-top:10px;border:var(--line);background:#0b223399;border-radius:7px;padding:10px 14px}
+.patron-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.patron-tiers span{display:flex;flex-direction:column;gap:2px}
+.patron-tiers small{color:var(--gold)}
+.patron-deity>img,.sanctuary-next>img{width:66px;height:62px;object-fit:contain}
+.temples-dialog .sanctuary-next{flex-wrap:nowrap}
+.temples-dialog .sanctuary-next .summary{min-width:0}
+.temples-dialog .sanctuary-next .action{flex-shrink:0}
+@media(max-width:815px){
+  .patrons{grid-template-columns:repeat(4,1fr);gap:5px}
+  .patron{padding:6px 2px}.patron img{width:36px;height:36px}.patron b{font-size:13px}.patron small{font-size:11px}
+  .patron-tiers{grid-template-columns:1fr;gap:6px}
+}

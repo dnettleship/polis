@@ -1,4 +1,4 @@
-import {buildings,levels,gods,nextGames,date,resourceNames,repairCost,signature} from './game.js'
+import {buildings,levels,gods,nameOf,tierOf,sanctuaries,nextGames,date,resourceNames,repairCost,signature} from './game.js'
 import {wonders} from './wonders.js'
 import {mines} from './metals.js'
 import {thoughts} from './people.js'
@@ -25,27 +25,33 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
   }
   const b=selected,t=b.type,def=buildings[t],on=sim.live.has(b),home=sim.homes.get(b)
   if(b.burned){
-    return `${closeButton('deselect')}<h3>Ruined ${def.name.toLowerCase()}</h3><p>${b.quake?'Collapsed in the earthquake.':'Damaged in the raid.'} Repair it to restore service.</p>${costMarkup(repairCost([b]))}<div class="actions">${button('fix','Repair',true)}${button('destroy','Clear ruins')}</div>`
+    return `${closeButton('deselect')}<h3>Ruined ${nameOf(b).toLowerCase()}</h3><p>${b.quake?'Collapsed in the earthquake.':'Damaged in the raid.'} Repair it to restore service.</p>${costMarkup(repairCost([b]))}<div class="actions">${button('fix','Repair',true)}${button('destroy','Clear ruins')}</div>`
   }
   if(wonders[t]){
     return `${closeButton('deselect')}<h3>${def.name}</h3>${siteInfo(g,sim)}
       <div class="actions">${button('wonders',b.dedicated?'View legacy':'Manage project',true)}</div>`
   }
-  let text=def.info,name=def.name
+  let text=def.info,name=nameOf(b)
+  if(gods[t]){
+    // Show the blessing this sanctuary grants now, at its own size.
+    const level=sim.blessing(t),factor=sanctuaries[tierOf(b)].factor
+    text='Lets homes across the city grow beyond shanties. At normal favour, grants '+gods[t].text(factor)+'.'
+    if(on&&level!==1)text+='<br><br>'+(level>1?'Now granting ':'Displeased · Reversing ')+gods[t].text(Math.abs(level)*factor)
+  }
   if(t==='hall')text+='<br><br>Treasury · '+fmt(g.stock.coins)+' drachmas'
   if(on&&(t==='kiln'||t==='orchard')){
     const good=t==='kiln'?'pottery':'olives'
     text+='<br><br>'+resourceNames[good]+' in store · '+g.stock[good]+' / '+sim.capacityByResource[good]
   }
   if(t==='gymnasium'&&on)text+='<br><br>'+(g.delegation?'Team at Olympia':'Next Games')+' · '+date({turn:nextGames(g)})
-  if(gods[t]&&on){text+=' Favour · '+g.favour[t]+'/100'}else if(t==='fishery'&&on){text='Fishing boats supply '+sim.catchSize+' food per season at full staffing.'}else if(on&&(t==='yard'||t==='granary')){
+  if(gods[t]&&on){text+='<br><br>Favour · '+g.favour[t]+'/100'}else if(t==='fishery'&&on){text='Fishing boats supply '+sim.catchSize+' food per season at full staffing.'}else if(on&&(t==='yard'||t==='granary')){
     text+='<br><br>'+Object.keys(sim.capacityByResource).filter(k=>(k==='food')===(t==='granary')).map(k=>resourceNames[k]+' · '+g.stock[k]+' / '+sim.capacityByResource[k]).join('<br>')
   }else if(t==='warehouse'&&on){
     text+='<br><br>Two guards on duty · '+sim.luxuries.length+' / '+sim.luxuryCapacity+' kinds in the city'
   }else if(home&&on){
     name=levels[home.level]
-    text=`Level ${home.level+1} of 5 · Space for ${home.max} citizens<br>${[['Fountain within 9 tiles',home.wet],['Market within 10 tiles',home.market],['Theatre in the city',sim.n('theatre')],['Villa · 1 luxury in store',sim.luxuries.length>=1],['Noble villa · 2 different luxuries',sim.luxuries.length>=2],['Garden next door',home.park],['Physician within 9 tiles',home.care]].map(([label,ok])=>'<span class="'+(ok?'good':'')+'">'+(ok?'✓ ':'○ ')+label+'</span>').join('<br>')}`
-    if(home.level===4)text+='<br><br>'+(g.militia.sponsors?.includes(signature(b))?
+    text=`Level ${home.level+1} of 5 · Space for ${home.max} citizens<br>${[['Temple connected to the Agora',sim.temple],['Fountain within 9 tiles',home.wet],['Market within 10 tiles',home.market],['Theatre in the city',sim.n('theatre')],['Villa · 1 luxury in store',sim.luxuries.length>=1],['Noble villa · 2 different luxuries',sim.luxuries.length>=2],['Garden next door',home.park],['Physician within 9 tiles',home.care]].map(([label,ok])=>'<span class="'+(ok?'good':'')+'">'+(ok?'✓ ':'○ ')+label+'</span>').join('<br>')}`
+    if(home.level===4)text+='<br>Consumes two kinds of luxury each season. '+(g.militia.sponsors?.includes(signature(b))?
       'This household fields one rider. He leaves if the villa downgrades.':'This household can sponsor one rider. Recruit in Defence.')
   }else if(sim.idle.has(b)) text='This yard has run out of trees. Plant a sacred grove or an olive grove beside it to resume logging.'
   else if(!on) text='Connect a road along one side of this building to the Agora. It cannot serve the city yet.'
