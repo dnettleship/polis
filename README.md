@@ -89,6 +89,8 @@ Walkers represent the neighbourhood. Your full population is shown in the top ba
 
 ### Plays at the theatre
 
+A new theatre occupies 6 × 6 tiles. Theatres built in older saves keep their 4 × 4 plots. Both kinds stage the same plays.
+
 Once a year, each connected theatre puts on a play. A third of your citizens attend, up to 60 at each theatre, so a play needs at least 36 citizens per theatre. For about ten seconds, theatregoers walk in from the nearby streets and the rows fill. The actors and a lyre player then perform for about 24 seconds while the audience laughs at the jokes. Applause marks the end, and everyone walks home. Click a theatregoer to read their thoughts. The schedule follows the game calendar, so a play pauses with the game. While your theatres stage plays, happiness rises by 4, however many theatres you have. Each theatre that stages plays costs 8 drachmas a season, taken from the season’s income and shown in the ledger. A theatre without enough citizens for a play costs nothing to run. The schedule is in `src/theatre.js`, and the happiness and upkeep are in `src/game.js`.
 
 ## City sounds
@@ -266,7 +268,7 @@ Run `node tests/broken-saves.mjs` to check that a save the game cannot read is c
 
 Run `node tests/disaster-dialogs.mjs` to check regional disasters, earthquakes, rebuilding, reloads and overlapping events on desktop and phone.
 
-Run `node --test tests/theatre.test.mjs` to check the yearly play schedule, the audience and theatregoers, the theatre's sounds, and the happiness and upkeep from plays. Run `node tests/theatre.mjs` to watch a play fill the theatre in Chrome and check the theatregoer panel.
+Run `node --test tests/theatre.test.mjs` to check the yearly play schedule, the audience and theatregoers, the theatre's sounds, new 6 × 6 and saved 4 × 4 theatres, and the happiness and upkeep from plays. Run `node tests/theatre.mjs` to watch a play fill the theatre in Chrome and check the theatregoer panel.
 
 Run `node tests/sounds.mjs` to check that the city sounds play without clipping, that building makes a sound and that the City sounds setting silences the ambience and that battles are heard and fall quiet when paused. `tests/sounds.test.mjs` checks how the soundscape follows the view, the seasons, pausing and the separate sounds of quarries, mines, smelters, the harbour, ships, farms and wildlife.
 

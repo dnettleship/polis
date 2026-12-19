@@ -26,7 +26,7 @@ export const buildings = {
   warehouse: {name:'Trade warehouse', n:3, cost:{coins:110,wood:20,stone:12}, info:'Holds four kinds of luxury and 100 of each imported project material. Two guards protect the building and stock during raids. Connect it to the Agora to supply villas.'},
   market: {name:'Market', n:3, cost:{coins:95,wood:18,stone:10}, jobs:4, info:'Earns 12 drachmas per season, or 24 in Cimmeria. Serves homes within 10 tiles and unlocks resource exchange.'},
   harbour: {name:'Harbour', n:2, cost:{coins:120,wood:35,stone:16}, jobs:8, info:'Connect to the Agora to trade with other cities. Coastal traffic earns 20 drachmas per season before bonuses.'},
-  theatre: {name:'Theatre', n:4, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Boosts happiness. Stages a play each year while the city has 36 citizens for every theatre. Plays add 4 happiness, and each theatre costs 8 drachmas a season to run them. With imported luxuries, townhouses become villas.'},
+  theatre: {name:'Theatre', n:6, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Boosts happiness. Stages a play each year while the city has 36 citizens for every theatre. Plays add 4 happiness, and each theatre costs 8 drachmas a season to run them. With imported luxuries, townhouses become villas.'},
   gymnasium: {name:'Gymnasium', n:3, cost:{coins:140,wood:20,stone:30}, jobs:4, info:'Send athletes to Olympia every four years. Victories earn prestige, happiness and divine favour.'},
   beacon: {name:'Lighthouse', n:2, cost:{coins:150,wood:20,stone:40}, jobs:2, info:'Keeps trade and fishing open in sea storms. Each harbour earns 8 extra drachmas with a lit beacon.'},
   garden: {name:'Sacred grove', icon:'cypress', n:2, cost:{coins:35,wood:5}, info:'A peaceful grove of cypresses. Each of the first five adds 2 happiness.'},
@@ -132,7 +132,8 @@ export function initStock(g){
 export const seasons=['Spring','Summer','Autumn','Winter']
 export const eclipseTurn=2*seasons.length
 export function date(g){return seasons[g.turn%4]+', '+(650-Math.floor(g.turn/4)>0?(650-Math.floor(g.turn/4))+' BC':(Math.floor(g.turn/4)-649)+' AD')}
-export const size = b => gods[b.type]?sanctuaries[tierOf(b)].n:buildings[b.type].n
+// Theatres built before the larger design keep their 4 × 4 plot. New ones record 6.
+export const size = b => gods[b.type]?sanctuaries[tierOf(b)].n:b.type==='theatre'?b.n??4:buildings[b.type].n
 export const center = b => ({i:b.i+(size(b)-1)/2,j:b.j+(size(b)-1)/2})
 export const signature = b=>key(b.i,b.j)
 export function createGame(region='ionia',name=regions[region].city,starter=false,turn=0,patron) {
@@ -535,9 +536,11 @@ export function plan(g,s,type,start,end=start) {
   else if(blocked.length)error='This space is occupied'
   else if(missing.length)error='Need more '+missing.map(r=>resourceNames[r].toLowerCase()).join(' and ')
   let connected=type==='park'
-  if(!isRoad)adjacent({i,j,type},(a,b)=>{if(s.live.has(s.roads.get(key(a,b))))connected=true})
-  const proposal={type,tiles,i,j,cost,error,blocked,detached:!isRoad&&!connected}
-  if(god&&g.patron){proposal.tier=tier;proposal.replaces=replaces}
+  // The proposal has the footprint of the building it would place.
+  const shape={i,j,type,...(type==='theatre'?{n:tool.n}:{}),...(god&&g.patron?{tier:Math.min(tier,2)}:{})}
+  if(!isRoad)adjacent(shape,(a,b)=>{if(s.live.has(s.roads.get(key(a,b))))connected=true})
+  const proposal={...shape,tiles,cost,error,blocked,detached:!isRoad&&!connected}
+  if(god&&g.patron)proposal.replaces=replaces
   if(type==='house')proposal.level=s.housingAt(proposal,connected).level
   return proposal
 }
@@ -558,6 +561,7 @@ export function apply(g,p) {
     if(p.type==='road')g.buildings.push(...p.tiles.map(({i,j})=>({type:'road',i,j})))
     else if(wonders[p.type])g.buildings.push({type:p.type,i:p.i,j:p.j,phase:0,delivered:{},work:0,started:g.turn})
     else if(p.tier!=null)g.buildings.push({type:p.type,i:p.i,j:p.j,tier:p.tier})
+    else if(p.type==='theatre')g.buildings.push({type:p.type,i:p.i,j:p.j,n:p.n})
     else g.buildings.push({type:p.type,i:p.i,j:p.j})
   }
 }

@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {analyse,apply,createGame,plan,seasonLength,playUpkeep,playHappiness,playAudience,playsStaged,buildings} from '../src/game.js'
+import {analyse,apply,createGame,plan,seasonLength,playUpkeep,playHappiness,playAudience,playsStaged,buildings,size} from '../src/game.js'
+import {prepareWorld} from '../src/campaign.js'
 import {performance,theatreMix,showPeriod,showTimes,audience} from '../src/theatre.js'
 import {residents,walk} from '../src/people.js'
 import {soundscape} from '../src/sounds.js'
@@ -11,7 +12,7 @@ const at=(i,j,radius=120)=>{const p=view.point(i,j);return {x:p.x,y:p.y,radius,p
 function city(){
   const g=createGame('ionia','Test',true)
   Object.assign(g.stock,{coins:2000,wood:500,stone:500})
-  const p=plan(g,analyse(g),'theatre',{i:-7,j:-7})
+  const p=plan(g,analyse(g),'theatre',{i:10,j:-3})
   assert.ok(!p.error,p.error)
   apply(g,p)
   return g
@@ -70,17 +71,17 @@ test('theatregoers walk in before the play and home afterwards',()=>{
 test('the play is heard near the theatre and stops when paused',()=>{
   const g=city(),s=analyse(g)
   when(g,showTimes.play+3)
-  const near=soundscape(g,s,at(-5.5,-5.5)),far=soundscape(g,s,at(-60,-60))
+  const near=soundscape(g,s,at(12.5,-0.5)),far=soundscape(g,s,at(-60,-60))
   assert.ok(near.stage>.3&&near.murmur>0,'actors and audience')
   assert.equal(far.stage,0)
-  assert.equal(soundscape(g,s,at(-5.5,-5.5),{speed:0}).stage,0,'paused')
+  assert.equal(soundscape(g,s,at(12.5,-0.5),{speed:0}).stage,0,'paused')
   when(g,showTimes.play+5)
-  assert.ok(soundscape(g,s,at(-5.5,-5.5)).laughter>.3,'laughter')
+  assert.ok(soundscape(g,s,at(12.5,-0.5)).laughter>.3,'laughter')
   when(g,showTimes.leave+1)
-  const end=soundscape(g,s,at(-5.5,-5.5))
+  const end=soundscape(g,s,at(12.5,-0.5))
   assert.ok(end.applause>.3&&!end.stage,'applause')
   when(g,showTimes.clear+5)
-  const quiet=theatreMix(performance(g,s),at(-5.5,-5.5))
+  const quiet=theatreMix(performance(g,s),at(12.5,-0.5))
   assert.ok(!quiet.murmur&&!quiet.stage&&!quiet.applause,'silent between plays')
 })
 
@@ -98,7 +99,7 @@ test('plays add a little happiness and cost drachmas each season',()=>{
 
 test('a second theatre doubles the upkeep and needs twice the audience',()=>{
   const g=city()
-  const p=plan(g,analyse(g),'theatre',{i:-5,j:9})
+  const p=plan(g,analyse(g),'theatre',{i:-11,j:-10})
   assert.ok(!p.error,p.error)
   apply(g,p)
   g.pop=84
@@ -122,4 +123,26 @@ test('the Theatre description quotes the real play rules',()=>{
   assert.ok(info.includes('each theatre costs '+playUpkeep+' drachmas'))
   // The threshold is per theatre, not for the whole city.
   assert.ok(playsStaged(perTheatre,1)&&!playsStaged(perTheatre,2)&&playsStaged(2*perTheatre,2))
+})
+
+test('new theatres are 6 × 6, while saved 4 × 4 theatres keep their plots',()=>{
+  const g=city(),built=g.buildings.at(-1)
+  assert.deepEqual([built.n,size(built)],[6,6])
+  assert.equal(analyse(g).occ.get('15,2'),built)
+  // A theatre saved before the larger design has no size and stays 4 × 4.
+  const old=createGame('ionia','Test',true)
+  old.buildings.push({type:'theatre',i:10,j:-3})
+  const saved=prepareWorld(JSON.parse(JSON.stringify({games:[old],current:0}))).games[0]
+  const theatre=saved.buildings.at(-1)
+  assert.equal(size(theatre),4)
+  assert.ok(analyse(saved).live.has(theatre))
+  assert.equal(analyse(saved).occ.get('14,1'),undefined)
+  assert.ok(analyse(saved).plays)
+  // The sound centres on each theatre's own footprint. A listener a tile
+  // off-centre, beyond this small radius, hears nothing.
+  const heard=(a,i,j)=>(when(a,showTimes.play+3),theatreMix(performance(a,analyse(a)),at(i,j,12)).stage)
+  assert.ok(heard(g,12.5,-0.5)>.3)
+  assert.equal(heard(g,11.5,-1.5),0)
+  assert.ok(heard(saved,11.5,-1.5)>.3)
+  assert.equal(heard(saved,12.5,-0.5),0)
 })
