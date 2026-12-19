@@ -50,6 +50,7 @@ try{
     await page.evaluate(game=>{sessionStorage.city=JSON.stringify({current:0,games:[game]})},g)
     await page.reload()
     await page.click('#resume')
+    await page.waitForSelector('#hud:not([hidden])')
     const press=k=>page.keyboard.press(k)
     await press('Space');await press('m')
     await page.click('[data-action=view-site]')
@@ -60,6 +61,9 @@ try{
     const offset=phase===0?10:phase===1?30:phase<=3?48:65
     await drag((offset-52)*scale)
     const width=wonders[type].n*32
+    // Without a GPU a frame can take longer than the pause after the drag, so
+    // wait for the wonder to be drawn.
+    await page.waitForFunction(w=>window.framesDrawn.some(f=>f.w===w),width).catch(()=>{})
     const frames=await page.evaluate(()=>window.framesDrawn)
     const found=frames.find(f=>f.w===width)
     assert.ok(found&&found.width>=(phase>=4?1100:800),name+' was not drawn in high resolution')
@@ -74,6 +78,7 @@ try{
       await drag(distance/3);await drag(distance/3)
       await page.evaluate(()=>window.framesDrawn=[])
       await drag(distance/3)
+      await page.waitForFunction(w=>window.framesDrawn.some(f=>f.w===w),width).catch(()=>{})
       await capture('crown')
       assert.ok(await page.evaluate(w=>window.framesDrawn.some(f=>f.w===w),width),'Colossus vanished while the crown was still visible')
     }
