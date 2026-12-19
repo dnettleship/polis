@@ -282,9 +282,9 @@ function chooseTool(id){
     menu=id
     const el=$('#submenu')
     el.innerHTML=group.map(k=>{
-      const def=buildings[k],built=def.region&&g.buildings.some(b=>b.type===k)
-      return `<button ${built?'data-action="specialty"':'data-build="'+k+'"'} ${def.region?'class="local-build"':''}>
-        ${artFor(k)}<strong>${def.name}</strong>${built?'<small>Find in city</small>':costMarkup(def.cost)}</button>`
+      const def=buildings[k]
+      return `<button data-build="${k}" ${def.region?'class="local-build"':''}>
+        ${artFor(k)}<strong>${def.name}</strong>${costMarkup(def.cost)}</button>`
     }).join('')
     if(id==='industry')el.insertAdjacentHTML('beforeend','<button data-action="metals">'+img('bronze')+'<strong>Metals & mining</strong><small>Stocks & recipes</small></button>')
     if(id==='culture')el.insertAdjacentHTML('beforeend','<button data-action="olympics">'+img('runner')+'<strong>Olympic Games</strong><small>Every four years</small></button><button data-action="wonders">'+img('wreath')+'<strong>Wonders</strong><small>Chapter VI · M</small></button>')
@@ -603,6 +603,7 @@ function act(action,walkerKey){
     case 'etna':
     case 'guest':
     case 'specialty':
+    case 'specialty-build':
     case 'local-market':{
       modal.close();cancel()
       if(scene.plan){act('plan');scene.updatePeople(g,sim)}
@@ -610,6 +611,7 @@ function act(action,walkerKey){
       if(action==='etna'){scene.seeEtna();break}
       if(action==='guest'){act('meet',scene.walking.find(p=>p.visitor)?.k);break}
       if(action==='local-market'){chooseTool('market');break}
+      if(action==='specialty-build'){chooseTool(sim.local.type);break}
       const site=g.buildings.find(b=>b.type===sim.local.type)
       if(site){
         const {i,j}=center(site),p=scene.view.point(i,j)

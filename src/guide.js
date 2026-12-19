@@ -7,7 +7,7 @@ export const guide=()=>`<details open><summary>Found a colony</summary>
       <p>Select a goal to see your next milestone. Complete all six chapters or grow at your own pace.</p></details>
       <details><summary>Regional life</summary>
       <p>Select the date to meet an Ionian poet, visit the spring horse fair in Cyrenaica, watch Etna smoke in Sicily or find a Scythian trader at a connected market in Cimmeria.</p>
-      <p>Each colony can build one regional building. Find the poets’ stoa under Culture, the Etna vineyard and silphium field under Food, and the steppe trading post under Trade. Connect it by road to earn its bonus.</p></details>
+      <p>Each colony has its own regional building. Find the poets’ stoa under Culture, the Etna vineyard and silphium field under Food, and the steppe trading post under Trade. Build as many as you can staff. Connect each one by road to earn its bonus. Each vineyard, silphium field and trading post earns its full yield. Each extra stoa adds half the first one’s happiness, up to four stoas.</p></details>
       <details><summary>Buildings and roads</summary>
       <p>Choose a tool along the bottom, then click open ground. Green tiles are clear. Drag a road from an Agora entrance to a building’s side. An exclamation mark means a connection is missing.</p>
       <p>Place harbours on beaches, quarries on rocky hillsides and lumber yards right beside trees. The highlighted tiles show valid centres. Use Find site to move between areas.</p>
