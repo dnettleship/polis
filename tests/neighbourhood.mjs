@@ -6,7 +6,7 @@ import {openBrowser,url} from './browser.mjs'
 
 const game=createGame()
 for(const t of ['wood','stone','coins'])game.stock[t]=1200
-for(const [type,i,j] of [['athena',-4,-7],['market',-6,1],['theatre',-7,-3],['warehouse',0,-6],['physician',4,3],['park',-2,6]]){
+for(const [type,i,j] of [['athena',-4,-7],['market',-6,1],['theatre',3,-9],['warehouse',0,-6],['physician',4,3],['park',-2,6]]){
   const proposal=plan(game,analyse(game),type,{i,j})
   assert.ok(!proposal.error,proposal.error)
   apply(game,proposal)

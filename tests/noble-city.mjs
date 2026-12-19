@@ -10,7 +10,7 @@ export function build(g,type,i,j,end){
 export function nobleCity(region='ionia'){
   const g=createGame(region)
   Object.assign(g.stock,{coins:3000,wood:200,stone:250,iron:30})
-  for(const [type,i,j] of [['athena',-4,-7],['market',-6,1],['theatre',-7,-3],['warehouse',0,-6],
+  for(const [type,i,j] of [['athena',-4,-7],['market',-6,1],['theatre',3,-9],['warehouse',0,-6],
     ['physician',4,3],['park',-2,6],['barracks',4,-3]])build(g,type,i,j)
   g.luxuries={linen:4,glass:4}
   assert.equal(analyse(g).nobles,1)

@@ -169,7 +169,7 @@ for(const region in regions)test('all six chapters reachable in '+region,t=>{
   add('fountain',0,-5)
   for(const i of [4,6,8,13,15,17,22,24])add('house',i,-2)
   add('orchard',10,-10);add('orchard',13,-10)
-  add('granary',-5,-2);add('market',19,-2);add('theatre',4,-15)
+  add('granary',-5,-2);add('market',19,-2);add('theatre',4,-19)
   add('beacon',16,-10)
   add('warehouse',19,-10)
   toggleRoute(data,{from:'memphis',to:g.id,good:'linen'})
@@ -317,7 +317,7 @@ test('five home levels respond to services, stocked luxuries and a shared garden
   g.stock.stone+=40
   change('athena',-4,-7);assert.equal(level(),1)
   change('market',-6,1);assert.equal(level(),2);exchange(g,analyse(g),'stone',true);exchange(g,analyse(g),'stone',true)
-  change('theatre',-7,-3);assert.equal(level(),2)
+  change('theatre',3,-9);assert.equal(level(),2)
   assert.ok(exchange(g,analyse(g),'stone',true))
   change('warehouse',0,-6);assert.equal(level(),2)
   g.luxuries.linen=4;assert.equal(level(),3)

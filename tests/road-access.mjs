@@ -1,10 +1,10 @@
-import {analyse,sites,size,signature} from '../src/game.js'
+import {analyse,sites,size,signature,buildings} from '../src/game.js'
 import {key,dirs,land,cells} from '../src/world.js'
 
 // Search from the Agora along existing roads, then through buildable land.
 // Return the shortest extension to a free side of any candidate footprint.
 export function approach(g,type,options=sites(g,analyse(g),type)){
-  const s=analyse(g),n=size({type})
+  const s=analyse(g),n=size({type,n:buildings[type].n})
   const edges=new Map()
   for(const {i,j} of options)for(let a=0;a<n;a++){
     for(const [u,v] of [[i+a,j-1],[i+a,j+n],[i-1,j+a],[i+n,j+a]]){
@@ -29,6 +29,6 @@ export function approach(g,type,options=sites(g,analyse(g),type)){
 }
 
 export function freePlots(g,type){
-  const s=analyse(g),n=size({type})
+  const s=analyse(g),n=size({type,n:buildings[type].n})
   return cells(-19,-24,54).filter(({i,j})=>cells(i,j,n).every(p=>land(g.region,p.i,p.j)&&!s.occ.has(signature(p))))
 }

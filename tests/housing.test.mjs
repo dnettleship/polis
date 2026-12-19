@@ -47,7 +47,7 @@ test('a housing preview matches the finished home after a save and reload at eve
   check(1)
   build('market',-6,1)
   check(2)
-  build('theatre',-7,-3)
+  build('theatre',3,-9)
   build('warehouse',0,-6)
   g.luxuries={linen:4,glass:1}
   check(3)

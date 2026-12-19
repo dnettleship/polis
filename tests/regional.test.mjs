@@ -119,7 +119,7 @@ test('the Ionian poet has four seasonal verses and a theatre lifts the stoa bonu
   }
   assert.equal(verses.size,4)
   place(g,'stoa',4,3)
-  place(g,'theatre',-7,-3)
+  place(g,'theatre',3,-9)
   assert.equal(analyse(g).local.happiness,12)
 })
 test('the autumn vintage pays once, and Etna signals ash one season ahead',()=>{

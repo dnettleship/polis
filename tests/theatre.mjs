@@ -8,7 +8,7 @@ import {point} from '../src/world.js'
 function city(progress){
   const g=createGame('ionia','Kallipolis',true)
   Object.assign(g.stock,{coins:2000,wood:500,stone:500})
-  const p=plan(g,analyse(g),'theatre',{i:-7,j:-7})
+  const p=plan(g,analyse(g),'theatre',{i:10,j:-3})
   assert.ok(!p.error,p.error)
   apply(g,p)
   g.progress=progress
@@ -26,7 +26,7 @@ try{
     await page.keyboard.press('Space')
     await page.click('[data-action=collapse]')
     await page.keyboard.press('h')
-    const {x,y}=point(-5.5,-5.5)
+    const {x,y}=point(12.5,-0.5)
     await page.mouse.move(720+(x-514)*900/602,450+(y-483-26)*900/602)
     await page.mouse.wheel(0,-900)
     await page.waitForTimeout(100)
