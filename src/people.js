@@ -37,6 +37,9 @@ const work={
   vineyard:['person3','Vintner','Taking a sample of the vintage to a buyer','Heading back to the press below Etna','A little ash turns my vines grey. The grapes underneath are sweet as honey.'],
   silphium:['gardener','Silphium gatherer','Taking sealed jars of resin to the merchants','Checking the wild plants for fresh sap','The archon keeps the flocks off this field. A single jar earns more than a cart of grain.'],
   outpost:['broker','Caravan broker','Weighing furs for the next caravan','Returning to the trading post to settle accounts','My guests have come a long way. Each market the archon opens gives them another buyer.'],
+  lookout:['fisher','Tuna spotter','Climbing the tower to watch the straits','Running down to call the boats out','When the water turns dark and silver, I shout. The archon’s boats are out before I finish.'],
+  depot:['broker','Depot keeper','Weighing an ingot of tin from the north','Returning to count the mule train’s load','The Celts trust our scales. The archon keeps them honest.'],
+  ropewalk:['labourer','Rope maker','Walking backwards down the ropewalk with a new cable','Fetching another bundle of esparto','Every ship in the bay carries our rope. The archon should be proud of it.'],
   warehouse:['actor0','Warehouse guard','Patrolling the warehouse steps','Watching over the luxury goods','There are two of us at every trade warehouse. The archon can count on us to keep the cargo safe.'],
   hall:['person0','Scribe','Checking the rolls of new families','Taking the census scroll back to the Agora','I count every coin in the treasury. I hope the archon spends them wisely.'],
   fishery:['fisher','Fisherman','Carrying the morning catch ashore','Going back to the boats before the tide turns','The archon keeps the landing clear. I can get my fish to people while it’s fresh.'],
@@ -69,6 +72,9 @@ const work={
 const visitors={
   ionia:['poet','Ionian poet','Singing a new verse to the crowd','Returning to the Agora to tune my lyre','The archon listens from the steps. I save the sharpest lines for the walk home.'],
   cimmeria:['scythian','Scythian trader','Showing a bundle of furs to an oil merchant','Taking the last few skins back to the market','We followed the river down from the steppe. Your archon has made this a good place to bargain.'],
+  propontis:['thracian','Thracian trader','Offering a string of horses to a fish merchant','Leading the horses back to the quay','My people hold the hills behind your walls. Your archon pays a fair price for our horses.'],
+  liguria:['celt','Celtic trader','Showing a tin ingot to a wine merchant','Carrying a jar of wine back to the market','We came down the great river with tin. We go home with wine. The archon keeps the road open.'],
+  iberia:['tartessian','Tartessian merchant','Weighing a bar of silver at the quay','Returning to the harbour to load oil jars','Our king’s silver could buy this whole city. Your archon drives a hard bargain.'],
   cyrene:['breeder','Libyan horse breeder','Showing a young mare at the spring fair','Leading the mare back to the Agora','Watch her feet on the stones. She has never stumbled, even on the long road here.']
 }
 const horseDealer=['dealer','Libyan horse dealer','Walking a white stallion past the buyers','Returning to the horse fair to hear the bids','I turned down three offers before breakfast. By dusk I’ll have my price.']

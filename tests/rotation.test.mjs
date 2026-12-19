@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {projection,facing} from '../src/view.js'
-import {point,tile,DX,DY,W,H} from '../src/world.js'
+import {point,tile,DX,DY,W,H,standIns} from '../src/world.js'
 import {buildings,createGame,analyse,levels} from '../src/game.js'
 import {wonders} from '../src/wonders.js'
 import {Scene,spriteList,homeSprite} from '../src/render.js'
@@ -57,7 +57,8 @@ test('camera turns preserve a zoomed centre and return from constrained edges wi
 
 test('each building, home design, ruin and wonder stage has four renderings with bundled art',()=>{
   const s=analyse(createGame())
-  const available=name=>assert.ok(existsSync(new URL('../assets/'+name+'.webp',import.meta.url)),name)
+  const exists=name=>existsSync(new URL('../assets/'+name+'.webp',import.meta.url))
+  const available=name=>assert.ok(exists(name)||standIns[name]&&exists(standIns[name]),name)
   function check(b){
     const results=views.map(view=>{
       const sprites=spriteList(b,s,view)

@@ -4,7 +4,7 @@ import {existsSync} from 'node:fs'
 import {analyse,apply,createGame,plan,repair,step} from '../src/game.js'
 import {residents,walk} from '../src/people.js'
 import {localLife,specialties} from '../src/regional.js'
-import {regions} from '../src/world.js'
+import {regions,standIns} from '../src/world.js'
 
 function place(g,type,i,j,end){
   const p=plan(g,analyse(g),type,{i,j},end)
@@ -12,10 +12,11 @@ function place(g,type,i,j,end){
   apply(g,p)
   return g.buildings.at(-1)
 }
-const bonuses={ionia:[8,0,0],sicily:[0,8,12],cyrene:[0,0,24],cimmeria:[0,0,8]}
+const bonuses={ionia:[8,0,0],sicily:[0,8,12],cyrene:[0,0,24],cimmeria:[0,0,8],propontis:[0,0,10],liguria:[0,0,8],iberia:[0,0,12]}
 for(const region in regions)test(region+' has an exclusive regional building with working roads and repairs',()=>{
   const g=createGame(region),base=analyse(g),{type}=specialties[region]
-  assert.ok(existsSync('assets/'+type+'.webp'))
+  // A later region may still borrow the sprite of an earlier building.
+  assert.ok(existsSync('assets/'+type+'.webp')||existsSync('assets/'+standIns[type]+'.webp'))
   for(const other of Object.values(specialties))if(other.type!==type){
     const p=plan(g,base,other.type,{i:4,j:3})
     assert.match(p.error,/Only available/)

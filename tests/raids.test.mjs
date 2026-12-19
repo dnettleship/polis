@@ -27,7 +27,7 @@ for(const region of Object.keys(regions)){
     const ranged=enemies.filter(a=>a.ranged),melee=enemies.filter(a=>!a.ranged)
     assert.ok(ranged.length&&melee.length)
     assert.ok(ranged.every(a=>a.kit===(region==='cimmeria'?'bow':'dart')))
-    assert.ok(melee.every(a=>a.kit===(region==='sicily'?'axe':'sabre')))
+    assert.ok(melee.every(a=>a.kit===(region==='sicily'||region==='liguria'?'axe':'sabre')))
     assert.ok(new Set(enemies.map(a=>a.unit)).size===2)
     assert.equal(allies.filter(a=>a.kit==='dart').length,2)
     assert.equal(early.shots.filter(a=>a.local).length,2)
@@ -47,7 +47,8 @@ for(const region of Object.keys(regions)){
 
 test('eight raider models have independent artwork and keep their costume across all four poses',()=>{
   const models=new Set(),art=new Set()
-  for(const region in regions){
+  // Later regions borrow these models until their own ranks are painted.
+  for(const region in regions)if(!regions[region].like){
     const city=start(region,3,1,12)
     const rows=new Map()
     for(let tick=0;tick<100;tick++){

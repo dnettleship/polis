@@ -14,14 +14,16 @@ function add(g,type,i,j){
 for(const region in regions){
   test(region+' takes one loss every four years and recovers after two seasons',()=>{
     const r=regions[region],first=r.firstEvent??12
-    const resource=region==='ionia'?'coins':'food'
+    const resource=r.loss??(region==='ionia'?'coins':'food')
+    // Physicians and barracks are larger, so they stand either side of the Agora.
+    const spots=['physician','barracks'].includes(r.guard)?[[-6,-4],[4,-4]]:[[-2,-5],[0,-5],[-4,-5]]
     for(const protectedCity of [false,true]){
       const g=createGame(region)
       g.militia.next=1000
       add(g,'house',4,3)
       if(protectedCity){
-        add(g,r.guard,-2,-5)
-        if(r.needed)add(g,r.guard,0,-5)
+        g.stock.coins+=300;g.stock.wood+=50;g.stock.stone+=50
+        for(const [i,j] of spots.slice(0,r.needed||1))add(g,r.guard,i,j)
       }
       for(const turn of [first,first+16,first+32]){
         while(g.turn<turn-1){

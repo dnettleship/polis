@@ -1,4 +1,4 @@
-import {DY,tile,regions,clamp} from './world.js'
+import {DY,tile,regions,clamp,lendArt} from './world.js'
 import {buildings,toolFor,nameOf,resourceNames,createGame,analyse,apply,plan,complete,exchange,date,sites,seasonLength,center,depositIndex,gods,record,festival,coastal,defence,tribute,recruit,repair,sendAthletes,advanceVolleys,reconcileCavalry,playHappiness} from './game.js'
 import {Scene,loadArt,overlays,art} from './render.js'
 import {icon,img,esc,button,closeButton} from './icons.js'
@@ -924,6 +924,7 @@ function frame(now){
   requestAnimationFrame(frame)
 }
 async function boot(){
+  lendArt(ART)
   await loadArt()
   scene=new Scene(map,mini)
   makeHud();mapEvents();refresh(true)

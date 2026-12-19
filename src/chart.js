@@ -7,7 +7,8 @@ import {merchants,port} from './trade.js'
 const sites={
   kition:[1111,610],sardis:[1014,325],carthage:[124,601],memphis:[1080,858],tyre:[1290,677],caere:[179,252],
   thebes:[555,294],corinth:[439,422],athens:[688,413],sparta:[562,531],
-  ionia:[918,454],sicily:[256,459],cyrene:[565,760],cimmeria:[1210,137]
+  ionia:[918,454],sicily:[256,459],cyrene:[565,760],cimmeria:[1210,137],
+  propontis:[862,262],liguria:[128,168],iberia:[76,404]
 }
 const aegean={thebes:[609,390],corinth:[562,461],athens:[679,466],sparta:[603,547],ionia:[845,461]}
 
@@ -25,6 +26,10 @@ const lanes={
   thebes:[[609,390],[681,410],[748,470],aegeanSea,sound],
   ionia:[[845,461],[781,513],aegeanSea,sound],
   cimmeria:[[1210,137],[1082,175],[966,235],[947,312],[855,338],[769,383],[744,453],aegeanSea,sound],
+  propontis:[[862,262],[880,300],[855,338],[769,383],[744,453],aegeanSea,sound],
+  // Massalia and Emporion lie beyond the western edge of the chart.
+  liguria:[[128,168],[98,240],[96,340],[113,437],[126,494],[177,562],[273,610],west,cape,sound],
+  iberia:[[76,404],[70,470],[126,500],[177,562],[273,610],west,cape,sound],
   kition:[[1111,610],[1080,675],east,sound],
   sardis:[[1007,382],[881,414],[817,435],aegeanSea,sound],
   tyre:[[1290,677],[1199,710],[1010,676],east,sound],

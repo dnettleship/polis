@@ -4,11 +4,11 @@ import {advanceSeason,newWorld,nextColony,prepareWorld,restoreSave,selectCity,se
 import {analyse,createGame,date,defence} from '../src/game.js'
 import {regions} from '../src/world.js'
 
-test('Syracuse opens the three coasts in order at permanent population milestones',()=>{
+test('Syracuse opens the six coasts in order at permanent population milestones',()=>{
   const world=newWorld('campaign')
   const [capital]=world.games
   assert.deepEqual([capital.region,capital.name,capital.pop,date(capital)],['sicily','Syracuse',8,'Spring, 650 BC'])
-  for(const [region,pop] of [['ionia',150],['cyrene',250],['cimmeria',400]]){
+  for(const [region,pop] of [['ionia',150],['cyrene',250],['cimmeria',400],['propontis',500],['liguria',600],['iberia',700]]){
     capital.pop=pop-1
     assert.equal(nextColony(world).ready,false)
     assert.equal(settle(world,region),false)
@@ -19,7 +19,7 @@ test('Syracuse opens the three coasts in order at permanent population milestone
     assert.equal(settle(world,region),true)
     assert.equal(settle(world,region),false)
   }
-  assert.deepEqual(world.games.map(c=>c.region),['sicily','ionia','cyrene','cimmeria'])
+  assert.deepEqual(world.games.map(c=>c.region),['sicily','ionia','cyrene','cimmeria','propontis','liguria','iberia'])
   assert.equal(nextColony(world),undefined)
 })
 

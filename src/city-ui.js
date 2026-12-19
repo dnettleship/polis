@@ -17,8 +17,8 @@ export function regionalOutlook(g,sim,scene,costMarkup){
   const {type,title,story}=sim.local,def=buildings[type]
   const site=g.buildings.find(b=>b.type===type)
   const guest=scene.locals.find(p=>p.visitor)
-  const picture=guest?.image||{ionia:'poet',sicily:'landscape-sicily',cyrene:'breeder',cimmeria:'scythian'}[g.region]
-  const visit=guest?button('guest',{ionia:'Meet poet',cyrene:'Visit fair',cimmeria:'Meet trader'}[g.region]):
+  const picture=guest?.image||{ionia:'poet',sicily:'landscape-sicily',cyrene:'breeder',cimmeria:'scythian',propontis:'thracian',liguria:'celt',iberia:'tartessian'}[g.region]
+  const visit=guest?button('guest',{ionia:'Meet poet',cyrene:'Visit fair',cimmeria:'Meet trader',propontis:'Meet trader',liguria:'Meet trader',iberia:'Meet merchant'}[g.region]):
     g.region==='sicily'?button('etna','See Etna'):g.region==='cimmeria'?button('local-market','Build market'):''
   const working=g.buildings.filter(b=>b.type===type&&sim.live.has(b)).length
   const state=!site?costMarkup(def.cost):working?localYield(sim)+(working>1?' from '+working:''):site.burned?'Needs repairs':'Needs a road'

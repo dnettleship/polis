@@ -8,16 +8,21 @@ const stories={
   ionia:['Red sails have entered the bay.','The last red sail disappears beyond the headland.'],
   sicily:['The hill clans are crossing the olive groves below Etna.','The hill clans have withdrawn into the foothills of Etna.'],
   cyrene:['A cloud of dust rises above the coastal road.','The riders have vanished beyond the red dunes.'],
-  cimmeria:['Riders have appeared on the steppe above the harbour.','The riders have turned back across the steppe.']
+  cimmeria:['Riders have appeared on the steppe above the harbour.','The riders have turned back across the steppe.'],
+  propontis:['Thracian war bands are coming down from the hills behind the walls.','The Thracians have gone back into the hills.'],
+  liguria:['Salyan warriors are crossing the limestone hills above the city.','The Salyes have withdrawn into the hills.'],
+  iberia:['Iberian warriors have come down the river valley.','The warriors have gone back up the valley.']
 }
 const panorama=(g,caption)=>eventBanner('raid-'+g.region,regions[g.region].name+' · '+caption)
 const sceneRows={ionia:0,sicily:1,cyrene:2,cimmeria:3}
+// A later region uses its stand-in row until the sheets gain its own scene.
+const sceneRow=region=>sceneRows[region]??sceneRows[regions[region].like]
 const unitNames={hoplite:'Hoplites',peltast:'Peltasts',cavalry:'Noble cavalry'}
 const unitIcon=k=>k==='cavalry'?`<span class="cavalry-icon">${img('nobleCavalry')}</span>`:img(k)
 
 function aftermath(g,result){
   const sheet=result.kind==='victory'?'raidVictory':'raidLoss'
-  return `<div class="event-view aftermath" data-region="${g.region}" style="--scene:${sceneRows[g.region]}">${img(sheet)}</div>
+  return `<div class="event-view aftermath" data-region="${g.region}" style="--scene:${sceneRow(g.region)}">${img(sheet)}</div>
     <div class="event-when">${regions[g.region].name} · ${esc(g.name)} · ${date(result)}</div>`
 }
 

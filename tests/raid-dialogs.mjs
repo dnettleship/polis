@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {openBrowser,url} from './browser.mjs'
+import {openBrowser,url,bundled} from './browser.mjs'
 import {createGame,bands,date,seasonLength,step,defence,recruit} from '../src/game.js'
 import {nobleCity} from './noble-city.mjs'
 import {regions} from '../src/world.js'
@@ -50,6 +50,7 @@ try{
   }
   await page.goto(url)
   for(const region in regions){
+    if(!bundled(region))continue
     const g=createGame(region)
     if(region==='sicily')Object.assign(g.stock,{pottery:70,olives:30})
     g.turn=g.militia.next-1
@@ -131,6 +132,7 @@ try{
   await click('defence')
   assert.equal(await heading(),'City defence')
   for(const region in regions){
+    if(!bundled(region))continue
     const cityWithVilla=nobleCity(region)
     for(const key of ['hoplite','hoplite','peltast'])assert.ok(recruit(cityWithVilla,key))
     const force=defence(cityWithVilla).power+13

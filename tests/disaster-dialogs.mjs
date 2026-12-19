@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {openBrowser,url} from './browser.mjs'
+import {openBrowser,url,bundled} from './browser.mjs'
 import {createGame,seasonLength,step} from '../src/game.js'
 import {regions} from '../src/world.js'
 
@@ -28,6 +28,7 @@ try{
       await page.click('#resume')
     }
     for(const region in regions){
+      if(!bundled(region))continue
       const g=createGame(region)
       g.turn=(regions[region].firstEvent??12)-1
       g.progress=seasonLength-.3

@@ -87,6 +87,8 @@ export function portIssue(a,b){
   if(closed)return closed.name+' needs a harbour connected to the Agora.'
   const storm=colonies.find(c=>c.region==='ionia'&&c.sim.danger)
   if(storm)return 'Sea storm at '+storm.name+'. A lighthouse keeps trade open.'
+  const blockade=colonies.find(c=>c.region==='iberia'&&c.sim.danger)
+  if(blockade)return 'Punic blockade at '+blockade.name+'. Two barracks keep trade open.'
 }
 
 // Reuse structural analysis across quotes within a single dialog or season.

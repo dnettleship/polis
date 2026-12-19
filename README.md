@@ -15,12 +15,15 @@ Choose **New Game** for Campaign or Freeplay. **Continue** reopens the last game
 | 150 | Ionia | Kallipolis |
 | 250 | Cyrenaica | Apollonia |
 | 400 | Cimmeria | Panticapaeum |
+| 500 | Propontis | Byzantion |
+| 600 | Liguria | Massalia |
+| 700 | Iberia | Emporion |
 
-Once Syracuse reaches a milestone, it stays unlocked. Choose **Settle**, name the colony, choose its patron and select **Found colony**. Each colony begins with 8 settlers in the current season. If you settle Ionia in summer 600 BC, its first chronicle entry is dated summer 600 BC. The date advances across all four cities as you play. To change cities, select the city name and choose **Resume**.
+Once Syracuse reaches a milestone, it stays unlocked. Choose **Settle**, name the colony, choose its patron and select **Found colony**. Each colony begins with 8 settlers in the current season. If you settle Ionia in summer 600 BC, its first chronicle entry is dated summer 600 BC. The date advances across all your cities as you play. To change cities, select the city name and choose **Resume**.
 
 Population, production, construction and raid countdowns pause in cities you leave. Routes involving your active city can still draw from their stores. Return to Syracuse to keep growing its population.
 
-**Freeplay** starts a single city in spring 650 BC. Choose any of the four regions and name your city. You can still trade with foreign cities, develop villas and dedicate a wonder. Starting another game creates a separate autosave.
+**Freeplay** starts a single city in spring 650 BC. Choose any of the seven regions and name your city. You can still trade with foreign cities, develop villas and dedicate a wonder. Starting another game creates a separate autosave.
 
 ## Starting a city
 
@@ -49,6 +52,11 @@ Select the **date** to find a visitor, look towards Etna or build the regional b
 | Sicily | Etna’s plume darkens a season before ash falls. | Food → Etna vineyard | Produces 8 food and 12 drachmas per season. The autumn vintage earns 36 drachmas. |
 | Cyrenaica | Libyan breeders bring their horses to the Agora each spring. | Food → Silphium field | Resin earns 24 drachmas a season, rising to 40 with a harbour. |
 | Cimmeria | Scythian traders bring furs to connected markets. | Trade → Steppe trading post | Earns 8 drachmas a season plus 8 for each of the first three connected markets. |
+| Propontis | Thracian traders bring horses to connected fishing wharves. | Food → Tuna lookout | Earns 10 drachmas a season plus 6 for each of the first three connected fishing wharves. The autumn tuna run adds 16 food. |
+| Liguria | Celtic traders bring tin down the Rhône to connected markets. | Trade → Tin road depot | Delivers 3 tin and earns 8 drachmas a season. The tin needs a trade warehouse. |
+| Iberia | Tartessian merchants bring silver to connected harbours. | Trade → Esparto ropewalk | Earns 12 drachmas a season plus 10 for each of the first two connected harbours. |
+
+Each later colony also has a standing bonus. In the Propontis, tuna shoals double every fishing wharf's catch to 32 food, and each wharf sells 10 drachmas of salt fish. In Liguria, Celtic buyers double pottery and olive oil sales. In Iberia, each staffed mine earns 12 drachmas in silver.
 
 Visitors use the roads without taking up housing or jobs. To return from a close view, press **H** or select **Centre on Agora**.
 
@@ -62,6 +70,9 @@ Select the **date** for a forecast, protection requirements and the latest earth
 | Etna eruption in Sicily | 30% of stored food | Wheat farms yield no grain. | One granary |
 | Drought in Cyrenaica | 30% of stored food | Wheat and olive grove yields fall by 75%. | Three fountains |
 | Harsh winter in Cimmeria | 30% of stored food | Food consumption triples. | Two granaries |
+| Ship fever in the Propontis | 30% of the treasury | Half the workforce stays at home. | Two physicians |
+| Mistral in Liguria | 30% of stored food | Wheat and olive grove yields fall by 50%. | Three sacred groves |
+| Punic blockade in Iberia | 30% of the treasury | Harbours earn nothing. Trade routes stop. | Two barracks |
 
 Unprotected cities lose 20 happiness and attract no new settlers. Connect the listed buildings before the disaster to limit the initial loss to 10%, keep production and consumption normal, and reduce the happiness penalty to 5. Completing protection mid-event restores services and lets settlers return. The initial loss stands.
 
@@ -95,7 +106,7 @@ Once a year, each connected theatre puts on a play. A third of your citizens att
 
 With sounds on, you hear the part of the city in the middle of the view. Surf and gulls play by the shore, a crowd murmurs at the Agora and markets, hammers ring at workshops and goat bells sound in the fields. Farms have sheep, an ox, a cockerel and the odd donkey. Farmhands plough in spring, reap in summer, and beat olives and tread grapes in autumn. Bees hum in the orchards and vineyards in spring and summer. Trees rustle in the woods, with doves and spring woodpeckers. Frogs croak by fountains and gardens, crickets chirp in autumn and a hawk cries over open country when you zoom out. Swallows swoop over the Greek coasts and skylarks sing over the Cimmerian steppe. At the harbour, water laps at the quay, timbers and rigging creak and porters set down amphorae. Trade ships are heard as they row in under sail, tie up with ropes and shouts, unload and cast off. Fishing boats row out and splash their nets at sea. Chisels tick and rubble tumbles at quarries, pick strikes and ore carts echo from mines, and smelters roar with bellows, crackling charcoal, a ringing anvil and the hiss of quenching. During a play, the audience chatters as it takes its seats, actors declaim over the lyre and aulos, and the rows ring with laughter and applause. Each sound comes from its side of the screen and grows louder as you zoom in. Birds sing in spring, cicadas buzz in summer and the wind rises in winter. Storms bring rain, festivals bring cheering and the aulos, and workshops, quarries and mines fall quiet while the game is paused. A smelter's furnace keeps burning. Building, roads, demolition, trade, raids and disasters each have their own sound. In the battle window you hear the ranks march, volleys strike shields, bronze clash in close combat and soldiers fall, then a call for victory or defeat. To keep only these effects and the voices, choose **City sounds** in the game menu. All the sounds are made in `src/sounds.js` with the Web Audio API, so the game needs no sound files.
 
-Build a **Pottery workshop** under **Industry** to see potters carrying painted amphorae. A fully staffed workshop earns 8 drachmas each season, rising to 16 with a connected market. A damaged or disconnected workshop stops producing income and its potter leaves the road until service resumes.
+Build a **Pottery workshop** under **Industry** to see potters carrying painted amphorae. A fully staffed workshop earns 8 drachmas each season, rising to 16 with a connected market. Liguria doubles both. A damaged or disconnected workshop stops producing income and its potter leaves the road until service resumes.
 
 ## Trade routes
 
@@ -108,7 +119,7 @@ After a successful shipment, ships visit every two seasons, rotating between tra
 One-off trades establish lasting contacts. An automatic route qualifies after its first delivery and stops inviting visitors when you cancel it, unless you also traded directly or have another delivered route with that city. Visits pause when either port closes. They represent existing trade and leave your supplies, treasury and route goals unchanged.
 
 - Buy or sell food, timber, marble, pottery and olives in lots of 10 between colonies. The buyer pays the seller directly. **Auto** checks each season you play either colony. Sellers keep one season of food and 20 each of timber and marble in reserve. Pottery and olives ship as soon as 10 are available.
-- A fully staffed **Pottery workshop** produces 5 units of pottery per season. An **Olive grove** produces 5 units of olives alongside its food and oil income. Drought reduces the olive harvest. The city can hold 100 pottery and 100 olives. Each connected storage yard adds 100 more of each. With a market, press **L** to buy or sell either good locally.
+- A fully staffed **Pottery workshop** produces 5 units of pottery per season. An **Olive grove** produces 5 units of olives alongside its food and oil income. Drought and the mistral reduce the olive harvest. The city can hold 100 pottery and 100 olives. Each connected storage yard adds 100 more of each. With a market, press **L** to buy or sell either good locally.
 - **Carthage** buys both pottery and olives. Kition, Tyre, Sparta and Thebes buy pottery. Sardis, Memphis, Caere, Athens and Corinth buy olives. All still buy their usual food, timber or marble.
 - Carthage, Memphis, Tyre, Caere, Athens, Sparta, Thebes and Corinth each offer two luxuries. Each luxury shipment lasts up to four seasons. **Auto** reorders that good when it runs out.
 - Kition buys timber and sells copper and glass panes. Sardis buys food and sells gold and silver. Caere and Carthage supply tin. Carthage also sells ivory, Memphis sells limestone and papyrus, and Tyre sells cedar beams.
@@ -122,7 +133,7 @@ Routes stay within the game where you created them. Campaign and Freeplay saves 
 
 Choose **Industry → Iron mine** or **Copper mine**. Only the highlighted centres on the outer hills accept that mine. **Find site** jumps between deposits with room to build. Leave space for a road from the mine to the Agora. Quarries can use a wider range of rocky hillsides.
 
-A fully staffed mine produces 12 ore per season. Cimmeria has an extra iron deposit and produces 16 iron ore per mine. Sicily has an extra copper deposit and produces 16 copper ore per mine. **Tin is imported** from Caere or Carthage.
+A fully staffed mine produces 12 ore per season. Cimmeria has an extra iron deposit and produces 16 iron ore per mine. Sicily has an extra copper deposit and produces 16 copper ore per mine. In Iberia, every staffed mine also earns 12 drachmas in Tartessian silver. **Tin is imported** from Caere or Carthage, or brought overland to a tin road depot in Liguria.
 
 Build a **Smelter** along a connected road and select it to choose its output. A fully staffed smelter makes one batch each season. You can switch recipes or put the furnace on idle. Choose **Industry → Metals & mining** for stocks, recipes, suppliers and a shortcut to each furnace.
 
@@ -204,7 +215,7 @@ Defence resolves at the end of a raid season. **Close contest** means either sid
 
 Choose **Watch the raid** to follow the battle in its own window, with a painted landscape for your region. Your city view stays in place. Use **Space** to pause, **1–3** to change speed or **City defence** to return to the decision screen. After the battle, the report opens automatically. A failed defence sends raiders into the city. They burn buildings, loot stores and take drachmas from the treasury. Select the Agora to check the treasury balance. The Agora itself can never burn down.
 
-Each region has an illustrated raid screen. Look for red sails in Ionia, the slopes of Etna in Sicily, dusty coastal roads in Cyrenaica and snowy grasslands in Cimmeria. The game pauses when the raiders arrive. If you pay tribute, the truce screen shows when peace ends.
+Each region has an illustrated raid screen. Look for red sails in Ionia, the slopes of Etna in Sicily, dusty coastal roads in Cyrenaica and snowy grasslands in Cimmeria. Thracian war bands raid the Propontis, Salyan hill tribes raid Liguria and Iberian warriors raid Iberia. The game pauses when the raiders arrive. If you pay tribute, the truce screen shows when peace ends.
 
 Each band has distinct [close-combat and ranged figures](ART.md#regional-raiders-and-noble-cavalry). The Defence panel shows their numbers. During the two volleys, fallen fighters leave the field and the counts above the battle update. Only survivors take part in close combat. Paying tribute stops further casualties.
 
@@ -259,6 +270,8 @@ Run `node tests/olympics.mjs` to check the gymnasium, team selection, saved entr
 Run `node tests/raid-dialogs.mjs` to check raid alerts, cavalry recruitment, truces, all eight aftermath paintings and saved reports.
 
 Run `node --test tests/notices.test.mjs` to check that a season with several events reports all of them in order of importance and records each one in the chronicle.
+
+Run `node --test tests/regions.test.mjs` to check the Propontis, Liguria and Iberia: their bonuses, regional buildings, hazards and protection, their place in the campaign, and that each one appears only once its terrain painting is bundled.
 
 Run `node --test tests/saves.test.mjs` to check that the Load game menu splits games into Campaign, Freeplay and Classic tabs and groups freeplay and classic games by region.
 

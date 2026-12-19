@@ -32,7 +32,11 @@ export const raiderModels={
   ionia:{melee:2,ranged:6},
   sicily:{melee:3,ranged:7},
   cyrene:{melee:8,ranged:4},
-  cimmeria:{melee:9,ranged:5}
+  cimmeria:{melee:9,ranged:5},
+  // Until Codex paints their ranks, later raiders borrow existing models.
+  propontis:{melee:9,ranged:6},
+  liguria:{melee:3,ranged:7},
+  iberia:{melee:8,ranged:4}
 }
 function oval(c,x,y,w,h,paint){
   c.fillStyle=paint

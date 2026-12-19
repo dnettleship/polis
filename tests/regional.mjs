@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import {openBrowser,url} from './browser.mjs'
-import {point} from '../src/world.js'
+import {openBrowser,url,bundled} from './browser.mjs'
+import {point,regions} from '../src/world.js'
 import {specialties} from '../src/regional.js'
 
 const browser=await openBrowser()
@@ -24,12 +24,13 @@ try{
   }
   await page.goto(url)
   for(const [region,def] of Object.entries(specialties)){
+    if(!bundled(region))continue
     if(region!=='ionia')await action('settings')
     await action('new');await action('freeplay')
     await click('[data-region='+region+']')
     if(region==='cyrene'){
       const paintings=await page.locator('.region img').evaluateAll(images=>images.map(im=>[im.naturalWidth,im.naturalHeight]))
-      assert.deepEqual(paintings,Array(4).fill([884,440]))
+      assert.deepEqual(paintings,Array(Object.keys(regions).filter(bundled).length).fill([884,440]))
       await snap('chooser')
       await page.setViewportSize(mobile)
       await snap('chooser-mobile')

@@ -1,13 +1,18 @@
 import {eclipseTurn,offeringCost,createGame,newMilitia,record,seasonNotices,resolveGames,raidProgress,seasonLength,reconcileCavalry} from './game.js'
-import {regions} from './world.js'
+import {regions,playable} from './world.js'
 import {initTrade,addColony,sail} from './trade.js'
 
 export const modes={campaign:'Campaign',freeplay:'Freeplay',classic:'Classic'}
 export const expansion=[
   {region:'ionia',population:150},
   {region:'cyrene',population:250},
-  {region:'cimmeria',population:400}
+  {region:'cimmeria',population:400},
+  {region:'propontis',population:500},
+  {region:'liguria',population:600},
+  {region:'iberia',population:700}
 ]
+// Only coasts with their own art join the campaign. Settled ones stay.
+export const journey=world=>expansion.filter(t=>playable(t.region)||world?.games.some(c=>c.region===t.region))
 
 // Old saves retain their original, independently dated cities. Only the
 // active world is passed to the trade map, so routes never cross games.
@@ -50,7 +55,7 @@ export function newWorld(mode,region,name,patron){
 
 export function nextColony(world){
   if(world.mode!=='campaign')return
-  const target=expansion[world.games.length-1]
+  const target=journey(world)[world.games.length-1]
   if(target)return {...target,ready:Math.max(world.peak,world.games[0].pop)>=target.population}
 }
 
