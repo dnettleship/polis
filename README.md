@@ -41,11 +41,11 @@ Luxury goods show how many seasons of supply remain and whether guards protect t
 
 ## Regional life
 
-Select the **date** to find a visitor, look towards Etna or build the regional building. Each colony can have one. Connect it to the Agora by road. The figures below assume full staffing.
+Select the **date** to find a visitor, look towards Etna or build the regional building. You can build as many as you can staff. Connect each one to the Agora by road. The figures below are for each building and assume full staffing.
 
 | Region | What to look for | Building | Benefit |
 | --- | --- | --- | --- |
-| Ionia | A poet sings a different verse each season at the Agora. | Culture → Poets’ stoa | Adds 8 happiness, rising to 12 with a theatre. |
+| Ionia | A poet sings a different verse each season at the Agora. | Culture → Poets’ stoa | Adds 8 happiness, rising to 12 with a theatre. Each further stoa adds half as much, up to four stoas. |
 | Sicily | Etna’s plume darkens a season before ash falls. | Food → Etna vineyard | Produces 8 food and 12 drachmas per season. The autumn vintage earns 36 drachmas. |
 | Cyrenaica | Libyan breeders bring their horses to the Agora each spring. | Food → Silphium field | Resin earns 24 drachmas a season, rising to 40 with a harbour. |
 | Cimmeria | Scythian traders bring furs to connected markets. | Trade → Steppe trading post | Earns 8 drachmas a season plus 8 for each of the first three connected markets. |

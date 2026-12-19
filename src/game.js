@@ -454,7 +454,6 @@ export function plan(g,s,type,start,end=start) {
   else if(wonders[type]?.coast&&!siteNearSea(g.region,i,j,buildings[type].n))error='Choose a site beside the sea'
   else if(mines.includes(type)&&depositIndex(g.region,type,i,j)<0)error='Choose a marked '+(type==='ironMine'?'iron':'copper')+' deposit in the outer hills'
   else if(buildings[type].region&&type!==s.local.type)error='Only available in '+regions[buildings[type].region].name
-  else if(type===s.local.type&&g.buildings.some(b=>b.type===type))error='Only one '+buildings[type].name.toLowerCase()+' per colony'
   else if(coastal(type)&&!portSite(g.region,i,j))error='Choose a highlighted beach'
   else if(gods[type]&&g.buildings.some(b=>b.type===type))error='This deity already has a temple'
   else if(type==='quarry'&&!onHillside(g.region,i,j))error='Quarries need a rocky hillside'
