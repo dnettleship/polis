@@ -19,7 +19,7 @@ export function inventory(g,s){
   const site=project(g)
   return {
     supplies:stocks.map(stock),metals:yardGoods.map(stock),imports:warehouseGoods.map(stock),
-    luxuries:Object.entries(g.luxuries).map(([key])=>({key,seasons:s.luxurySeasons(key),active:s.luxuries.includes(key)})),
+    luxuries:Object.entries(g.luxuries).map(([key,held])=>({key,held,use:s.luxuryUse[key]||0,seasons:s.luxurySeasons(key),active:s.luxuries.includes(key),noble:!!s.nobles&&s.nobleGoods.includes(key)})),
     dedicated:Object.entries(site?.delivered||{}).filter(([,n])=>n>0),
     projectName:site&&wonders[site.type].name
   }
@@ -61,10 +61,12 @@ export function ledger(g,s){
       <div>${section('Trade warehouse',items.imports)}
         <section class="ledger-luxuries">
           <div class="row"><h4>Luxury stores</h4><small>${s.luxuries.length} / ${s.luxuryCapacity} guarded · +${s.luxuryBonus} happiness</small></div>
-          ${s.nobles?`<p class="note">Noble villas use an extra ${s.nobles/2} shares of each of the two oldest luxuries per season.</p>`:''}
-          ${items.luxuries.map(({key,seasons,active})=>`<div class="row" data-luxury="${esc(key)}"><span>${img(key)}${esc(goods[key]||key)}</span>
-            <small class="${active?'':'bad'}">${active?'':'Unguarded · '}${seasons} season${seasons===1?'':'s'} left</small></div>`).join('')||
-            '<p class="note">No luxury goods held. Import them through Trade routes.</p>'}
+          ${s.villas?`<p class="note">${s.villas} villa${s.villas===1?'':'s'} use${s.villas===1?'s':''} ${s.villas/4} extra shares of the oldest luxury per season.</p>`:''}
+          ${s.nobles?`<p class="note">Noble villas use an extra ${s.nobles/2} shares of each luxury marked Nobles per season.</p>`:''}
+          ${s.grace?`<p class="note bad">Noble villas need a craft in ${s.grace} season${s.grace===1?'':'s'}.</p>`:''}
+          ${items.luxuries.map(({key,held,use,seasons,active,noble})=>`<div class="row" data-luxury="${esc(key)}"><span>${img(key)}${esc(goods[key]||key)}${noble?' · Nobles':''}</span>
+            <small class="${active?'':'bad'}">${held} shares · ${active?use+' a season · ':'Unguarded · '}${seasons} season${seasons===1?'':'s'} left</small></div>`).join('')||
+            '<p class="note">No luxury goods held. Import them through Trade routes or make them at a pottery workshop.</p>'}
         </section>
         ${items.dedicated.length?`<section class="site-goods"><h4>Delivered to ${items.projectName}</h4>
           <p class="note">Already allocated to this stage and excluded from city stores.</p>

@@ -1,6 +1,6 @@
 import {wonders,currentPhase} from './wonders.js'
 import {dirs,key,point,clamp} from './world.js'
-import {buildings,size,center,levels,defence,neighbours,gods,nameOf} from './game.js'
+import {buildings,size,center,levels,defence,neighbours,gods,nameOf,crafts} from './game.js'
 import {festivals} from './festivals.js'
 import {theatres} from './theatre.js'
 
@@ -259,12 +259,14 @@ export function thoughts(g,s,p){
     feeling='Proud';opinion='We ran all the way to the gates to welcome '+champion.name+' home. I’ve never seen the streets so full!'
   }
   else if(p.site.type==='gymnasium'&&g.delegation){feeling='Hopeful';opinion='Our team is training at Olympia. I’ve been counting the days until the Games.'}
+  else if(p.site.type==='kiln'&&crafts[p.site.craft]){feeling='Proud';opinion='The villas pay well for '+(p.site.craft==='cups'?'my drinking cups':p.site.craft==='flasks'?'my oil flasks':'my glazed beads')+'. No more plain jars for me.'}
   else if(p.site.type==='kiln'&&!s.n('market')){feeling='Hopeful';opinion='If the archon opened a market, I could sell twice as many pots.'}
   else if(s.homes.has(p.site)){
     const h=s.homes.get(p.site)
     feeling=['Frustrated','Hopeful','Settled','Pleased','Proud'][h.level]
     if(h.level===2&&s.n('theatre'))opinion='The theatre is open. If only our merchants would bring us some luxuries!'
-    else if(h.level===3&&s.luxuries.length<2)opinion='I’d love a second kind of luxury from overseas. Perhaps the archon can arrange another shipment.'
+    else if(h.level===3&&s.nobleGoods.length<2&&!s.luxuries.some(k=>crafts[k]))opinion='Everyone who matters drinks from fine painted cups now. Could the archon set a potter to make them?'
+    else if(h.level===3&&s.nobleGoods.length<2)opinion='I’d love a second kind of luxury. Perhaps the archon can arrange another shipment.'
     else if(h.level===3&&!h.care)opinion='My father can’t walk far. Will the archon send us a physician?'
     else if(h.level===3&&!h.park)opinion='A garden beside our villa would be lovely. I’ll ask the archon.'
   }

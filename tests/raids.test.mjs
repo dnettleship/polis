@@ -225,19 +225,19 @@ test('a same-season shipment keeps a villa noble, a failed renewal permanently r
   build(g,'road',-3,3,{i:-3,j:11})
   build(g,'harbour',-3,12)
   const world=prepareWorld({games:[g],current:0})
-  const order={from:'carthage',to:g.id,good:'glass'}
+  const order={from:'corinth',to:g.id,good:'cups'}
   toggleRoute(world,order)
   assert.ok(recruit(g,'cavalry'))
-  g.luxuries.glass=1
+  g.luxuries.cups=1
   advanceSeason(world)
-  assert.equal(g.luxuries.glass,4)
+  assert.equal(g.luxuries.cups,4)
   assert.equal(g.militia.cavalry,1)
   toggleRoute(world,order)
-  g.luxuries.glass=1
+  g.luxuries.cups=1
   advanceSeason(world)
   assert.equal(g.militia.cavalry,0)
   assert.equal(defence(g).power,0)
-  g.luxuries.glass=4
+  g.luxuries.cups=4
   step(g)
   assert.equal(g.militia.cavalry,0)
 })

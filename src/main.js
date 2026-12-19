@@ -1,5 +1,5 @@
 import {DY,tile,regions,clamp} from './world.js'
-import {buildings,toolFor,nameOf,resourceNames,createGame,analyse,apply,plan,complete,exchange,date,sites,seasonLength,center,depositIndex,gods,record,festival,coastal,defence,tribute,recruit,repair,sendAthletes,advanceVolleys,reconcileCavalry,playHappiness} from './game.js'
+import {buildings,toolFor,nameOf,resourceNames,createGame,analyse,apply,plan,complete,exchange,date,sites,seasonLength,center,depositIndex,gods,record,festival,coastal,defence,tribute,recruit,repair,sendAthletes,advanceVolleys,reconcileCavalry,playHappiness,crafts} from './game.js'
 import {Scene,loadArt,overlays,art} from './render.js'
 import {icon,img,esc,button,closeButton} from './icons.js'
 import {tradingPartners} from './trade.js'
@@ -543,6 +543,14 @@ function act(action,walkerKey){
     return openTrade(data,modal,refresh,chime,action.slice(7))
   }
   if(action.startsWith('furnace-'))return visitBuilding(g.buildings.filter(o=>o.type==='smelter'&&!o.burned)[Number(action.slice(8))])
+  // A new craft takes effect next season. Finished stock stays in store.
+  if(action.startsWith('craft-')&&selected?.type==='kiln'){
+    const craft=action.slice(6)
+    if(crafts[craft])selected.craft=craft
+    else if(craft==='pottery')delete selected.craft
+    refresh();chime()
+    return
+  }
   if(action.startsWith('make-')&&selected?.type==='smelter'){
     const mode=action.slice(5)
     if(recipes[mode]||mode==='idle'){selected.mode=mode;refresh();chime()}

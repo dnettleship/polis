@@ -1,4 +1,5 @@
-import {buildings,levels,gods,nameOf,tierOf,sanctuaries,nextGames,date,resourceNames,repairCost,signature} from './game.js'
+import {buildings,levels,gods,nameOf,tierOf,sanctuaries,nextGames,date,resourceNames,repairCost,signature,crafts,lot,supplyCraft,supplySecond} from './game.js'
+import {goods} from './trade.js'
 import {wonders} from './wonders.js'
 import {mines} from './metals.js'
 import {thoughts} from './people.js'
@@ -10,6 +11,22 @@ import {icon,img,esc,button,closeButton} from './icons.js'
 import {localYield} from './city-ui.js'
 
 const fmt=n=>n.toLocaleString('en-US')
+const plural=(n,word)=>n+' '+word+(n===1?'':'s')
+
+// Choose between ordinary pottery and one of the three crafts.
+function craftControls(b,sim){
+  const chosen=crafts[b.craft]?b.craft:'pottery',status=sim.crafting.get(b)
+  const recipe=crafts[chosen]
+  const cost=recipe?Object.entries(recipe.cost).map(([r,n])=>n+' '+goods[r].toLowerCase()).join(' and ')+' → '+lot+' shares':'5 pottery and local sales each season'
+  return `<div class="furnaces">${['pottery',...Object.keys(crafts)].map(k=>`<button data-action="craft-${k}" aria-pressed="${chosen===k}">${img(k)}${goods[k]}</button>`).join('')}</div>
+    <small>${cost}</small>
+    ${recipe?`<p class="${status?.startsWith('Making')?'good':'bad'}">${esc(status||'Connect a road to the Agora')}</p>`:''}`
+}
+// The advice a villa shows when it lacks only its luxuries.
+export function nobleAdvice(sim){
+  if(sim.grace||sim.nobleGoods.length===2)return ''
+  return sim.luxuries.some(k=>crafts[k])?supplySecond:supplyCraft
+}
 
 // The side panel for a selected walker or building.
 export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
@@ -39,6 +56,7 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
     if(on&&level!==1)text+='<br><br>'+(level>1?'Now granting ':'Displeased · Reversing ')+gods[t].text(Math.abs(level)*factor)
   }
   if(t==='hall')text+='<br><br>Treasury · '+fmt(g.stock.coins)+' drachmas'
+  if(on&&t==='kiln'&&crafts[b.craft])text='Makes '+goods[b.craft].toLowerCase()+' for villas instead of ordinary pottery. Each batch adds '+lot+' shares to the luxury stores, up to 8.'
   if(on&&(t==='kiln'||t==='orchard')){
     const good=t==='kiln'?'pottery':'olives'
     text+='<br><br>'+resourceNames[good]+' in store · '+g.stock[good]+' / '+sim.capacityByResource[good]
@@ -50,9 +68,11 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
     text+='<br><br>Two guards on duty · '+sim.luxuries.length+' / '+sim.luxuryCapacity+' kinds in the city'
   }else if(home&&on){
     name=levels[home.level]
-    text=`Level ${home.level+1} of 5 · Space for ${home.max} citizens<br>${[['Temple connected to the Agora',sim.temple],['Fountain within 9 tiles',home.wet],['Market within 10 tiles',home.market],['Theatre in the city',sim.n('theatre')],['Villa · 1 luxury in store',sim.luxuries.length>=1],['Noble villa · 2 different luxuries',sim.luxuries.length>=2],['Garden next door',home.park],['Physician within 9 tiles',home.care]].map(([label,ok])=>'<span class="'+(ok?'good':'')+'">'+(ok?'✓ ':'○ ')+label+'</span>').join('<br>')}`
-    if(home.level===4)text+='<br>Consumes two kinds of luxury each season. '+(g.militia.sponsors?.includes(signature(b))?
+    text=`Level ${home.level+1} of 5 · Space for ${home.max} citizens<br>${[['Temple connected to the Agora',sim.temple],['Fountain within 9 tiles',home.wet],['Market within 10 tiles',home.market],['Theatre in the city',sim.n('theatre')],['Villa · 1 luxury in store',sim.luxuries.length>=1],[sim.grace?'Noble villa · 2 different luxuries':'Noble villa · 2 luxuries, one a craft',sim.nobleGoods.length===2],['Garden next door',home.park],['Physician within 9 tiles',home.care]].map(([label,ok])=>'<span class="'+(ok?'good':'')+'">'+(ok?'✓ ':'○ ')+label+'</span>').join('<br>')}`
+    if(home.level===3)text+='<br>Uses a quarter share of '+goods[sim.luxuries[0]].toLowerCase()+' each season.'+(home.care&&home.park&&nobleAdvice(sim)?' '+nobleAdvice(sim):'')
+    if(home.level===4)text+='<br>Uses half a share each of '+sim.nobleGoods.map(k=>goods[k].toLowerCase()).join(' and ')+' every season. '+(g.militia.sponsors?.includes(signature(b))?
       'This household fields one rider. He leaves if the villa downgrades.':'This household can sponsor one rider. Recruit in Defence.')
+    if(home.level>=3&&sim.grace)text+='<br><span class="bad">Noble villas need a craft in '+plural(sim.grace,'season')+'. '+supplyCraft+'</span>'
   }else if(sim.idle.has(b)) text='This yard has run out of trees. Plant a sacred grove or an olive grove beside it to resume logging.'
   else if(!on) text='Connect a road along one side of this building to the Agora. It cannot serve the city yet.'
   if(t==='road')text=on?'Citizens can reach the Agora along this road.':'Extend this road to the Agora network.'
@@ -68,6 +88,7 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
     ${call?`<div class="port-call">${img(call.ship)}<span>${esc(call.origin)} · ${scene.ship.stage}<small>${call.manifest}</small></span></div>`:''}
     <p>${text}</p>${def.jobs?`<small>${def.jobs} jobs · ${on?Math.round(sim.staff*100):0}% staffed</small>`:''}
     ${t==='smelter'?smelterControls(b,sim):''}
+    ${t==='kiln'?craftControls(b,sim):''}
     ${sim.festival&&(t==='hall'||t===sim.festival.id)?`<h4>Festival of ${gods[sim.festival.id].name}</h4><div class="actions">${button('festival','View festival')}${button('next-guest','Meet a guest',true)}</div>`:''}
     ${mines.includes(t)||['smelter','yard'].includes(t)?'<div class="actions">'+button('metals','Metals & mining')+'</div>':''}
     ${locals.map(local=>`<button class="meet" data-action="meet" data-walker="${local.k}">${img(local.image)}<span>Meet ${local.name}<small>${esc(local.job)}</small></span>${icon('target')}</button>`).join('')}

@@ -48,7 +48,7 @@ try{
     await click('.port-pin[data-port='+id+']')
     assert.equal(await page.innerText('.partner h3'),city.name)
     assert.equal(await page.locator('#modal [data-action^=load-]').count(),0)
-    assert.equal(await page.locator('.offer').count(),city.wants.length+Object.keys(city.offers).length+Object.keys(city.supplies||{}).length)
+    assert.equal(await page.locator('.offer').count(),city.wants.length+Object.keys(city.offers).length+Object.keys(city.supplies||{}).length+Object.keys(city.buys||{}).length)
   }
   await click('[data-chart-zoom]')
   await click('[data-port=sparta]');await snapshot('greece')
