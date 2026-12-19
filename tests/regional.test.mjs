@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {analyse,apply,createGame,plan,repair,step} from '../src/game.js'
 import {residents,walk} from '../src/people.js'
-import {specialties} from '../src/regional.js'
+import {localLife,specialties} from '../src/regional.js'
 import {regions} from '../src/world.js'
 
 function place(g,type,i,j,end){
@@ -13,7 +13,7 @@ function place(g,type,i,j,end){
   return g.buildings.at(-1)
 }
 const bonuses={ionia:[8,0,0],sicily:[0,8,12],cyrene:[0,0,24],cimmeria:[0,0,8]}
-for(const region in regions)test(region+' has one exclusive regional building with working roads and repairs',()=>{
+for(const region in regions)test(region+' has an exclusive regional building with working roads and repairs',()=>{
   const g=createGame(region),base=analyse(g),{type}=specialties[region]
   assert.ok(existsSync('assets/'+type+'.webp'))
   for(const other of Object.values(specialties))if(other.type!==type){
@@ -39,7 +39,6 @@ for(const region in regions)test(region+' has one exclusive regional building wi
   check(true)
   site.burned=1
   check(false)
-  assert.match(plan(g,analyse(g),type,{i:-6,j:1}).error,/Only one/)
   assert.ok(repair(g,[site]))
   check(true)
   place(g,'remove',4,3)
@@ -67,6 +66,31 @@ test('the spring fair arrives and leaves without using population or changing re
   assert.equal(analyse(g).local.coins,40)
   g.pop=4
   assert.equal(analyse(g).delta.coins,12+Math.floor(4/13*(40+20)))
+})
+test('regional buildings are not limited to one per colony and each one adds its yield',()=>{
+  const g=createGame('cyrene')
+  place(g,'silphium',-6,1)
+  assert.equal(analyse(g).local.coins,24)
+  const second=place(g,'silphium',4,3)
+  assert.equal(analyse(g).local.count,2)
+  assert.equal(analyse(g).local.coins,48)
+  place(g,'remove',3,3)
+  assert.equal(analyse(g).local.coins,24,'an unconnected field earns nothing')
+  place(g,'road',3,3)
+  second.burned=1
+  assert.equal(analyse(g).local.coins,24)
+  const sicily=createGame('sicily')
+  place(sicily,'vineyard',-6,1);place(sicily,'vineyard',4,3)
+  assert.deepEqual([analyse(sicily).local.food,analyse(sicily).local.coins],[16,24])
+})
+test('extra stoas add half the first one’s happiness, up to four',()=>{
+  const g=createGame('ionia')
+  place(g,'stoa',-6,1)
+  assert.equal(analyse(g).local.happiness,8)
+  place(g,'stoa',4,3)
+  assert.equal(analyse(g).local.happiness,12)
+  const life=count=>localLife({region:'ionia',turn:0},t=>t==='stoa'?count:0).happiness
+  assert.deepEqual([1,2,3,4,6].map(life),[8,12,16,20,20])
 })
 test('Scythian traders only visit working Cimmerian markets and the post rewards market access',()=>{
   const g=createGame('cimmeria')

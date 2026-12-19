@@ -75,6 +75,7 @@ try{
     assert.ok(await page.isHidden('#chosen'))
     await click('#date')
     assert.match(await read('.local-life'),/This season/)
+    assert.match(await read('.local-life [data-action="specialty-build"]'),/Build another/)
     await action('specialty')
     assert.ok((await read('#inspect')).includes(def.name))
     await snap(region+'-site')
