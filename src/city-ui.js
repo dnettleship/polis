@@ -59,7 +59,7 @@ export const coloniesPanel=(data,g,sim)=>`${regionSummary(g,sim)}${button('log',
 const tips=[
       'Connect a granary from Food. Connect your patron’s shrine to the Agora under Temples. Build homes along roads near fountains.',
       'Use Industry to build a lumber yard near trees and a quarry on a hillside. Storage yards hold extra materials. Find olive groves under Food.',
-      'Connect a sanctuary. Serve a house with a fountain, market, theatre and physician. Place a garden directly against one side. Connect a harbour and a trade warehouse. Buy two kinds of luxury under Trade routes.',
+      'Connect a sanctuary. Serve a house with a fountain, market, theatre and physician. Place a garden directly against one side. Connect a trade warehouse. Supply two kinds of luxury, one of them a craft: set a pottery workshop to make fine cups, oil flasks or glazed beads, or buy them under Trade routes.',
       'Place harbours on marked beaches and connect them to the road network. A lighthouse boosts trade.',
       'Expand housing, supply food and store the surplus in granaries. Check happiness in the city ledger.'
     ]

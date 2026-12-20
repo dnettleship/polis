@@ -89,7 +89,8 @@ export function spriteList(b,s,view){
     case 'gymnasium':return [item('gymnasium',99,0,0,.26)]
     case 'physician':return [item('physician',96,0,0,.26)]
     case 'fishery':return [item('fishery',118,-25,13,.30)]
-    case 'theatre':return [item('theatre',129)]
+    // A 4 × 4 theatre keeps its original width. Larger ones fill their plot.
+    case 'theatre':return [item('theatre',size(b)===4?129:size(b)*2*DX)]
     case 'market':return [item('market',99)]
     // Fit the painted perimeter wall to the 3×3 plot, including its front corner.
     case 'yard':return [{...item('yard',100,1,0,.274),h:81}]
@@ -437,7 +438,8 @@ function audience(c,o,show,t){
   if(playing){
     // Two masked actors and a lyre player.
     rows.stage.forEach(([sx,sy],n)=>{
-      const picture=art[['actor','actor','bard'][n]],ah=44,aw=picture.width/picture.height*ah
+      // Actors keep the 17-pixel height of the walkers at any theatre size.
+      const picture=art[['actor','actor','bard'][n]],ah=17*img.width/o.w,aw=picture.width/picture.height*ah
       const step=n<2?Math.sin(t*.7+n*2.4)*10:0,face=n<2?Math.cos(t*.7+n*2.4)<0:false
       c.save();c.translate(sx+step,sy-Math.abs(Math.sin(t*5+n))*1.2)
       if(face!==(n===1))c.scale(-1,1)

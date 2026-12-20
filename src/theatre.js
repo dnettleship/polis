@@ -3,7 +3,7 @@
 // with music, laughter and applause, then the audience walks home. The
 // schedule follows the game calendar, so it pauses with the game and needs
 // nothing in the save.
-import {seasonLength,playAudience,playsStaged} from './game.js'
+import {seasonLength,playAudience,playsStaged,center} from './game.js'
 import {clamp} from './world.js'
 
 export const showPeriod=4*seasonLength
@@ -46,7 +46,7 @@ export function theatreMix(show,view,{speed=1}={}){
   if(!show)return mix
   let near=0,side=0
   for(const b of show.sites){
-    const p=view.point(b.i+1.5,b.j+1.5),dx=p.x-view.x
+    const {i,j}=center(b),p=view.point(i,j),dx=p.x-view.x
     const w=clamp(1-Math.hypot(dx,p.y-view.y)/view.radius,0,1)
     near+=w;side+=w*clamp(dx/view.radius,-1,1)
   }

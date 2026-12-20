@@ -2,7 +2,7 @@ import {capacity,imports,materials} from './metals.js'
 import {chart} from './chart.js'
 import {esc,img,icon} from './icons.js'
 import {regions} from './world.js'
-import {buildings,cargo,stocks} from './game.js'
+import {buildings,cargo,stocks,crafts,lot,analyse} from './game.js'
 import {merchants,goods,portIssue,trading,otherEnd,routeFor,toggleRoute} from './trade.js'
 
 const amount=(g,k)=>`<span title="${goods[k]}">${img(k)}${g.stock[k].toLocaleString('en-US')}</span>`
@@ -10,10 +10,22 @@ const cityRegion=city=>city.buildings?regions[city.region].name:city.region
 const stock=(g,s)=>`${s.luxuries.length} / ${s.luxuryCapacity} kinds · +${s.luxuryBonus} happiness`
 const seasons=n=>n+' season'+(n===1?'':'s')
 
+// Shares held, the city's seasonal use and how long that lasts.
+export function luxuryLine(g,s,k){
+  if(!s.luxuries.includes(k))return g.luxuries[k]+' shares · Unguarded'
+  return g.luxuries[k]+' shares · '+s.luxuryUse[k]+' a season · '+seasons(s.luxurySeasons(k))+' left'+(s.nobleGoods.includes(k)&&s.nobles?' · Nobles':'')
+}
 export function luxuryStores(g,s){
   return `<div class="stock-luxuries"><b>Luxury goods</b> · ${stock(g,s)}
-    ${Object.entries(g.luxuries).map(([k])=>`<div>${img(k)} ${goods[k]} <small>${s.luxuries.includes(k)?seasons(s.luxurySeasons(k))+' left':'Unguarded'}</small></div>`).join('')}
+    ${Object.entries(g.luxuries).map(([k])=>`<div>${img(k)} ${goods[k]} <small>${luxuryLine(g,s,k)}</small></div>`).join('')}
   </div>`
+}
+// Selling the last lot of a noble good can cost villas their status.
+function saleWarning(home,s,good){
+  if(!s.nobles||!s.nobleGoods.includes(good)||(home.luxuries[good]||0)>lot)return ''
+  const left={...home.luxuries};delete left[good]
+  const lost=s.nobles-analyse({...home,luxuries:left}).nobles
+  return lost>0?' · Selling ends '+lost+' noble villa'+(lost===1?'':'s'):''
 }
 
 function portSelector(data,city,id){
@@ -45,7 +57,7 @@ function terms(data,fleet,view){
       <button class="action cargo" data-ship="${good}" data-buying="${buying}" ${error?'disabled':''}
         aria-label="${action} ${goods[good]} for ${price} drachmas">${action} ${img('coins')}${price}</button>
       <button class="repeat" data-repeat="${good}" data-buying="${buying}" aria-pressed="${!!auto}" ${!auto&&blocked?'disabled':''}
-        aria-label="${auto?'Stop':'Start'} automatic ${action.toLowerCase()} route for ${goods[good]}" title="${auto?'Stop route':luxury?'Reorder when empty':materials[good]?'Supply the current project':'Trade 10 each season'}">Auto</button>
+        aria-label="${auto?'Stop':'Start'} automatic ${action.toLowerCase()} route for ${goods[good]}" title="${auto?'Stop route':luxury?'Reorder when empty':crafts[good]?'Sell one lot each season and keep '+lot+' shares':materials[good]?'Supply the current project':'Trade 10 each season'}">Auto</button>
     </div>`
   }
   const s=local.sim
@@ -56,18 +68,22 @@ function terms(data,fleet,view){
         ${Object.keys(city.supplies).map(k=>offer(k,true,home.stock[k]+' / '+capacity(local.sim,k)+' in store')).join('')}
         <small>Supplies keep indefinitely. Auto fills the project’s remaining needs or keeps 10 on hand before construction.</small>`:''}
       ${Object.keys(city.offers).length?'<h4>Luxury imports</h4>':''}
-      ${Object.keys(city.offers).map(k=>offer(k,true,home.luxuries[k]?seasons(s.luxurySeasons(k))+' left':'Up to 4 seasons')).join('')}
+      ${Object.keys(city.offers).map(k=>offer(k,true,crafts[k]?lot+' shares a lot · '+(home.luxuries[k]?luxuryLine(home,s,k):'None held'):home.luxuries[k]?seasons(s.luxurySeasons(k))+' left':'Up to 4 seasons')).join('')}
+      ${city.buys?`<h4>Luxury exports · ${lot} shares a lot</h4>
+        ${Object.keys(city.buys).map(k=>offer(k,false,(home.luxuries[k]||0)+' shares held'+saleWarning(home,s,k))).join('')}`:''}
       <h4>Export to ${city.name} · 10 per cargo</h4>
       ${city.wants.map(k=>offer(k,false,home.stock[k]+' in store')).join('')}
       ${!s.luxuryCapacity?`<div class="trade-alert">Imports need a connected trade warehouse. ${build('warehouse')}</div>`:''}
       <p class="note">Auto exports 10 goods per season.${Object.keys(city.offers).length?' Luxury routes reorder when supplies run out.':''}</p>
-      ${s.luxuryCapacity&&Object.keys(city.offers).length?'<p class="note">Villas need one kind of luxury. Noble villas consume two kinds each season.</p>':''}`:`
+      ${s.luxuryCapacity&&Object.keys(city.offers).length?'<p class="note">Villas need one kind of luxury. Noble villas need two, one of them fine cups, oil flasks or glazed beads. Crafts top up to 8 shares. Auto sales keep 4 shares at home.</p>':''}`:`
       <div class="trade-tabs">
         <button data-flow="sell" aria-pressed="${!buy}">Sell to colony</button>
         <button data-flow="buy" aria-pressed="${buy}">Buy from colony</button>
       </div>
       <div class="stock-pair"><span>Stock · Yours / Theirs</span>${amount(city,'coins')}</div>
       ${cargo.map(k=>offer(k,buy,home.stock[k]+' / '+city.stock[k])).join('')}
+      <h4>Crafts · ${lot} shares a lot</h4>
+      ${Object.keys(crafts).map(k=>offer(k,buy,(home.luxuries[k]||0)+' / '+(city.luxuries[k]||0)+' shares'+(buy?'':saleWarning(home,s,k)))).join('')}
       <p class="note">10 units per shipment. Auto trades each season you play either colony. Sellers keep one season’s food and 20 each of timber and marble on automatic routes.</p>
       <button class="action" data-action="load-${data.games.findIndex(g=>g.id===id)}">Visit ${esc(city.name)}</button>`)
 }
@@ -93,7 +109,7 @@ function warehousing(g,s){
     <div class="stock-luxuries"><b>Project supplies</b> · No expiry
       ${imports.map(k=>`<div>${img(k)} ${goods[k]} <small>${g.stock[k]} / ${capacity(s,k)}</small></div>`).join('')}</div>
     <p class="note">Each warehouse protects four kinds of luxury. Two guards keep the building and its contents safe from raids while it has road access.</p>
-    <p class="note">One kind supplies villas and two supply noble villas. Each kind gives +3 happiness, up to +12. Each cargo holds 4 shares. The city uses 1 per season. Each noble villa takes another half share from each of the two oldest kinds.</p>
+    <p class="note">One kind supplies villas. Noble villas need two, one of them a craft from a pottery workshop. Each kind gives +3 happiness, up to +12. Each cargo or batch holds 4 shares. The city uses 1 share of each kind per season. Each villa takes another quarter share of the oldest kind. Each noble villa takes half a share of each of its two goods.</p>
     <button class="action" data-outfit="warehouse">Build trade warehouse</button>`
 }
 

@@ -1091,7 +1091,7 @@ kbd{border:1px solid #b7955b80;border-radius:4px;padding:1px 5px;background:#102
 /* Patron chooser at founding and the patron's sanctuary under Temples. */
 .patron-picker{margin:0 0 16px}
 .patron-picker h4{margin:0 0 8px}
-.patrons{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+.patrons{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .patron{border:1px solid #b4905880;background:#091d2c73;border-radius:7px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
 .patron img{width:46px;height:46px;object-fit:contain}
 .patron b{font:700 15px var(--serif);color:#ffe1a2}
@@ -1106,7 +1106,10 @@ kbd{border:1px solid #b7955b80;border-radius:4px;padding:1px 5px;background:#102
 .temples-dialog .sanctuary-next .summary{min-width:0}
 .temples-dialog .sanctuary-next .action{flex-shrink:0}
 @media(max-width:815px){
-  .patrons{grid-template-columns:repeat(4,1fr);gap:5px}
+  .patrons{gap:5px}
   .patron{padding:6px 2px}.patron img{width:36px;height:36px}.patron b{font-size:13px}.patron small{font-size:11px}
   .patron-tiers{grid-template-columns:1fr;gap:6px}
+}
+@media(max-width:385px){
+  .patrons{grid-template-columns:repeat(2,1fr)}
 }

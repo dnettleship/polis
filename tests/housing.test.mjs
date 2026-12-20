@@ -47,9 +47,9 @@ test('a housing preview matches the finished home after a save and reload at eve
   check(1)
   build('market',-6,1)
   check(2)
-  build('theatre',-7,-3)
+  build('theatre',3,-9)
   build('warehouse',0,-6)
-  g.luxuries={linen:4,glass:1}
+  g.luxuries={linen:4,cups:1}
   check(3)
   build('physician',4,3)
   build('park',-2,6)
@@ -73,17 +73,21 @@ test('only a working temple unlocks housing, regardless of the god or favour',()
   assert.deepEqual(levels(),[0,0])
 })
 
-test('noble households consume the oldest pair each season, including after reload',()=>{
+test('villas draw on the oldest luxury and noble villas on a craft and one other, including after reload',()=>{
   const g=nobleCity()
   g.luxuries.wine=4
-  assert.equal(analyse(g).luxurySeasons('linen'),3)
+  const s=analyse(g)
+  // One noble villa and one villa. The villa takes a quarter share of linen.
+  assert.deepEqual([s.nobles,s.villas,s.nobleGoods],[1,1,['cups','linen']])
+  assert.deepEqual(s.luxuryUse,{linen:1.75,cups:1.5,wine:1})
+  assert.equal(s.luxurySeasons('linen'),3)
   step(g)
-  assert.deepEqual(g.luxuries,{linen:2.5,glass:2.5,wine:3})
+  assert.deepEqual(g.luxuries,{linen:2.25,cups:2.5,wine:3})
   const saved=JSON.parse(JSON.stringify(g))
   build(saved,'park',0,6)
   assert.equal(analyse(saved).nobles,2)
   step(saved)
-  assert.deepEqual(saved.luxuries,{linen:0.5,glass:0.5,wine:2})
+  assert.deepEqual(saved.luxuries,{linen:0.25,cups:0.5,wine:2})
   step(saved)
   assert.deepEqual(saved.luxuries,{wine:1})
   assert.equal(analyse(saved).nobles,0)

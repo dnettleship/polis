@@ -1,4 +1,4 @@
-import {analyse,initStock,prices,record,resourceNames,amount} from './game.js'
+import {analyse,initStock,initCrafts,prices,record,resourceNames,amount,crafts,lot,craftLimit,shares,reconcileCavalry} from './game.js'
 
 import {materials,targetStock,capacity} from './metals.js'
 
@@ -15,15 +15,22 @@ export const merchants={
   thebes:{name:'Thebes',region:'Boeotia',wants:['stone','pottery'],offers:{figurine:65,honey:50}},
   corinth:{name:'Corinth',region:'Corinthia',wants:['wood','olives'],offers:{cauldron:75,oil:60}}
 }
+// Each craft is made in one city and wanted in another, four shares a lot.
+for(const [k,c] of Object.entries(crafts)){
+  merchants[c.buy].offers[k]=c.price
+  ;(merchants[c.sell].buys??={})[k]=c.value
+}
 export const goods={...resourceNames,...materials,purple:'Purple cloth',glass:'Fine glass',linen:'Linen',perfume:'Perfume',cedar:'Cedar chests',
   jewels:'Jewellery',vases:'Painted vases',wine:'Attic wine',cloak:'Scarlet cloaks',goblet:'Gold cups',figurine:'Figurines',
-  honey:'Wild honey',cauldron:'Bronze bowls',oil:'Scented oil',mirror:'Bronze mirrors',bucchero:'Black pottery'}
+  honey:'Wild honey',cauldron:'Bronze bowls',oil:'Scented oil',mirror:'Bronze mirrors',bucchero:'Black pottery',
+  ...Object.fromEntries(Object.entries(crafts).map(([k,c])=>[k,c.name]))}
 
 // Both saved worlds and individual Classic snapshots can contain the old port.
 function initCityTrade(city){
   for(const b of city.buildings)if(b.type==='tradeHarbour')b.type='harbour'
   city.luxuries??={}
   initStock(city)
+  initCrafts(city)
 }
 
 // Route endpoints stay stable when autosaves are deleted or reordered.
@@ -107,47 +114,67 @@ export function trading(data){
     const seller=lookup(from),buyer=lookup(to)
     const luxury=seller?.offers?.[good]
     const supply=seller?.supplies?.[good]
+    const craft=crafts[good]
+    // Crafts leave a colony for the city that wants them, or for another
+    // colony at the seller's listed export price.
+    const sale=craft&&seller?.buildings&&(buyer?.buys?.[good]||buyer?.buildings&&craft.value)
     const validLuxury=luxury>0&&buyer?.buildings
     const validCargo=seller?.buildings&&prices[good]>0&&(buyer?.buildings||buyer?.wants?.includes(good))
-    if(seller===buyer||!(validLuxury||validCargo||supply>0&&buyer?.buildings))return {error:'Invalid trade.'}
+    if(seller===buyer||!(validLuxury||sale||validCargo||supply>0&&buyer?.buildings))return {error:'Invalid trade.'}
     // Hermes rewards sales abroad, never transfers between your own colonies.
     const hermes=!buyer.buildings&&seller?.sim?amount(6,seller.sim.boon('hermes')):0
-    const price=supply||luxury||Math.max(1,Math.round(prices[good]*(buyer.buildings?7.5:8))+hermes)
-    const item=luxury?goods[good]:'10 '+goods[good].toLowerCase()
-    const blocked=portIssue(seller,buyer)||((luxury||supply)&&!buyer.sim.luxuryCapacity?'Connect a trade warehouse.':undefined)
+    const price=supply||luxury||sale&&sale+hermes||Math.max(1,Math.round(prices[good]*(buyer.buildings?7.5:8))+hermes)
+    const item=craft&&(luxury||sale)?lot+' shares of '+goods[good].toLowerCase():luxury?goods[good]:'10 '+goods[good].toLowerCase()
+    const stored=luxury||supply||sale&&buyer.buildings
+    const blocked=portIssue(seller,buyer)||(stored&&!buyer.sim.luxuryCapacity?'Connect a trade warehouse.':undefined)
     let error=blocked
-    if(!error&&luxury){
-      if(buyer.luxuries[good])error='In stock'
-      else if(Object.keys(buyer.luxuries).length>=buyer.sim.luxuryCapacity)error='Warehouse full'
+    if(!error&&sale){
+      // Only guarded stock can be sold. Automatic routes keep one lot at home.
+      const held=seller.luxuries[good]||0,keep=auto?lot:0
+      if(!seller.sim.luxuries.includes(good))error=held?'Unguarded in '+seller.name:'None in '+seller.name
+      else if(held<lot+keep)error=auto&&held>=lot?'Keep '+lot+' shares in '+seller.name:held+' of '+lot+' shares in '+seller.name
+    }
+    if(!error&&(luxury||sale)&&buyer.buildings){
+      const held=buyer.luxuries[good]||0
+      // Crafts top up to eight shares. Other imports are bought when empty.
+      if(held&&(!craft||auto||held>craftLimit-lot))error='In stock'
+      else if(!held&&Object.keys(buyer.luxuries).length>=buyer.sim.luxuryCapacity)error='Warehouse full'
     }
     if(!error&&supply){
       if(auto&&buyer.stock[good]>=targetStock(buyer,good))error='Supplied'
       else if(buyer.stock[good]+10>capacity(buyer.sim,good))error='Storage full'
     }
-    if(!error&&!luxury&&!supply){
+    if(!error&&!luxury&&!supply&&!sale){
       const reserve=auto?({food:seller.sim.meals,wood:20,stone:20}[good]||0):0
       if(seller.stock[good]<10+reserve)error=reserve?'Keep '+reserve+' in '+seller.name:seller.stock[good]+' of 10 in '+seller.name
       else if(buyer.buildings&&buyer.stock[good]+10>buyer.sim.capacityByResource[good])error='Storage full in '+buyer.name
     }
     if(!error&&buyer.buildings&&buyer.stock.coins<price)error='Low funds in '+buyer.name
-    return {price,item,error,blocked}
+    return {price,item,error,blocked,sale:!!sale}
   }
   function ship(order,auto=false){
     const {from,to,good}=order
     const result=quote(order,auto)
     if(result.error)return result
-    const {price,item}=result,seller=port(data,from),buyer=port(data,to)
+    const {price,item,sale}=result,seller=port(data,from),buyer=port(data,to)
     if(seller.buildings){
-      seller.stock[good]-=10
+      if(sale){
+        seller.luxuries[good]=shares(seller.luxuries[good]-lot)
+        if(seller.luxuries[good]<=0)delete seller.luxuries[good]
+      }
+      else seller.stock[good]-=10
       seller.stock.coins+=price
       if(!auto)record(seller,'Sold '+item+' to '+buyer.name+' for '+price+' drachmas.')
     }
     if(buyer.buildings){
       buyer.stock.coins-=price
-      if(seller.offers?.[good])buyer.luxuries[good]=4
+      if(crafts[good]&&(sale||seller.offers?.[good]))buyer.luxuries[good]=shares((buyer.luxuries[good]||0)+lot)
+      else if(seller.offers?.[good])buyer.luxuries[good]=4
       else buyer.stock[good]+=10
       if(!auto)record(buyer,'Bought '+item+' from '+seller.name+' for '+price+' drachmas.')
     }
+    // A sale can cost a villa its noble status, and its rider with it.
+    if(sale&&!auto)reconcileCavalry(seller)
     if(!auto){
       if(seller.buildings)(seller.contacts??={})[to]={good,inbound:false}
       if(buyer.buildings)(buyer.contacts??={})[from]={good,inbound:true}

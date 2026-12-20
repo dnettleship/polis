@@ -12,7 +12,7 @@ export const buildings = {
   fishery: {name:'Fishing wharf', n:2, cost:{coins:70,wood:20}, jobs:4, info:'A coastal fishing fleet brings in 16 food per season. In the Propontis it lands 32 and sells 10 drachmas of salt fish. Poseidon’s blessing improves the catch.'},
   barracks: {name:'Barracks', icon:'palaestra', n:3, cost:{coins:100,wood:20,stone:15}, info:'A palaestra for the citizen militia. Each connected barracks provides six recruitment places. Recruits remain on duty if their barracks is damaged. Two crew guard ships against a Punic blockade in Iberia.'},
   road: {name:'Road', n:1, cost:{coins:2}, info:'Connect buildings to the Agora. Drag to lay a continuous road.'},
-  house: {name:'Housing', n:2, cost:{coins:35,wood:10}, info:'Starts as a shanty for 4. Connect a shrine or temple and supply water to upgrade. A noble villa holds 18.'},
+  house: {name:'Housing', n:2, cost:{coins:35,wood:10}, info:'Starts as a shanty for 4. Connect a shrine or temple and supply water to upgrade. Villas and noble villas also need luxuries, and use them up. A noble villa holds 18.'},
   fountain: {name:'Fountain', n:2, cost:{coins:50,stone:12}, info:'Provides fresh water to homes within 9 tiles. Shanties also need a connected shrine or temple to grow.'},
   physician: {name:'Physician', n:3, cost:{coins:115,wood:20,stone:20}, jobs:4, info:'The iatreion is a Greek physician’s office. Provides healthcare within 9 tiles and helps villas reach the highest level. Two guard the Propontis against ship fever.'},
   park: {name:'Garden', n:2, cost:{coins:40,wood:5,stone:4}, info:'Plant directly against the side of a home to unlock noble villas. A shared corner does not count. Needs no road.'},
@@ -21,12 +21,12 @@ export const buildings = {
   granary: {name:'Granary', n:2, cost:{coins:85,wood:24,stone:10}, jobs:2, info:'Stores another 300 food. One protects Sicilian harvests against ash. Two guard against hard winters in Cimmeria.'},
   timber: {name:'Lumber yard', n:3, cost:{coins:70,stone:5}, jobs:5, info:'Build beside mature trees. Supplies 12 timber each season while a nearby tree or planted grove remains.'},
   quarry: {name:'Quarry', n:3, cost:{coins:90,wood:18}, jobs:6, info:'Requires a rocky hillside. Supplies 8 marble each season, doubled in Cyrenaica.'},
-  kiln: {name:'Pottery workshop', n:3, cost:{coins:85,wood:15,stone:8}, jobs:4, info:'Makes 5 units of pottery for trade each season. Local sales earn 8 drachmas, or 16 with a connected market. Liguria doubles both.'},
+  kiln: {name:'Pottery workshop', n:3, cost:{coins:85,wood:15,stone:8}, jobs:4, info:'Makes 5 units of pottery for trade each season. Local sales earn 8 drachmas, or 16 with a connected market. Liguria doubles both. Select a workshop to make fine cups, oil flasks or glazed beads for villas instead.'},
   yard: {name:'Storage yard', n:3, cost:{coins:75,wood:18,stone:6}, info:'Stores an extra 200 each of timber and marble, plus 100 each of pottery, olives, ores and metals.'},
   warehouse: {name:'Trade warehouse', n:3, cost:{coins:110,wood:20,stone:12}, info:'Holds four kinds of luxury and 100 of each imported project material. Two guards protect the building and stock during raids. Connect it to the Agora to supply villas.'},
   market: {name:'Market', n:3, cost:{coins:95,wood:18,stone:10}, jobs:4, info:'Earns 12 drachmas per season, or 24 in Cimmeria. Serves homes within 10 tiles and unlocks resource exchange.'},
   harbour: {name:'Harbour', n:2, cost:{coins:120,wood:35,stone:16}, jobs:8, info:'Connect to the Agora to trade with other cities. Coastal traffic earns 20 drachmas per season before bonuses.'},
-  theatre: {name:'Theatre', n:4, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Boosts happiness. Stages a play each year while the city has 36 citizens for every theatre. Plays add 4 happiness, and each theatre costs 8 drachmas a season to run them. With imported luxuries, townhouses become villas.'},
+  theatre: {name:'Theatre', n:6, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Boosts happiness. Stages a play each year while the city has 36 citizens for every theatre. Plays add 4 happiness, and each theatre costs 8 drachmas a season to run them. With imported luxuries, townhouses become villas.'},
   gymnasium: {name:'Gymnasium', n:3, cost:{coins:140,wood:20,stone:30}, jobs:4, info:'Send athletes to Olympia every four years. Victories earn prestige, happiness and divine favour.'},
   beacon: {name:'Lighthouse', n:2, cost:{coins:150,wood:20,stone:40}, jobs:2, info:'Keeps trade and fishing open in sea storms. Each harbour earns 8 extra drachmas with a lit beacon.'},
   garden: {name:'Sacred grove', icon:'cypress', n:2, cost:{coins:35,wood:5}, info:'A peaceful grove of cypresses. Each of the first five adds 2 happiness. Three shelter Liguria from the mistral.'},
@@ -111,6 +111,22 @@ export function festival(g,s,id){
   return true
 }
 export const prices = {food:2,wood:3,stone:4,pottery:4,olives:3}
+// Pottery workshops can turn their own wares into luxuries for villas. Each
+// batch is four shares, the same as an imported cargo, and keeps up to eight.
+export const crafts={
+  cups:{name:'Fine drinking cups',cost:{pottery:4},buy:'corinth',sell:'kition',price:60,value:32},
+  flasks:{name:'Filled oil flasks',cost:{pottery:2,olives:3},buy:'kition',sell:'sardis',price:70,value:40},
+  beads:{name:'Glazed beads',cost:{pottery:2,copper:1},buy:'sardis',sell:'corinth',price:80,value:48}
+}
+export const lot=4,craftLimit=8
+// Each villa draws a quarter share of the oldest guarded luxury every season.
+// Each noble villa draws half a share of each of its two goods.
+export const villaUse=.25,nobleUse=.5
+export const craftGrace=4
+export const supplyCraft='Supply fine drinking cups, filled oil flasks or glazed beads.'
+export const supplySecond='Supply a second kind of luxury.'
+// Shares are stored to the nearest hundredth so that quarter shares never drift.
+export const shares=n=>Math.round(n*100)/100
 export const cargo = Object.keys(prices)
 export const stocks = ['coins',...cargo]
 export const seasonLength=18
@@ -132,12 +148,13 @@ export function initStock(g){
 export const seasons=['Spring','Summer','Autumn','Winter']
 export const eclipseTurn=2*seasons.length
 export function date(g){return seasons[g.turn%4]+', '+(650-Math.floor(g.turn/4)>0?(650-Math.floor(g.turn/4))+' BC':(Math.floor(g.turn/4)-649)+' AD')}
-export const size = b => gods[b.type]?sanctuaries[tierOf(b)].n:buildings[b.type].n
+// Theatres built before the larger design keep their 4 × 4 plot. New ones record 6.
+export const size = b => gods[b.type]?sanctuaries[tierOf(b)].n:b.type==='theatre'?b.n??4:buildings[b.type].n
 export const center = b => ({i:b.i+(size(b)-1)/2,j:b.j+(size(b)-1)/2})
 export const signature = b=>key(b.i,b.j)
 export function createGame(region='ionia',name=regions[region].city,starter=false,turn=0,patron) {
   if(starter)patron='athena'
-  const g={region,name,turn,founded:turn,...(gods[patron]?{patron}:{}),eclipse:0,progress:0,pop:starter?84:8,stage:0,prestige:0,best:starter?84:8,events:[],buildings:[],militia:newMilitia(turn),favour:{},luxuries:{},
+  const g={region,name,turn,founded:turn,...(gods[patron]?{patron}:{}),eclipse:0,craftGrace:0,progress:0,pop:starter?84:8,stage:0,prestige:0,best:starter?84:8,events:[],buildings:[],militia:newMilitia(turn),favour:{},luxuries:{},
     stock:starter?{coins:1250,food:240,wood:180,stone:95}:{coins:1050,food:150,wood:150,stone:90}}
   initStock(g)
   const add=(type,i,j)=>g.buildings.push({type,i,j})
@@ -218,6 +235,43 @@ export function sites(g,s,type){
   }
   return choices
 }
+// Use up a season of guarded luxuries. The order of the rest is kept.
+function consume(held,guarded,use){
+  for(const id of guarded){
+    held[id]=shares(held[id]-use[id])
+    if(held[id]<=0)delete held[id]
+  }
+  return held
+}
+// Each working craft workshop makes at most one batch, in saved building
+// order. Ingredients are spent only when the whole batch fits in store.
+export function craftBatches(g,s,stock,luxuries){
+  const status=new Map()
+  for(const b of g.buildings){
+    const recipe=crafts[b.craft]
+    if(b.type!=='kiln'||!recipe||!s.live.has(b))continue
+    const held=luxuries[b.craft]||0
+    const missing=Object.keys(recipe.cost).find(r=>(stock[r]||0)<recipe.cost[r])
+    let problem
+    if(s.staff<.5)problem='Needs workers'
+    else if(!s.luxuryCapacity)problem='Needs a connected trade warehouse'
+    else if(held>craftLimit-lot)problem='Stores full · '+held+' shares held'
+    else if(!held&&Object.keys(luxuries).length>=s.luxuryCapacity)problem='Warehouse full · Build another trade warehouse'
+    else if(missing)problem='Needs '+recipe.cost[missing]+' '+(resourceNames[missing]||materials[missing]).toLowerCase()
+    if(problem){status.set(b,problem);continue}
+    for(const [r,v] of Object.entries(recipe.cost))stock[r]-=v
+    luxuries[b.craft]=shares(held+lot)
+    status.set(b,'Making '+lot+' shares of '+recipe.name.toLowerCase()+' next season')
+  }
+  return status
+}
+// Give a city that had noble villas before crafts a few seasons under the
+// old rule. The date is saved once, so reloading never restarts it.
+export function initCrafts(g){
+  if(g.craftGrace!==undefined)return
+  g.craftGrace=g.turn+craftGrace
+  g.craftGrace=analyse(g).nobles?g.turn+craftGrace:0
+}
 // Flood the road network from every Agora entrance. Buildings never relay a connection.
 export function analyse(g) {
   let occ=new Map(),roads=new Map(),live=new Set(),queue=[],counts={}
@@ -256,6 +310,13 @@ export function analyse(g) {
   const temple=Object.keys(gods).some(id=>n(id))
   const luxuryCapacity=4*n('warehouse')
   const luxuries=Object.keys(g.luxuries||{}).slice(0,luxuryCapacity)
+  // Cities that had noble villas before crafts keep the old two-kind rule for
+  // a few seasons. Without a saved date there is no grace period.
+  const grace=g.turn<(g.craftGrace??0)?g.craftGrace-g.turn:0
+  const craft=luxuries.find(k=>crafts[k])
+  // Noble villas use the oldest craft and the oldest other luxury.
+  const nobleGoods=grace?luxuries.slice(0,2):craft?[craft,luxuries.find(k=>k!==craft)].filter(Boolean):[]
+  const nobleReady=nobleGoods.length===2
   const festival=currentFestival(g)
   const blessing=id=>!n(id)?0:festival?.id===id?3:g.favour[id]>=80?2:g.favour[id]<25?-1:1
   // The blessing level scaled by the size of the sanctuary that grants it.
@@ -275,16 +336,16 @@ export function analyse(g) {
   function housingAt(b,connected){
     const wet=near(b,'fountain',9),market=near(b,'market',10),care=near(b,'physician',9)
     const park=services.park.some(a=>neighbours(a,b))
-    const level=!connected||!wet||!temple?0:!market?1:!n('theatre')||!luxuries.length?2:!care||!park||luxuries.length<2?3:4
+    const level=!connected||!wet||!temple?0:!market?1:!n('theatre')||!luxuries.length?2:!care||!park||!nobleReady?3:4
     const max=connected?[4,8,12,14,18][level]:0
     return {wet,market,care,park,max,level}
   }
-  let homes=new Map(),capacity=0,water=0,trade=0,health=0,nobles=0
+  let homes=new Map(),capacity=0,water=0,trade=0,health=0,nobles=0,villas=0
   for(const b of g.buildings)if(b.type==='house'){
     const home=housingAt(b,live.has(b))
     homes.set(b,home)
     const {max,wet,market,care,level}=home
-    if(max){capacity+=max;water+=+wet;trade+=+market;health+=+care;nobles+=+(level===4)}
+    if(max){capacity+=max;water+=+wet;trade+=+market;health+=+care;nobles+=+(level===4);villas+=+(level===3)}
   }
   const region=regions[g.region],safe=n(region.guard)>=(region.needed||1)||g.region==='ionia'&&wonder==='pharos'
   const first=region.firstEvent??12
@@ -311,15 +372,17 @@ export function analyse(g) {
   // Celtic buyers in Liguria pay double for jars and oil.
   const celtic=g.region==='liguria'?2:1
   const potteryProfit=(n('market')?16:8)*celtic
+  // A workshop making luxuries gives up its ordinary pottery and sales.
+  const potters=n('kiln')-[...live].filter(b=>b.type==='kiln'&&crafts[b.craft]).length
   const silver=g.region==='iberia'?12*(n('ironMine')+n('copperMine')):0
   const saltFish=g.region==='propontis'?10*n('fishery'):0
   const plays=playsStaged(g.pop,n('theatre')),playCost=plays?playUpkeep*n('theatre'):0
   const delta={
-    coins:-playCost+12+Math.floor(g.pop/6)+Math.floor(staff*(portProfit*n('harbour')+marketProfit*n('market')+8*celtic*n('orchard')*foodFactor+potteryProfit*n('kiln')+silver+saltFish+local.coins)),
+    coins:-playCost+12+Math.floor(g.pop/6)+Math.floor(staff*(portProfit*n('harbour')+marketProfit*n('market')+8*celtic*n('orchard')*foodFactor+potteryProfit*potters+silver+saltFish+local.coins)),
     food:4+yieldFood-meals,
     wood:Math.max(0,3+Math.floor(staff*12*n('timber')*productivity)+bless('athena',4)),
     stone:Math.max(0,2+Math.floor(staff*(g.region==='cyrene'?16:8)*n('quarry')*productivity)+bless('athena',3)),
-    pottery:Math.floor(staff*5*n('kiln')),
+    pottery:Math.floor(staff*5*potters),
     olives:Math.floor(staff*5*n('orchard')*foodFactor)
   }
   const workshops=industry(g,{n,staff,delta,live,ore:bless('hades',4),tin:local.tin},productivity)
@@ -332,10 +395,17 @@ export function analyse(g) {
   }
   for(const r in materials)storedDelta[r]=clamp(delta[r],-g.stock[r],Math.max(0,storageLimit({n},r)-g.stock[r]))
   const rations=g.stock.food+delta.food>=0
-  // Saves measure cargo in seasons of ordinary demand. Noble households
-  // draw an extra half-share from each of the two oldest active cargoes.
-  const luxuryUse=Object.fromEntries(luxuries.map((id,i)=>[id,i<2?1+nobles/2:1]))
+  // The city uses one share of each guarded kind a season. Villas draw on
+  // the oldest kind, and noble villas on their own pair.
+  const luxuryUse=Object.fromEntries(luxuries.map(id=>[id,1]))
+  if(villas)luxuryUse[luxuries[0]]+=villas*villaUse
+  for(const id of nobleGoods)luxuryUse[id]+=nobles*nobleUse
+  for(const id in luxuryUse)luxuryUse[id]=shares(luxuryUse[id])
   const luxurySeasons=id=>Math.ceil(g.luxuries[id]/(luxuryUse[id]||1))
+  // Forecast next season's batches from the stores they will find.
+  const after={...g.stock}
+  for(const r in storedDelta)after[r]+=storedDelta[r]
+  const crafting=craftBatches(g,{live,staff,luxuryCapacity},after,consume({...g.luxuries},luxuries,luxuryUse))
   const luxuryBonus=Math.min(12,3*luxuries.length)
   const olympicBonus=g.lastGames&&g.turn<g.lastGames.turn+4?g.lastGames.wins*prize.happiness:0
   const eclipse=g.turn>=eclipseTurn&&g.turn<eclipseTurn+seasons.length?(g.eclipse??0):0
@@ -346,7 +416,7 @@ export function analyse(g) {
   // Hera brings more families only while there is food, space and safety.
   const growth=!rations?-Math.min(8,Math.ceil(g.pop/8)):g.pop>capacity?-Math.min(g.pop-capacity,6):
     danger?0:clamp((happiness>=80?6:happiness>=65?4:2)+bless('hera',2),0,capacity-g.pop)
-  return {occ,roads,live,queue,scenery,trees,idle,n,jobs,staff,homes,housingAt,capacity,water,trade,health,nobles,temple,happiness,luxuries,luxuryUse,luxurySeasons,luxuryCapacity,luxuryBonus,delta,capacityByResource,storedDelta,meals,rations,
+  return {occ,roads,live,queue,scenery,trees,idle,n,jobs,staff,homes,housingAt,capacity,water,trade,health,nobles,villas,temple,happiness,luxuries,luxuryUse,luxurySeasons,luxuryCapacity,luxuryBonus,grace,nobleGoods,crafting,potters,delta,capacityByResource,storedDelta,meals,rations,
     growth:Math.max(4-g.pop,growth),plays,playCost,safe,danger,weather,weatherLeft,until,portProfit,farmYield,catchSize,blessing,boon,shield,local,workshops,wonder,olympicBonus,festival}
 }
 export function mission(g,s) {
@@ -454,7 +524,8 @@ export function seasonNotices(g,s=analyse(g),deliveries) {
   if(g.lastQuake?.pending)delete g.lastQuake.pending
   for(const [r,v] of Object.entries(s.storedDelta))g.stock[r]+=v
   const progress=buildSeason(g,s)
-  for(const id of s.luxuries)if((g.luxuries[id]-=s.luxuryUse[id])<=0)delete g.luxuries[id]
+  consume(g.luxuries,s.luxuries,s.luxuryUse)
+  craftBatches(g,s,g.stock,g.luxuries)
   // Announce a stage the first time the city's peak reaches its milestone.
   const opened=sanctuaries.findLastIndex(t=>(g.best??0)>=t.pop)
   g.best=Math.max(g.best??0,g.pop)
@@ -541,9 +612,11 @@ export function plan(g,s,type,start,end=start) {
   else if(blocked.length)error='This space is occupied'
   else if(missing.length)error='Need more '+missing.map(r=>resourceNames[r].toLowerCase()).join(' and ')
   let connected=type==='park'
-  if(!isRoad)adjacent({i,j,type},(a,b)=>{if(s.live.has(s.roads.get(key(a,b))))connected=true})
-  const proposal={type,tiles,i,j,cost,error,blocked,detached:!isRoad&&!connected}
-  if(god&&g.patron){proposal.tier=tier;proposal.replaces=replaces}
+  // The proposal has the footprint of the building it would place.
+  const shape={i,j,type,...(type==='theatre'?{n:tool.n}:{}),...(god&&g.patron?{tier:Math.min(tier,2)}:{})}
+  if(!isRoad)adjacent(shape,(a,b)=>{if(s.live.has(s.roads.get(key(a,b))))connected=true})
+  const proposal={...shape,tiles,cost,error,blocked,detached:!isRoad&&!connected}
+  if(god&&g.patron)proposal.replaces=replaces
   if(type==='house')proposal.level=s.housingAt(proposal,connected).level
   return proposal
 }
@@ -564,6 +637,7 @@ export function apply(g,p) {
     if(p.type==='road')g.buildings.push(...p.tiles.map(({i,j})=>({type:'road',i,j})))
     else if(wonders[p.type])g.buildings.push({type:p.type,i:p.i,j:p.j,phase:0,delivered:{},work:0,started:g.turn})
     else if(p.tier!=null)g.buildings.push({type:p.type,i:p.i,j:p.j,tier:p.tier})
+    else if(p.type==='theatre')g.buildings.push({type:p.type,i:p.i,j:p.j,n:p.n})
     else g.buildings.push({type:p.type,i:p.i,j:p.j})
   }
 }

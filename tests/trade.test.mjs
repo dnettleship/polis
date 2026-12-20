@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {createGame,analyse,step,apply,plan,exchange} from '../src/game.js'
+import {createGame,analyse,step,apply,plan,exchange,crafts} from '../src/game.js'
 import {addColony,initTrade,removeColony,trading,merchants,toggleRoute,sail} from '../src/trade.js'
 import {residents,walk} from '../src/people.js'
 
@@ -67,7 +67,8 @@ test('old ports convert in place in saved worlds and individual city copies',()=
 test('trade-only cities have priced imports and accept their listed exports',()=>{
   for(const [id,city] of Object.entries(merchants)){
     const {a,data}=empire(),t=trading(data)
-    assert.equal(Object.keys(city.offers).length,['kition','sardis'].includes(id)?0:2)
+    const made=Object.values(crafts).filter(c=>c.buy===id).length
+    assert.equal(Object.keys(city.offers).length,(['kition','sardis'].includes(id)?0:2)+made)
     for(const [good,price] of Object.entries(city.supplies||{})){
       const before=a.stock.coins
       assert.ok(!t.ship({from:id,to:a.id,good}).error)
@@ -81,8 +82,11 @@ test('trade-only cities have priced imports and accept their listed exports',()=
       assert.ok(!t.ship(order).error)
       assert.equal(a.stock.coins,before-price)
       assert.equal(a.luxuries[good],4)
+      // A craft tops up once to eight shares. Other imports wait until empty.
+      const lots=crafts[good]?2:1
+      if(lots===2){assert.ok(!t.ship(order).error);assert.equal(a.luxuries[good],8)}
       assert.ok(t.ship(order).error)
-      assert.equal(a.stock.coins,before-price)
+      assert.equal(a.stock.coins,before-price*lots)
     }
     Object.assign(a.stock,{olives:10,pottery:10})
     for(const good of city.wants){

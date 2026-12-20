@@ -6,12 +6,12 @@ import {openBrowser,url} from './browser.mjs'
 
 const game=createGame()
 for(const t of ['wood','stone','coins'])game.stock[t]=1200
-for(const [type,i,j] of [['athena',-4,-7],['market',-6,1],['theatre',-7,-3],['warehouse',0,-6],['physician',4,3],['park',-2,6]]){
+for(const [type,i,j] of [['athena',-4,-7],['market',-6,1],['theatre',3,-9],['warehouse',0,-6],['physician',4,3],['park',-2,6]]){
   const proposal=plan(game,analyse(game),type,{i,j})
   assert.ok(!proposal.error,proposal.error)
   apply(game,proposal)
 }
-game.luxuries={linen:4,glass:1}
+game.luxuries={linen:4,cups:1}
 game.progress=16
 assert.equal(analyse(game).nobles,1)
 const browser=await openBrowser()
@@ -36,7 +36,7 @@ try{
  const p=point(-1.5,4.5)
  await page.mouse.click(720+(p.x-514)*900/602,450+(p.y-483-7)*900/602)
  assert.match(await inspect(),/Noble villa/i)
- assert.match(await inspect(),/✓ Temple connected/);assert.match(await inspect(),/Consumes two kinds/)
+ assert.match(await inspect(),/✓ Temple connected/);assert.match(await inspect(),/Uses half a share each of fine drinking cups and linen/)
  await checkPortrait(4)
  await action('meet')
  assert.match(await inspect(),/Noble resident/)

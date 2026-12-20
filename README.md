@@ -40,7 +40,7 @@ Press **L**, choose **Ledger** on the resource bar or select the Agora and choos
 
 **Held / limit** compares the stock on hand with connected storage. **Net** estimates the next season's change from local production and consumption, including storage limits. Trades, construction and raids can change the final balance. A connected market lets you buy or sell ten units from the ledger.
 
-Luxury goods show how many seasons of supply remain and whether guards protect them. Expand **Citizens and services** for population growth, jobs, militia, housing services and Olympic results.
+Luxury goods show the shares held, the seasonal use, how many seasons of supply remain and whether guards protect them. The two goods noble villas use are marked **Nobles**. Expand **Citizens and services** for population growth, jobs, militia, housing services and Olympic results.
 
 ## Regional life
 
@@ -100,13 +100,15 @@ Walkers represent the neighbourhood. Your full population is shown in the top ba
 
 ### Plays at the theatre
 
+A new theatre occupies 6 × 6 tiles. Theatres built in older saves keep their 4 × 4 plots. Both kinds stage the same plays.
+
 Once a year, each connected theatre puts on a play. A third of your citizens attend, up to 60 at each theatre, so a play needs at least 36 citizens per theatre. For about ten seconds, theatregoers walk in from the nearby streets and the rows fill. The actors and a lyre player then perform for about 24 seconds while the audience laughs at the jokes. Applause marks the end, and everyone walks home. Click a theatregoer to read their thoughts. The schedule follows the game calendar, so a play pauses with the game. While your theatres stage plays, happiness rises by 4, however many theatres you have. Each theatre that stages plays costs 8 drachmas a season, taken from the season’s income and shown in the ledger. A theatre without enough citizens for a play costs nothing to run. The schedule is in `src/theatre.js`, and the happiness and upkeep are in `src/game.js`.
 
 ## City sounds
 
 With sounds on, you hear the part of the city in the middle of the view. Surf and gulls play by the shore, a crowd murmurs at the Agora and markets, hammers ring at workshops and goat bells sound in the fields. Farms have sheep, an ox, a cockerel and the odd donkey. Farmhands plough in spring, reap in summer, and beat olives and tread grapes in autumn. Bees hum in the orchards and vineyards in spring and summer. Trees rustle in the woods, with doves and spring woodpeckers. Frogs croak by fountains and gardens, crickets chirp in autumn and a hawk cries over open country when you zoom out. Swallows swoop over the Greek coasts and skylarks sing over the Cimmerian steppe. At the harbour, water laps at the quay, timbers and rigging creak and porters set down amphorae. Trade ships are heard as they row in under sail, tie up with ropes and shouts, unload and cast off. Fishing boats row out and splash their nets at sea. Chisels tick and rubble tumbles at quarries, pick strikes and ore carts echo from mines, and smelters roar with bellows, crackling charcoal, a ringing anvil and the hiss of quenching. During a play, the audience chatters as it takes its seats, actors declaim over the lyre and aulos, and the rows ring with laughter and applause. Each sound comes from its side of the screen and grows louder as you zoom in. Birds sing in spring, cicadas buzz in summer and the wind rises in winter. Storms bring rain, festivals bring cheering and the aulos, and workshops, quarries and mines fall quiet while the game is paused. A smelter's furnace keeps burning. Building, roads, demolition, trade, raids and disasters each have their own sound. In the battle window you hear the ranks march, volleys strike shields, bronze clash in close combat and soldiers fall, then a call for victory or defeat. To keep only these effects and the voices, choose **City sounds** in the game menu. All the sounds are made in `src/sounds.js` with the Web Audio API, so the game needs no sound files.
 
-Build a **Pottery workshop** under **Industry** to see potters carrying painted amphorae. A fully staffed workshop earns 8 drachmas each season, rising to 16 with a connected market. Liguria doubles both. A damaged or disconnected workshop stops producing income and its potter leaves the road until service resumes.
+Build a **Pottery workshop** under **Industry** to see potters carrying painted amphorae. A fully staffed workshop earns 8 drachmas each season, rising to 16 with a connected market. Liguria doubles both. Select a workshop to make a craft for villas instead (see [Housing](#housing)). A damaged or disconnected workshop stops producing income and its potter leaves the road until service resumes.
 
 ## Trade routes
 
@@ -121,7 +123,8 @@ One-off trades establish lasting contacts. An automatic route qualifies after it
 - Buy or sell food, timber, marble, pottery and olives in lots of 10 between colonies. The buyer pays the seller directly. **Auto** checks each season you play either colony. Sellers keep one season of food and 20 each of timber and marble in reserve. Pottery and olives ship as soon as 10 are available.
 - A fully staffed **Pottery workshop** produces 5 units of pottery per season. An **Olive grove** produces 5 units of olives alongside its food and oil income. Drought and the mistral reduce the olive harvest. The city can hold 100 pottery and 100 olives. Each connected storage yard adds 100 more of each. With a market, press **L** to buy or sell either good locally.
 - **Carthage** buys both pottery and olives. Kition, Tyre, Sparta and Thebes buy pottery. Sardis, Memphis, Caere, Athens and Corinth buy olives. All still buy their usual food, timber or marble.
-- Carthage, Memphis, Tyre, Caere, Athens, Sparta, Thebes and Corinth each offer two luxuries. Each luxury shipment lasts up to four seasons. **Auto** reorders that good when it runs out.
+- Carthage, Memphis, Tyre, Caere, Athens, Sparta, Thebes and Corinth each offer two luxuries. Each luxury shipment holds four shares. **Auto** reorders that good when it runs out.
+- Three crafts trade in lots of four shares. Corinth sells fine drinking cups for 60 drachmas, Kition sells filled oil flasks for 70 and Sardis sells glazed beads for 80. Kition buys cups for 32, Sardis buys flasks for 40 and Corinth buys beads for 48. You can top up a craft when you hold 4 shares or fewer, up to 8. Colonies trade crafts at the seller's export price. **Auto** buys a craft when it runs out, and sells one lot a season while keeping 4 shares at home. A manual sale can use the last lot. The offer warns you when that would cost a villa its noble status.
 - Kition buys timber and sells copper and glass panes. Sardis buys food and sells gold and silver. Caere and Carthage supply tin. Carthage also sells ivory, Memphis sells limestone and papyrus, and Tyre sells cedar beams.
 - Project supplies come in lots of 10 and keep indefinitely. **Auto** maintains 10 units before you choose a project. During construction it orders up to the remaining bill, including copper and tin for outstanding bronze. You can order manually at any time.
 - Connect a **Trade warehouse** to store four kinds of luxury. Its two guards patrol the entrance and protect the building and its cargo during raids. Each kind in active storage adds 3 happiness, up to 12. Check **Stores** for supplies and time remaining.
@@ -172,11 +175,15 @@ Each level has four or five home designs. Move the housing tool over a plot to p
 | House | 8 | A sanctuary connected to the Agora and a fountain within 9 tiles |
 | Townhouse | 12 | Market within 10 tiles |
 | Villa | 14 | A connected theatre and one kind of luxury in a trade warehouse |
-| Noble villa | 18 | A second kind of luxury, a physician within 9 tiles and a garden against one side of the house |
+| Noble villa | 18 | Two kinds of luxury, one of them a craft, a physician within 9 tiles and a garden against one side of the house |
 
 You start with eight citizens in two shanties. One working sanctuary serves the whole city, from a shrine upwards. If it loses its connection, homes revert to shanties until you restore access.
 
-Each luxury shipment contains four shares. Your city uses one share of each guarded kind per season. Each noble villa also consumes half a share of each of the two oldest guarded kinds. With one noble villa, two fresh shipments last three seasons. With two villas they last two. Set both routes to **Auto** to keep your nobles supplied.
+Each luxury shipment or craft batch contains four shares. Your city uses one share of each guarded kind per season. Each villa also uses a quarter share of the oldest guarded kind. Each noble villa uses half a share each of the oldest guarded craft and the oldest other guarded kind. Stores and the ledger mark these two goods **Nobles**. With one noble villa and one villa, a fresh shipment of the oldest kind lasts three seasons. Set routes to **Auto** to keep your households supplied.
+
+The crafts are fine drinking cups, filled oil flasks and glazed beads. Select a **Pottery workshop** to choose one. Cups take 4 pottery, flasks take 2 pottery and 3 olives, and beads take 2 pottery and 1 copper. After the season's use, each working craft workshop makes one batch of 4 shares, in the order you built them. It makes a batch only when its stores hold 4 shares or fewer and a connected trade warehouse has room for the kind. A craft workshop makes no ordinary pottery and earns no local sales. One ordinary workshop and an olive grove can keep a cups workshop and a flasks workshop busy, so you can supply nobles without a harbour.
+
+Cities that had noble villas before crafts keep them for four seasons on two imports. The villa panel counts down the seasons.
 
 The requirements accumulate. Find the fountain, garden and physician under **Services**. A garden can serve several homes. A diagonal corner alone does not count.
 
@@ -239,7 +246,7 @@ Progress is stored in the current browser profile. Use the same browser and loca
 
 To work on the source, run `npm ci`, then `npm run build` after edits. The optional `npm start` serves the current source at [127.0.0.1](http://127.0.0.1:4173). This is a separate save location from the standalone file.
 
-Run `npm test` for simulation tests, including all six chapters in each region. The browser checks use an isolated Chrome profile. Set `CHROME_PATH` if Chrome is installed in a nonstandard location. Run `npm run test:browser` and `node tests/features.mjs`. Run `npm run test:browser:all` to run every browser check in turn and list any that fail. Each pull request into `main` runs the build, `npm test` and every browser check through the **Test** GitHub Action in `.github/workflows/test.yml`. If a browser check fails there, its screenshots are attached to the run. The visual checks are in `tests/screens.mjs` and `tests/zoom.mjs`. Run `node tests/temples.mjs` to check all four temple bases against surrounding roads and verify selection at close zoom.
+Run `npm test` for simulation tests, including all six chapters in each region. The browser checks use an isolated Chrome profile. Set `CHROME_PATH` if Chrome is installed in a nonstandard location. Run `npm run test:browser` and `node tests/features.mjs`. Run `npm run test:browser:all` to run every browser check in turn and list any that fail. Each pull request into `main` runs the build, `npm test` and every browser check through the **Test** GitHub Action in `.github/workflows/test.yml`. If a browser check fails there, its screenshots are attached to the run. To slow a browser check's CPU as on a slow runner, set `POLIS_THROTTLE`, for example `POLIS_THROTTLE=4 node tests/olympics.mjs`. The visual checks are in `tests/screens.mjs` and `tests/zoom.mjs`. Run `node tests/temples.mjs` to check all four temple bases against surrounding roads and verify selection at close zoom.
 
 Run `node --test tests/rotation.test.mjs` to check the map coordinates, camera and artwork for every building at all four angles.
 
@@ -272,6 +279,7 @@ Run `node tests/raid-dialogs.mjs` to check raid alerts, cavalry recruitment, tru
 Run `node --test tests/notices.test.mjs` to check that a season with several events reports all of them in order of importance and records each one in the chronicle.
 
 Run `node --test tests/regions.test.mjs` to check the Propontis, Liguria and Iberia: their bonuses, regional buildings, hazards and protection, their place in the campaign, and that the art for every region is bundled.
+Run `node --test tests/crafts.test.mjs` to check pottery crafts: batches, scarce pottery and full stores, the noble rule and its grace period for older cities, villa use, and craft sales abroad and between colonies. Run `node tests/crafts.mjs` to choose a craft at a pottery workshop in Chrome, see a blocked batch and check the villa's advice on desktop and phone.
 
 Run `node --test tests/saves.test.mjs` to check that the Load game menu splits games into Campaign, Freeplay and Classic tabs and groups freeplay and classic games by region.
 
@@ -279,7 +287,7 @@ Run `node tests/broken-saves.mjs` to check that a save the game cannot read is c
 
 Run `node tests/disaster-dialogs.mjs` to check all seven regional disasters, earthquakes, rebuilding, reloads and overlapping events on desktop and phone.
 
-Run `node --test tests/theatre.test.mjs` to check the yearly play schedule, the audience and theatregoers, the theatre's sounds, and the happiness and upkeep from plays. Run `node tests/theatre.mjs` to watch a play fill the theatre in Chrome and check the theatregoer panel.
+Run `node --test tests/theatre.test.mjs` to check the yearly play schedule, the audience and theatregoers, the theatre's sounds, new 6 × 6 and saved 4 × 4 theatres, and the happiness and upkeep from plays. Run `node tests/theatre.mjs` to watch a play fill the theatre in Chrome and check the theatregoer panel.
 
 Run `node tests/sounds.mjs` to check that the city sounds play without clipping, that building makes a sound and that the City sounds setting silences the ambience and that battles are heard and fall quiet when paused. `tests/sounds.test.mjs` checks how the soundscape follows the view, the seasons, pausing and the separate sounds of quarries, mines, smelters, the harbour, ships, farms and wildlife.
 
