@@ -6,17 +6,19 @@ import {merchants,port} from './trade.js'
 // inland on the overview, then separate the cities in the Aegean close-up.
 const sites={
   kition:[1111,610],sardis:[1014,325],carthage:[124,601],memphis:[1080,858],tyre:[1290,677],caere:[179,252],
-  thebes:[555,294],corinth:[439,422],athens:[688,413],sparta:[562,531],
-  ionia:[918,454],sicily:[256,459],cyrene:[565,760],cimmeria:[1210,137],
-  propontis:[862,262],liguria:[128,168],iberia:[76,404]
+  thebes:[530,220],corinth:[440,390],athens:[653,376],sparta:[555,554],
+  ionia:[920,480],sicily:[193,442],cyrene:[565,760],cimmeria:[1210,137],
+  propontis:[831,180],liguria:[-78,154],iberia:[-281,325]
 }
 const aegean={thebes:[609,390],corinth:[562,461],athens:[679,466],sparta:[603,547],ionia:[845,461]}
 
 // Lanes converge at sea, so voyages turn around Sicily and the Peloponnese
 // and pass through the Bosporus instead of crossing the mainland.
 const west=[396,632],cape=[636,619],sound=[734,598],east=[875,659],aegeanSea=[757,500]
+// The western extension starts at x = -512. Sail west of Sardinia.
+const gulf=[-154,313],sardinia=[-44,476],channel=[126,494],strait=[177,562],africa=[273,610]
 const lanes={
-  caere:[[179,252],[142,335],[113,437],[126,494],[177,562],[273,610],west,cape,sound],
+  caere:[[179,252],[142,335],[113,437],channel,strait,africa,west,cape,sound],
   carthage:[[124,601],[181,578],[279,617],west,cape,sound],
   sicily:[[256,510],[293,580],west,cape,sound],
   cyrene:[[565,735],[561,684],cape,sound],
@@ -27,9 +29,8 @@ const lanes={
   ionia:[[845,461],[781,513],aegeanSea,sound],
   cimmeria:[[1210,137],[1082,175],[966,235],[947,312],[855,338],[769,383],[744,453],aegeanSea,sound],
   propontis:[[862,262],[880,300],[855,338],[769,383],[744,453],aegeanSea,sound],
-  // Massalia and Emporion lie beyond the western edge of the chart.
-  liguria:[[128,168],[98,240],[96,340],[113,437],[126,494],[177,562],[273,610],west,cape,sound],
-  iberia:[[76,404],[70,470],[126,500],[177,562],[273,610],west,cape,sound],
+  liguria:[[-76,178],gulf,sardinia,channel,strait,africa,west,cape,sound],
+  iberia:[[-251,301],gulf,sardinia,channel,strait,africa,west,cape,sound],
   kition:[[1111,610],[1080,675],east,sound],
   sardis:[[1007,382],[881,414],[817,435],aegeanSea,sound],
   tyre:[[1290,677],[1199,710],[1010,676],east,sound],
@@ -56,7 +57,7 @@ function course(a,b){
   }
   return path+' L'+points.at(-1)
 }
-const position=([x,y])=>`left:${x/15.36}%;top:${y/10.24}%`
+const position=([x,y])=>`left:${(x+512)/20.48}%;top:${y/10.24}%`
 const keyOf=(data,id)=>merchants[id]?id:port(data,id).region
 const rose=`<svg class="rose" viewBox="-60 -64 120 128" aria-hidden="true">
   <circle r="39" fill="#dba85288" stroke="#764225" stroke-width="2"/><circle r="35" fill="none" stroke="#764225" stroke-dasharray="1 4.5" stroke-width="4"/>
@@ -97,7 +98,7 @@ export function chart(data,{id,zoom}){
   return `<div class="sea-chart${zoom?' focus-greece':''}">
     <div class="atlas">
       ${img('mediterranean')}
-      <svg class="sea-lanes" viewBox="0 0 1536 1024" aria-hidden="true">
+      <svg class="sea-lanes" viewBox="-512 0 2048 1024" aria-hidden="true">
         <g class="sea-labels"><text x="1180" y="247">Black Sea</text><text x="383" y="686">Mediterranean Sea</text>
         <text class="land-label" x="1180" y="418">Anatolia</text><text class="land-label" x="491" y="918">Libya</text>
         <text class="land-label" x="953" y="955">Egypt</text></g>

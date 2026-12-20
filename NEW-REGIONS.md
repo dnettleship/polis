@@ -1,6 +1,6 @@
 # Three new regions: the Propontis, Liguria and Iberia
 
-Status: the code is written and tested, but not committed. Each region stays hidden until Codex has painted its terrain and its selection card (see [For Codex](#for-codex)). Until then, the region borrows the art of an earlier region.
+All three regions are visible. The expanded chart and regional art are in place. The battle ranks and result scenes still use stand-ins pending [integration](#battle-sheets-for-claude).
 
 ## Outline
 
@@ -35,46 +35,17 @@ Syracuse's campaign moves on from the Black Sea to the far west. All three colon
 
 Saves need no new fields. No game state changed.
 
-## For Codex
+## Artwork and integration
 
-Please paint the three terrain paintings first. They unlock the regions. Use the prompt below once for each region, as an **edit of the existing terrain painting named in that region's block**. The game's build grid, beaches, quarries and mines are already mapped onto those shorelines, so the coast must stay where it is.
+All three regions have terrain, selection cards, front and back building views, visitors, raider portraits, raid warnings, disaster illustrations and battlefields. See [ART.md](ART.md) for the prompts. The sea chart now reaches eastern Iberia. Its western edge is x = −512 in the original chart coordinates.
 
-For each region, save:
+### Battle sheets for Claude
 
-* `assets/<region>.webp`: the terrain, 1536 × 1024. Use `propontis`, `liguria` and `iberia`.
-* `assets/landscape-<region>.webp`: the selection card, 884 × 440. Paint it as a wide vista to match the other four cards (see "Region selection landscapes" in ART.md). Keep the same motif as the terrain block. The game needs this file before it will show the region.
+The four new sheets use the same row order from top to bottom. The Propontis comes first, then Liguria, then Iberia. The original four regions keep their existing sheets. The new sheets are bundled separately so the current renderer can still crop the original sheets correctly.
 
-Record the prompt in ART.md as usual.
+* `regionalMelee.webp` and `regionalRanged.webp` are 1984 × 1152 with four columns and three rows. Each cell is 496 × 384. The figures face right. Use x = 248 and y = 376 within a cell as the starting foot anchor. The poses show a run, a strike or throw, a crouch and a wind-up. Wire these into `src/battle-art.js` and restore the uniqueness check across all 14 models in `tests/raids.test.mjs`.
+* `regionalVictory.webp` and `regionalLoss.webp` are 1448 × 1086. Each scene is 1448 × 362. Use three rows for these sheets in `src/raid-ui.js` and the aftermath styling. Keep four rows for the original sheets.
 
-### Prompt: terrain painting for a later colony
+### Browser checks for Claude
 
-> Use case: stylized-concept, image edit. Asset type: wide terrain background for a premium modern isometric city-builder game. Edit the supplied reference painting. KEEP ITS COMPOSITION EXACTLY: the shoreline, every bay, inlet and headland, the water/land boundary, the beaches, and the positions of the rocky outcrops, cliffs and tree groves around the margins must stay pixel-aligned with the reference. Change only the surface: the colour of the sea, the kind of rock, the grass and the trees, as described below. A gorgeous, highly detailed digital matte painting seen from very high above at a steep 55 degree downward angle. Orthographic aerial strategy game view, absolutely NO sky or horizon. Landscape 3:2, 1536 × 1024, FULL BLEED to all edges.
-> This is empty terrain on which a playable city will be placed later. Sea in the lower left with underwater reefs, little creamy white foam wavelets, rocks and glints and a thin beach, exactly where the reference has them. LAND covers the rest of the map, including the entire centre. A big, broad, uninterrupted LEVEL meadow for building a city: keep the middle of the land OPEN, EMPTY and flat. Small groves of trees and rocky crags only along the top and right margins, where the reference has them. Very important scale: zoomed far out, trees are TINY, each single tree only 1% of image width, room for 60 buildings.
-> Bright warm sunlight from the upper left, thoughtfully art directed, atmospheric bounce light, vivid but tasteful colour, sparkling intricate details, painterly brushwork with precise believable textures, lavish handcrafted isometric game environment, beautifully crisp consistent scale edge to edge. No marked tiles or grid, NO roads, no paths, no buildings or ruins of any kind, no people, no ships, no UI, no text, no watermark, no vignette.
->
-> **PROPONTIS** (reference: `assets/ionia.webp`). The Sea of Marmara near the mouth of the Bosporus in late spring. The sea is a deep cool green-blue, darker and less turquoise than the Aegean, with silver-grey ripples where a shoal of fish breaks the surface far out. Low grey-brown schist and sandstone outcrops at the water's edge in place of white limestone. The meadow is lush green Thracian grassland with patches of red poppies and pale yellow broom. The groves along the margins are dark umbrella pines, oaks and a few chestnuts, with slender cypresses. The crags at the top and right are rounded, wooded, grey-green hills, softer than the Aegean cliffs. Slightly hazy, humid morning light with a cool blue cast in the shadows.
->
-> **LIGURIA** (reference: `assets/sicily.webp`). The coast near Massalia in early summer: a sheltered bay among white limestone calanques. The sea is a brilliant clear turquoise over white sand, deepening to sapphire. Replace all the dark volcanic basalt with dazzling white and pale grey limestone cliffs, scored and fissured. Remove the volcano and its smoke completely: the top right corner becomes a high, bare white limestone ridge with scrub. The meadow is silvery green garrigue grassland with purple lavender, yellow broom and pale stony patches. The groves along the margins are Aleppo pines leaning in the wind, holm oaks and rows of dark cypress. Clear, sharp, windswept light under a cloudless deep blue sky, crisp cool shadows.
->
-> **IBERIA** (reference: `assets/cyrene.webp`). The Gulf of Roses near Emporion in high summer, with the far-off Pyrenees suggested only by the colour of the top-right rocks. The sea is a deep Mediterranean blue with green shallows over sandbars and a wide pale golden beach in the bay. Replace the sandstone mesas with warm ochre and rust-red rocky hills and low granite outcrops. Replace the palms with stone pines and umbrella pines. The meadow is dry golden grassland mixed with grey-green esparto grass in tufts, with olive-green patches of rosemary and mastic scrub. Hot, bright, dry afternoon-gold light, with warm violet shadows.
-
-### Art still on loan
-
-The regions are playable once the terrain and cards exist. Until the following art is painted, the game lends the art named in brackets. Each item is listed with its file name, size and where it's used.
-
-* **Regional buildings**, 3 × 3 isometric sprites to match the outpost and stoa, each with a back view (`back-<name>`):
-  * `lookout`: a tall timber tuna watchtower on a stone base, with a ladder, a lookout platform, nets drying and jars of salted fish. (Steppe trading post.)
-  * `depot`: a walled trading yard with mules, packs, stacked tin ingots and a scale. (Steppe trading post.)
-  * `ropewalk`: a long, low open shed on posts, with coils of rope and bundles of esparto. (Poets' stoa.)
-* **Visitor portraits**, cut-outs like `scythian` and `breeder`:
-  * `thracian`: a Thracian horse trader in a fox-skin cap and patterned cloak. (Merchant.)
-  * `celt`: a Celtic trader with a torc and a checked cloak, carrying a tin ingot. (Scythian trader.)
-  * `tartessian`: a Tartessian merchant in a fine white tunic, carrying a silver bar. (Merchant.)
-* **Raider portraits** `raider4`, `raider5` and `raider6`, plus a new row on the battle rank sheets for each band:
-  * Thracian peltasts with crescent shields and javelins. (Etna hill clans' portrait, Steppe Riders' and Maeander Reavers' ranks.)
-  * Salyan hill warriors with axes and slings. (Etna hill clans.)
-  * Iberian warriors with round shields and curved falcata swords. (Steppe Riders' portrait, Red Dune Raiders' ranks.)
-* **Event strips** in each region's colours: `raid-<region>` and `disaster-<region>` (1320 × 439), and `field-<region>` (884 × 441). The disasters show fever on the quays, the mistral stripping olive groves, and Punic galleys across a bay. Add a fifth to seventh row to `raidVictory` and `raidLoss`. (The art of the region each one follows.)
-* **Sea chart.** `mediterranean.webp` stops at Sardinia, so Massalia and Emporion are pinned at its western edge. A wider chart that shows Gaul and Spain would let their pins sit on the true coast.
-
-When new raider ranks or report rows arrive, Claude will update `raiderModels` in `src/battle-art.js` and `sceneRows` in `src/raid-ui.js`, and restore the full uniqueness check in `tests/raids.test.mjs`.
+With all seven regions visible, `tests/campaign.mjs` expects three locked coasts when there are six. The title table in `tests/disaster-dialogs.mjs` and the report row list in `tests/raid-dialogs.mjs` cover only the original four regions. In `tests/regional.mjs`, visitors need a fishing wharf in the Propontis, a market in Liguria and a harbour in Iberia before the guest action appears.

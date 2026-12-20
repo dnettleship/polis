@@ -422,11 +422,11 @@ kbd{border:1px solid #b7955b80;border-radius:4px;padding:1px 5px;background:#102
 .treasury img,.stock-pair img{width:26px;height:26px}
 .trade-grid{display:grid;grid-template-columns:minmax(0,1fr) var(--ledger);gap:16px}
 .map-column{align-self:center}
-.sea-chart{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1.5;container-type:inline-size;border:1px solid #d5ac61;box-shadow:0 0 0 3px #091b27,0 0 0 4px #ba995377;background:#126067}
+.sea-chart{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:2;container-type:inline-size;border:1px solid #d5ac61;box-shadow:0 0 0 3px #091b27,0 0 0 4px #ba995377;background:#126067}
 .sea-chart:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 30px #35190f94,inset 0 0 0 3px #62361366;outline:1px solid #ffdd9190;outline-offset:-5px}
 .atlas,.atlas>img,.sea-lanes{position:absolute;inset:0;width:100%;height:100%}
 .atlas>img{object-fit:fill;filter:saturate(.82) brightness(.96)}
-.focus-greece .atlas{inset:-88% auto auto -80%;width:300%;height:300%}
+.focus-greece .atlas{inset:-132% auto auto -180%;width:400%;height:400%}
 .sea-lanes{pointer-events:none}
 .sea-labels{fill:#daffffac;font:700 25px var(--serif);letter-spacing:5px;text-anchor:middle}
 .land-label{fill:#66361aba;font-size:28px;letter-spacing:8px}
@@ -447,6 +447,14 @@ kbd{border:1px solid #b7955b80;border-radius:4px;padding:1px 5px;background:#102
 .port-pin[aria-pressed=true] span,.port-pin:hover span{background:linear-gradient(#fff1b3,#eab451);color:#3a2216;text-shadow:none;border-color:#ffffde}
 .port-pin[aria-pressed=true] img,.port-pin:hover img{filter:drop-shadow(0 0 1.5px #fffde3) drop-shadow(0 0 6px #ffdf65);scale:1.1;transform-origin:bottom}
 .port-pin:hover{z-index:1}
+.sea-chart:not(.focus-greece) .port-pin img{width:6.3cqw;height:5cqw}
+.sea-chart:not(.focus-greece) .port-pin span{font-size:clamp(10px,1.55cqw,18px)}
+@container (max-width:560px){
+  .sea-chart .zoom-sea{top:auto;bottom:3%}
+  .sea-chart .rose{display:none}
+  .sea-chart:not(.focus-greece) .port-pin img{display:none}
+  .sea-chart:not(.focus-greece) .port-pin span{padding:2px 3px}
+}
 .rose{position:absolute;bottom:4%;left:3%;width:11%;filter:drop-shadow(0 1px 1px #59311780)}
 .zoom-sea{position:absolute;top:2.8%;left:2%;background:#102a3ced;border:1px solid var(--gold);border-radius:5px;gap:4px;color:var(--paper);font-weight:600;font-size:clamp(12px,1.8cqw,16px);padding:.32em .65em}
 .zoom-sea .icon{width:1em;height:1em}
