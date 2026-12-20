@@ -2,13 +2,15 @@ import {point,tile,land,key,dirs,clamp,shore,random,regions,W,H,DX,DY} from './w
 import {projection,facing} from './view.js'
 import {coast,vent} from './coast.js'
 import {wonders,currentPhase,requiredWorkers} from './wonders.js'
-import {mines} from './metals.js'
+import {mines,materials,yardGoods,capacity as materialCapacity} from './metals.js'
 import {residents,walk} from './people.js'
 import {visitFrame} from './visits.js'
 import {festivals} from './festivals.js'
 import {gulls} from './gulls.js'
 import {performance,seating} from './theatre.js'
-import {size,center,signature,neighbours,coastal,gods,deposits,tierOf,sanctuaryArt} from './game.js'
+import {size,center,signature,neighbours,coastal,gods,deposits,tierOf,sanctuaryArt,crafts,craftLimit,lot} from './game.js'
+import {decorations} from './decor.js'
+import {wallImages,outward,along,wallProtection} from './walls.js'
 
 export const art={}
 export async function loadArt(){
@@ -34,7 +36,9 @@ function glow(c,x,y,w,h,color,angle=0){
 export const overlays={
   water:{label:'Water',type:'fountain',radius:9,colour:'#5cc8f5',flag:'wet'},
   market:{label:'Markets',type:'market',radius:10,colour:'#ff9a3c',flag:'market'},
-  health:{label:'Physicians',type:'physician',radius:9,colour:'#ef8fb0',flag:'care'}
+  health:{label:'Physicians',type:'physician',radius:9,colour:'#ef8fb0',flag:'care'},
+  square:{label:'Public squares',type:'square',radius:6,colour:'#c9a7ff',flag:'plaza'},
+  walls:{label:'Wall defences',walls:true}
 }
 const homeDesigns=[
   ['shanty','shantyStraw','shantyClay','shantyReed'],
@@ -51,6 +55,34 @@ export function homeSprite({i,j},level){
   const name=designs[(slot%count+count)%count]
   const flip=random(i*73856093^j*19349663)()<.5
   return {name,flip}
+}
+const yardStock=['wood','stone','pottery','olives',...yardGoods]
+const warehouseStock=Object.keys(materials).filter(k=>!yardGoods.includes(k))
+// Each third of the available storage adds another object to the stack.
+function storagePile(key,amount,limit){
+  const fill=clamp(amount/limit,0,1)
+  return {key,count:Math.ceil(3*fill)}
+}
+// City stock is shared. Spread a sample over connected courtyards in build order.
+function storageDisplays(g,s){
+  const displays=new Map()
+  for(const [type,keys] of [['yard',yardStock],['warehouse',warehouseStock]]){
+    const sites=g.buildings.filter(b=>b.type===type&&s.live.has(b))
+    if(!sites.length)continue
+    const goods=keys.filter(k=>g.stock[k]>0).sort((a,b)=>g.stock[b]-g.stock[a])
+    sites.forEach((b,i)=>{
+      const loads=type==='warehouse'?s.luxuries.slice(i*4,i*4+4)
+        .filter(k=>g.luxuries[k]>0)
+        .map(k=>storagePile(k,g.luxuries[k],crafts[k]?craftLimit:lot)):[]
+      const slots=type==='warehouse'?6:4
+      for(let j=i;j<goods.length&&loads.length<slots;j+=sites.length){
+        const k=goods[j]
+        loads.push(storagePile(k,g.stock[k],s.capacityByResource[k]??materialCapacity(s,k)))
+      }
+      displays.set(b,loads)
+    })
+  }
+  return displays
 }
 export function spriteList(b,s,view){
   const {i,j}=center(b),{x,y}=point(i,j)
@@ -92,17 +124,29 @@ export function spriteList(b,s,view){
     // A 4 × 4 theatre keeps its original width. Larger ones fill their plot.
     case 'theatre':return [item('theatre',size(b)===4?129:size(b)*2*DX)]
     case 'market':return [item('market',99)]
-    // Fit the painted perimeter wall to the 3×3 plot, including its front corner.
-    case 'yard':return [{...item('yard',100,1,0,.274),h:81}]
-    case 'warehouse':return [item('warehouse',104,0,0,.244)]
+    case 'yard':case 'warehouse':{
+      const plot=item(b.type,size(b)*2*DX,0,0,DY/(2*DX))
+      plot.image='empty-'+plot.image
+      return [plot]
+    }
     case 'kiln':return [item('kiln',97,0,0,.258)]
     case 'fountain':return [item('fountain',53,0,1,.21)]
     case 'beacon':return [item('beacon',70)]
     case 'orchard':return [item('orchard',105,0,0,.28)]
     case 'stoa':case 'vineyard':case 'silphium':case 'outpost':
       return [item(b.type,99,0,0,.265)]
+    // The new trades fill their plots like the pottery workshop.
+    case 'sheepfold':case 'olivePress':case 'blacksmith':case 'winery':case 'stables':
+      return [item(b.type,98,0,0,.262)]
+    case 'square':return [item('square',100,0,0,.255)]
+    case 'tavern':return [item('tavern',66,0,0,.262)]
+    case 'shipyard':case 'council':return [item(b.type,128,0,0,.262)]
     case 'road':return []
-    default:return [item(b.type,size(b)*32)]
+    default:{
+      const decor=decorations[b.type]
+      if(decor)return [item(b.type,decor.w,0,0,decor.base)]
+      return [item(b.type,size(b)*32)]
+    }
   }
 }
 // Match the ground plane of the two earthworks to the tile grid. They
@@ -116,7 +160,7 @@ function sprite(c,o,shadow=true){
   c.save()
   if(shadow){
     const tree=['pine','olive','cypress','pots'].includes(name)
-    if(o.b&&(wonders[o.b.type]||gods[o.b.type]||name==='agora'||name==='yard'||o.b.type==='barracks'||o.b.type==='gymnasium')){
+    if(o.b&&!coastal(name)&&!tree&&name!=='wheat'&&name!=='plot'){
       // Follow each painting's silhouette. A selection glow takes precedence.
       if(!c.shadowBlur){
         const scale=c.getTransform().a
@@ -133,11 +177,34 @@ function sprite(c,o,shadow=true){
   c.translate(x,y+w*base);if(flip)c.scale(-1,1)
   if(wonders[o.b?.type])c.imageSmoothingQuality='high'
   if(o.slope)c.transform(1,o.slope,0,1,0,0)
-  c.drawImage(img,-w/2,-h,w,h);c.restore()
+  c.drawImage(img,-w/2,-h,w,h)
+  if(o.loads?.length){
+    // Anchor each pile to the paving in the painted view, including mirrored sides.
+    c.shadowBlur=0;c.shadowOffsetX=c.shadowOffsetY=0
+    c.scale(w/100,w/100)
+    const yard=name==='yard'
+    const spots=yard?[[0,-31],[-21,-22],[21,-22],[0,-10]]:
+      [[-29,-30],[29,-30],[0,-29],[-15,-21],[15,-21],[0,-11]]
+    o.loads.forEach(({key,count},i)=>{
+      const cargo=art[key==='olives'?'branch':key]
+      if(!cargo)return
+      const [cx,cy]=spots[i],ratio=Math.min((yard?20:14)/cargo.width,(yard?17:13)/cargo.height)
+      const width=cargo.width*ratio,height=cargo.height*ratio
+      // Draw the back row first so the front object rests against it.
+      const spread=width*.24
+      ellipse(c,cx,cy-1,width*(count>1?.72:.56),2,'#45260f66')
+      if(count===3)c.drawImage(cargo,cx-width/2,cy-height*1.65,width,height)
+      if(count>=2)c.drawImage(cargo,cx-width/2-spread,cy-height*1.23,width,height)
+      c.drawImage(cargo,cx-width/2+(count>=2?spread:0),cy-height,width,height)
+    })
+  }
+  c.restore()
 }
+// These paintings already include their own ground or perimeter walls.
+const unpaved=new Set(['garden','yard','barracks','gymnasium','house','warehouse','market','kiln','stoa','theatre','sheepfold','square','olivePress','blacksmith','winery','stables','tavern','shipyard','council'])
 function pave(c,b,rand){
   const {i,j}=center(b), {x,y}=point(i,j), n=size(b), road=b.type==='road'
-  if(wonders[b.type]||gods[b.type]||coastal(b.type)||['garden','yard','barracks','gymnasium','house'].includes(b.type))return
+  if(wonders[b.type]||gods[b.type]||coastal(b.type)||unpaved.has(b.type)||decorations[b.type])return
   c.save();c.translate(x,y);c.transform(DX,DY,-DX,DY,0,0)
   const edge=n/2
   if(!road){
@@ -250,6 +317,11 @@ function sailingBoat(c,o,t){
   }
   c.translate(x,y+bob*1.5);c.rotate(bob*.021)
   sprite(c,{name,x:0,y:0,w,base:.1,flip},false)
+  if(o.stage==='Fishing'){
+    if(flip)c.scale(-1,1)
+    c.translate(7,-3)
+    citizenFrame(c,art.waterfront,3,netFrame(t+phase),15)
+  }
   c.restore()
 }
 // Each connected harbour keeps a galley at anchor off its jetty, clear of
@@ -379,6 +451,72 @@ function construction(c,o,t,g,s,view){
     c.restore()
   }
 }
+// The wall paintings show one long stretch running lower left to upper
+// right. Each tile draws the vertical slice of the painting that falls on
+// it, so the stretch sorts correctly with the buildings around it. The
+// ground line of each painting was measured from its silhouette.
+export const wallRun=5
+const wallArt={wall:[367,-.596],'back-wall':[364,-.608],wallTrench:[191,-.443],wallFoundations:[182,-.462],wallMasonry:[176,-.45],wallParapet:[200,-.45]}
+function wallStrip(c,o){
+  const img=art[o.image],[y0,slope]=wallArt[o.image]
+  const sw=img.width/wallRun,scale=DX/sw,sx=o.k*sw
+  const gy=y0+slope*(sx+sw/2-img.width/2)
+  c.save();c.translate(o.x,o.y);if(o.flip)c.scale(-1,1)
+  c.drawImage(img,sx,0,Math.min(sw+1,img.width-sx),img.height,-DX/2-.3,2-gy*scale,DX+.6,img.height*scale)
+  c.restore()
+}
+export function wallShapes(g,s,view){
+  const st=s.wall
+  if(!st)return []
+  const w=st.w,items=[],tiles=new Map(st.tiles.map(t=>[t.i+','+t.j,t]))
+  const ends={nw:[w.i0,w.j0,w.j1-w.j0],ne:[w.i0,w.j0,w.i1-w.i0],se:[w.i1,w.j0,w.j1-w.j0],sw:[w.i0,w.j1,w.i1-w.i0]}
+  for(const sec of st.sections){
+    if(!sec.len)continue
+    const [ai,aj]=along[sec.id],[oi,oj]=outward[sec.id],[si,sj,max]=ends[sec.id]
+    const o=view.point(0,0),b=view.point(ai,aj)
+    const flip=(b.x-o.x)*(b.y-o.y)>0
+    const front=view.point(oi,oj).y>o.y
+    // Count each slice from the end of the run nearest the viewer.
+    const reverse=view.point(si,sj).y<view.point(si+ai*max,sj+aj*max).y
+    for(let t=0;t<=max;t++){
+      const tile=tiles.get((si+ai*t)+','+(sj+aj*t))
+      if(!tile?.stage)continue
+      const p=view.point(tile.i,tile.j)
+      if(tile.kind==='gate'){
+        if(tile.side===sec.id&&tile.stage>=5)items.push({name:'gatehouse',image:front?'gatehouse':'back-gatehouse',x:p.x,y:p.y+.5,w:70,base:.2656,flip:!flip,gate:true})
+        continue
+      }
+      if(tile.kind!=='wall')continue
+      const k=((reverse?max-t:t)%wallRun+wallRun)%wallRun
+      items.push({strip:true,image:tile.stage>=5?(front?'wall':'back-wall'):wallImages[tile.stage],k,flip,x:p.x,y:p.y,w:DX})
+    }
+  }
+  // Masons work at the edge of the stretch in progress.
+  if(!st.reason&&!st.complete){
+    const sec=[w.priority,'nw','ne','se','sw'].map(id=>st.sections.find(x=>x.id===id)).find(x=>x?.len&&x.fraction<1)
+    const edge=sec&&sec.list[Math.min(sec.list.length-1,Math.floor(sec.fraction*sec.list.length))]
+    if(edge)for(let k=0;k<3;k++){
+      const p=view.point(edge.i+(k-1)*along[sec.id][0]*.9,edge.j+(k-1)*along[sec.id][1]*.9)
+      items.push({wallWorker:true,image:['mason','labourer','porter'][k],x:p.x+5,y:p.y+6,k})
+    }
+  }
+  return items
+}
+// Colour each tile of a route by what will be built there, or by the
+// protection its side gives once work has begun.
+export function drawRoute(c,view,tiles,scale,state){
+  for(const t of tiles){
+    if(t.kind==='open')continue
+    const {x,y}=view.point(t.i,t.j)
+    let fill
+    if(state){
+      const p=state.sections.find(s=>s.id===t.side)?.protection||0
+      fill=t.kind==='blocked'?'#e0412bcc':p>=65?'#3fbf6fb0':p>=35?'#d8c04ab0':p>=10?'#e8913ab0':'#c9543ab0'
+    }else fill=t.kind==='gate'?'#ffd56acc':t.kind==='blocked'?'#ed4129cc':'#38d6c2a8'
+    diamond(c,x,y);c.fillStyle=fill;c.fill()
+    c.strokeStyle='#0d1b22aa';c.lineWidth=.9/scale;c.stroke()
+  }
+}
 function walker(c,o,t,marked){
   const {horse}=o
   c.save()
@@ -395,20 +533,109 @@ function walker(c,o,t,marked){
   c.drawImage(picture,-w/2,-h,w,h)
   c.restore()
 }
-// The audience on the theatre's rows and the actors in the orchestra,
-// drawn in the painting's own pixels so they turn and mirror with it.
-// Seated citizens are the walkers' own sprites, cut off at the waist.
-// Only figures with empty hands go to the play.
-const spectators=['person4','aristocrat','priestess','weaver','labourer','healer','person5']
-const seatedHeight=15,seatedShown=.5
+// The citizen sheets contain four rows of four poses.
+function citizenFrame(c,sheet,row,col,size){
+  const cell=sheet.width/4
+  c.drawImage(sheet,col*cell,row*cell,cell,cell,-size/2,-size,size,size)
+}
+const mason={sheet:'citizens-at-work',shadow:8,row:2,size:14,rate:8,frames:[0,0,1,2,2,1,3,3]}
+const carpenter={sheet:'citizens-at-work',shadow:8,row:3,size:16,rate:7,frames:[0,1,2,3,2,1]}
+const farmer={row:0,size:17,rate:4,frames:[0,0,1,2,3,0]}
+const potter={shadow:8,row:1,size:14,rate:3,frames:[0,1,1,2,3,3,2,1]}
+const seller={row:2,size:17,rate:3,frames:[0,0,1,2,2,3,3,3,2,1,0,0]}
+const buyer={row:3,size:17,rate:3,frames:[0,0,0,0,1,1,2,3,3,2,1,0]}
+const shieldDrill={sheet:'training',row:0,size:18,rate:5,frames:[0,0,0,1,1,2,3,3,3,2,1,0]}
+// The first blue pose carries a shield. Use the three unarmed poses for marching.
+const marching={sheet:'training',row:1,size:18,rate:4,frames:[1,2,3,2]}
+const discus={sheet:'training',row:2,size:16,rate:4,frames:[0,0,1,2,2,3,3,0]}
+const weights={sheet:'training',row:3,size:16,rate:5,frames:[0,0,1,2,2,1,3,3,0]}
+// Stagger the two pickers so one gathers fruit while the other fills a basket.
+const olivePicker={sheet:'harvest',row:0,size:18,rate:4,frames:[0,0,1,2,2,1,3,3,0,0]}
+const oliveGatherer={sheet:'harvest',row:1,size:18,rate:4,frames:[1,3,3,0,0,0,0,1,2,2]}
+const grapePicker={sheet:'harvest',row:2,size:17,rate:4,frames:[0,0,1,1,2,3,3,3,3]}
+const vintner={sheet:'harvest',row:3,size:17,rate:4,frames:[2,3,3,3,0,0,1,1,2]}
+// Feet in fractions of the original painting. Rear walls hide the workshop
+// and stalls. Only the farm's green plot needs hoeing.
+const workplaces={
+  orchard:[[olivePicker,.67,.61],[oliveGatherer,.33,.65]],
+  'back-orchard':[[olivePicker,.66,.61],[oliveGatherer,.33,.64]],
+  vineyard:[[vintner,.78,.60],[grapePicker,.18,.64]],
+  'back-vineyard':[[grapePicker,.18,.48],[vintner,.74,.53]],
+  palaestra:[[marching,.45,.57],[marching,.35,.64],[shieldDrill,.54,.68],[shieldDrill,.44,.75]],
+  'side-palaestra':[[marching,.39,.52],[marching,.255,.565],[shieldDrill,.17,.65],[shieldDrill,.39,.76]],
+  gymnasium:[[discus,.39,.60],[weights,.67,.62],[weights,.52,.73]],
+  'side-gymnasium':[[weights,.34,.46],[weights,.48,.49],[discus,.31,.59]],
+  quarry:[[mason,.47,.93]], 'back-quarry':[[mason,.39,.52]],
+  timber:[[carpenter,.59,.95]], 'back-timber':[[carpenter,.68,.88]],
+  plot:[[farmer,.48,.61]],
+  kiln:[[potter,.738,.747]], 'side-kiln':[[potter,.305,.72]],
+  market:[[seller,.414,.716],[buyer,.537,.743]],
+  'side-market':[[seller,.47,.62],[buyer,.58,.66]],
+  // Customers at the tavern's tables, people in the square and workers at the new trades.
+  tavern:[[buyer,.34,.8],[seller,.5,.86],[buyer,.62,.83]],
+  square:[[buyer,.36,.6],[seller,.6,.64],[buyer,.47,.74]],
+  'back-square':[[buyer,.4,.62],[seller,.58,.7]],
+  blacksmith:[[mason,.44,.86]],
+  shipyard:[[carpenter,.36,.78],[mason,.56,.7]],
+  winery:[[vintner,.5,.78]],
+  olivePress:[[olivePicker,.32,.82]]
+}
+function drawWorkers(c,o,t){
+  const offset=o.b.i*13+o.b.j*7
+  c.save();c.translate(o.x,o.y+o.w*o.base)
+  if(o.flip)c.scale(-1,1)
+  for(const [{sheet='farm-and-market',shadow=4,row,size,rate,frames},x,y] of workplaces[o.image]){
+    const tick=Math.floor(t*rate+offset)
+    c.save();c.translate((x-.5)*o.w,(y-1)*spriteHeight(o))
+    ellipse(c,1,-1,shadow,1.6,'#39211570')
+    citizenFrame(c,art[sheet],row,frames[(tick%frames.length+frames.length)%frames.length],size)
+    c.restore()
+  }
+  c.restore()
+}
+const hauling=[0,0,1,2,3,3,3,2,1]
+function netFrame(t){
+  return hauling[Math.floor(Math.abs(t)*4)%hauling.length]
+}
+// The rear paintings put the seaward end of each pier at the upper right.
+function waterfront(c,o,t){
+  const rear=o.image!==o.name
+  const time=t+Math.abs(o.b.i*13+o.b.j*7)
+  c.save();c.translate(o.x,o.y+o.w*o.base)
+  if(o.flip)c.scale(-1,1)
+  c.translate(-o.w/2,-spriteHeight(o))
+  if(o.name==='fishery'){
+    c.translate(o.w*(rear?.74:.48),spriteHeight(o)*(rear?.295:.665))
+    ellipse(c,-3,-1,5,1.5,'#39211570')
+    citizenFrame(c,art.waterfront,3,netFrame(time),18)
+  }else{
+    // Step towards the next crate, lift it, cross the pier and set it down.
+    const returning=time%10>=5,u=time%5
+    const step=clamp((u-1.4)/2.8,0,1)
+    const progress=.16*Math.min(1,u/.6)+.84*step
+    const along=returning?1-progress:progress
+    const x=rear?.57+.29*along:.59-.41*along
+    const y=rear?.43-.27*along:.49+.27*along
+    c.translate(x*o.w,y*spriteHeight(o))
+    if(rear===returning)c.scale(-1,1)
+    const row=u<.6?2:u<1.4||u>=4.2?0:1
+    const frame=row===0?Math.min(3,Math.floor(Math.min(u-.6,5-u)*5)):
+      row===2?Math.floor(u*4/.6):Math.floor(step*20)%4
+    ellipse(c,0,-1,4,1.5,'#39211570')
+    citizenFrame(c,art.waterfront,row,frame,18)
+  }
+  c.restore()
+}
+// The audience and actors use the theatre painting's own coordinates.
 function audienceSeats(rows){
-  const {inner,outer,from,to}=rows,seats=[]
+  const {inner,outer,from,to}=rows,seats=[],order=random(7421)
   for(let r=0;r<6;r++){
     const f=r/5,[cx,cy,rx,ry]=inner.map((v,n)=>v+(outer[n]-v)*f)
-    const count=9+r*2
+    const count=[6,9,12,15,19,23][r]
     for(let n=0;n<count;n++){
-      const a=(from+(to-from)*(n+.5)/count)*Math.PI/180,order=random(Math.imul(r*1000+n+1,2654435761))
-      seats.push({x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),order:order(),look:Math.floor(order()*spectators.length),flip:order()<.5})
+      const a=(from+(to-from)*(n+.5)/count)*Math.PI/180
+      const x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a)
+      seats.push({x,y,order:order(),look:Math.floor(order()*4),flip:x>(rows.stage[0][0]+rows.stage[1][0])/2,back:y>rows.stage[1][1]-4})
     }
   }
   return seats
@@ -424,17 +651,16 @@ function audience(c,o,show,t){
   c.save();c.translate(o.x,o.y+o.w*o.base);if(o.flip)c.scale(-1,1)
   c.translate(-o.w/2,-h);c.scale(o.w/img.width,h/img.height)
   const playing=show.phase==='playing'
-  // Citizens keep the size they have in the streets.
-  const size=seatedHeight*img.width/o.w
-  taken.forEach((seat,n)=>{
-    const lift=show.laughing||show.applause?Math.abs(Math.sin(t*13+n*1.7))*3:playing?Math.sin(t*1.3+n)*.6:0
-    const picture=art[spectators[seat.look]],sh=picture.height*seatedShown
-    const ph=size*seatedShown,pw=size*picture.width/picture.height
-    ellipse(c,seat.x+1.5,seat.y,pw*.42,3.2,'#3b2a1f55')
-    c.save();c.translate(seat.x,seat.y-lift);if(seat.flip)c.scale(-1,1)
-    c.drawImage(picture,0,0,picture.width,sh,-pw/2,-ph,pw,ph)
+  const size=Math.min(12*img.width/o.w,24)
+  for(const seat of taken){
+    const phase=seat.order*31
+    const lean=show.laughing?.12*Math.sin(t*11+phase):show.applause?.09*Math.sin(t*8+phase):playing?.035*Math.sin(t*1.5+phase):0
+    ellipse(c,seat.x+1,seat.y-1,size*.31,size*.09,'#3b2a1f66')
+    c.save();c.translate(seat.x,seat.y);if(seat.flip)c.scale(-1,1)
+    c.transform(1,0,lean,1,0,0)
+    citizenFrame(c,art['citizens-at-work'],seat.back?1:0,seat.look,size)
     c.restore()
-  })
+  }
   if(playing){
     // Two masked actors and a lyre player.
     rows.stage.forEach(([sx,sy],n)=>{
@@ -584,6 +810,10 @@ export class Scene {
     c.transform(...view.matrix)
     ground(c,g,s)
   }
+  updateStorage(){
+    const displays=storageDisplays(this.g,this.s)
+    for(const o of this.shapes)if(o.name==='yard'||o.name==='warehouse')o.loads=displays.get(o.b)
+  }
   layout(){
     const {g,s,view}=this,{point}=view
     this.paintGround()
@@ -597,13 +827,15 @@ export class Scene {
       this.shapes.push({x:x-8,y:y+10,w:33,name:type==='ironMine'?'ironOre':'copperOre',base:.14})
     }
     for(const b of g.buildings)this.shapes.push(...spriteList(b,s,view))
+    this.shapes.push(...wallShapes(g,s,view))
+    this.updateStorage()
     this.shapes.sort((a,b)=>a.y-b.y)
     this.groundTiles=[]
     for(let i=-44;i<66;i++)for(let j=-54;j<=36;j++){
       if(land(g.region,i,j))this.groundTiles.push({i,j,...point(i,j)})
     }
   }
-  draw({tool,preview,selected,hover,choices}){
+  draw({tool,preview,selected,hover,choices,survey}){
     const c=this.ctx,t=this.anim,g=this.g,s=this.s,q=this.scale*this.dpr
     const {view}=this,{point}=view
     c.setTransform(q,0,0,q,this.canvas.width/2-this.x*q,this.canvas.height/2-this.y*q)
@@ -631,6 +863,8 @@ export class Scene {
       }
     }
     if(this.overlay)this.coverage(c,'ranges')
+    if(survey)drawRoute(c,view,survey.tiles,this.scale)
+    else if(s.wall&&(this.overlay==='walls'||selected?.type==='wall'))drawRoute(c,view,s.wall.tiles,this.scale,s.wall)
     const focus=tool?preview?.target:selected||hover
     if(focus?.type){
       const {i,j}=center(focus),{x,y}=point(i,j)
@@ -662,6 +896,13 @@ export class Scene {
         continue
       }
       if(o.sailing){sailingBoat(c,o,t);continue}
+      if(o.strip){wallStrip(c,o);continue}
+      if(o.wallWorker){
+        const img=art[o.image],h=15,bob=Math.abs(Math.sin(t*5+o.k*2))
+        c.save();c.translate(o.x,o.y-bob*.8);if(Math.sin(t*.4+o.k)<0)c.scale(-1,1)
+        ellipse(c,0,0,4,1.4,'#55342177');c.drawImage(img,-h*img.width/img.height/2,-h,h*img.width/img.height,h);c.restore()
+        continue
+      }
       if(o.k!==undefined){
         if(o.k!==selected?.k&&!o.onPier)walker(c,o,t,o.k===hover?.k)
         continue
@@ -675,6 +916,10 @@ export class Scene {
         c.save();c.shadowColor=tool?'#f7421d':'#ffea84';c.shadowBlur=11;sprite(c,o);c.restore()
       }else sprite(c,o)
       if(wonders[o.b?.type])construction(c,o,t,g,s,view)
+      if(s.staff>0&&o.b&&s.live.has(o.b)){
+        if(workplaces[o.image])drawWorkers(c,o,t)
+        if((o.name==='harbour'&&s.portProfit>0)||(o.name==='fishery'&&s.catchSize>0))waterfront(c,o,t)
+      }
       if(show&&o.b?.type==='theatre'&&s.live.has(o.b))audience(c,o,show,t)
     }
     if(s.festival&&!this.plan)petals(c,point(0,0),t,s.festival.id)
@@ -722,6 +967,12 @@ export class Scene {
           ellipse(c,a.x,this.plan?a.y:a.y-38,5,5,'#296845');c.strokeStyle='#ceffac';c.stroke()
         }
       }
+      // The connecting road is shown in gold before it is paid for.
+      for(const tile of p.route||[]){
+        const {x,y}=point(tile.i,tile.j);diamond(c,x,y)
+        c.fillStyle=p.error?'#ed412966':'#ffd36ab8';c.fill()
+        c.strokeStyle='#fff1c2';c.lineWidth=1.1/this.scale;c.stroke()
+      }
       for(const tile of p.tiles){
         const {x,y}=point(tile.i,tile.j);diamond(c,x,y)
         // An occupied site shows only the tiles in the way in red.
@@ -743,6 +994,20 @@ export class Scene {
   // Coverage overlay: shade each working service's range, then mark every home served (green) or not (red).
   coverage(c,pass){
     const {point}=this.view
+    if(overlays[this.overlay].walls){
+      // Label each side with the protection it gives against raiders.
+      if(pass!=='homes'||!this.s.wall)return
+      for(const sec of this.s.wall.sections){
+        if(!sec.len)continue
+        const mid=sec.list[Math.floor(sec.list.length/2)],{x,y}=point(mid.i,mid.j)
+        const text=sec.name+' · '+sec.protection+'%'
+        c.font='bold 10px sans-serif';c.textAlign='center'
+        const w=c.measureText(text).width+10
+        c.fillStyle='#14232cdd';c.fillRect(x-w/2,y-46,w,15)
+        c.fillStyle=sec.protection>=65?'#9ff0b4':sec.protection>=10?'#ffe08a':'#ffb1a0';c.fillText(text,x,y-35)
+      }
+      return
+    }
     const {type,radius,colour,flag}=overlays[this.overlay],g=this.g,s=this.s
     if(pass==='ranges'){
       for(const b of g.buildings)if(b.type===type&&s.live.has(b)){

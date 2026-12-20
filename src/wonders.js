@@ -89,7 +89,8 @@ export function buildSeason(g,s){
     g.stock[k]-=amount
     ceiling=Math.min(ceiling,Math.floor(full*b.delivered[k]/need))
   }
-  b.work=Math.min(ceiling,b.work+crew)
+  // Public works speed up the crew.
+  b.work=Math.min(ceiling,b.work+Math.round(crew*(s.policy==='works'?1.25:1)))
   if(b.work<full)return
   b.phase++
   b.work=0

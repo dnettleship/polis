@@ -9,6 +9,9 @@ import {homeSprite} from './render.js'
 import {smelterControls,siteInfo} from './wonder-ui.js'
 import {icon,img,esc,button,closeButton} from './icons.js'
 import {localYield} from './city-ui.js'
+import {tradeDetails} from './civic-ui.js'
+import {isDecor} from './decor.js'
+import {sideNames} from './walls.js'
 
 const fmt=n=>n.toLocaleString('en-US')
 const plural=(n,word)=>n+' '+word+(n===1?'':'s')
@@ -41,6 +44,12 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
       <div class="actions">${p.origin?button('speak','Talk again',true)+button('locate','Find trader')+button('visit','See harbour'):p.festival?button('next-guest','Next guest',true)+button('visit-festival','See Agora'):button('locate',p.visitor?'Find visitor':'Find citizen',true)+button('visit',p.visitor?'See '+p.place:p.site.type==='house'?'See home':'See workplace')}</div>`
   }
   const b=selected,t=b.type,def=buildings[t],on=sim.live.has(b),home=sim.homes.get(b)
+  if(t==='wall'){
+    const st=sim.wall,tile=st?.tiles.find(x=>x.i===b.i&&x.j===b.j),sec=st?.sections.find(x=>x.id===tile?.side)
+    return `${closeButton('deselect')}<div>${img(st?.complete?'wall':'wallMasonry')}</div><h3>Great City Wall</h3>
+      ${sec?`<p>${sec.name} side · ${['Not started','Excavated','Foundations','Masonry','Parapets','Complete'][tile.stage||0]} here<br>Stops ${sec.protection}% of raids on this approach.</p>`:''}
+      <div class="actions">${button('wall','Manage the wall',true)}${button('wall-overlay','Defence overlay')}</div>`
+  }
   if(b.burned){
     return `${closeButton('deselect')}<h3>Ruined ${nameOf(b).toLowerCase()}</h3><p>${b.quake?'Collapsed in the earthquake.':'Damaged in the raid.'} Repair it to restore service.</p>${costMarkup(repairCost([b]))}<div class="actions">${button('fix','Repair',true)}${button('destroy','Clear ruins')}</div>`
   }
@@ -75,6 +84,7 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
     if(home.level>=3&&sim.grace)text+='<br><span class="bad">Noble villas need a craft in '+plural(sim.grace,'season')+'. '+supplyCraft+'</span>'
   }else if(sim.idle.has(b)) text='This yard has run out of trees. Plant a sacred grove or an olive grove beside it to resume logging.'
   else if(!on) text='Connect a road along one side of this building to the Agora. It cannot serve the city yet.'
+  if(isDecor(t))text=def.info
   if(t==='road')text=on?'Citizens can reach the Agora along this road.':'Extend this road to the Agora network.'
   if(def.region&&on)text+='<br><br>'+localYield(sim)
   const locals=scene.walking.filter(p=>p.site===b&&!p.festival&&!p.origin)
@@ -84,13 +94,15 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
   const hero=t==='road'?design:facing(design.name,scene.view.turn,design.flip)
   const picture=img(hero.name).replace('<img ',hero.flip?'<img class="hero flipped" ':'<img class="hero" ')
   return `${closeButton('deselect')}<div>${picture}</div><h3>${name}</h3>
-    <div style="text-align:center" class="${on?'good':'bad'}">${on?t==='hall'?esc(g.name):'Connected':sim.idle.has(b)?'Needs trees':'No road access'}</div>
+    <div style="text-align:center" class="${on?'good':'bad'}">${on?t==='hall'?esc(g.name):isDecor(t)?'Decoration':'Connected':sim.idle.has(b)?'Needs trees':'No road access'}</div>
     ${call?`<div class="port-call">${img(call.ship)}<span>${esc(call.origin)} · ${scene.ship.stage}<small>${call.manifest}</small></span></div>`:''}
     <p>${text}</p>${def.jobs?`<small>${def.jobs} jobs · ${on?Math.round(sim.staff*100):0}% staffed</small>`:''}
     ${t==='smelter'?smelterControls(b,sim):''}
     ${t==='kiln'?craftControls(b,sim):''}
+    ${tradeDetails(b,g,sim)}
+    ${!on&&t!=='road'&&!isDecor(t)&&!['park','garden'].includes(t)?'<div class="actions">'+button('connect-road','Connect road',true)+'</div>':''}
     ${sim.festival&&(t==='hall'||t===sim.festival.id)?`<h4>Festival of ${gods[sim.festival.id].name}</h4><div class="actions">${button('festival','View festival')}${button('next-guest','Meet a guest',true)}</div>`:''}
     ${mines.includes(t)||['smelter','yard'].includes(t)?'<div class="actions">'+button('metals','Metals & mining')+'</div>':''}
     ${locals.map(local=>`<button class="meet" data-action="meet" data-walker="${local.k}">${img(local.image)}<span>Meet ${local.name}<small>${esc(local.job)}</small></span>${icon('target')}</button>`).join('')}
-    <div class="actions">${t==='hall'?button('colonies',cityMenu,true):t==='gymnasium'?button('olympics','Olympic Games',true):t==='barracks'?button('defence','Recruit',true):gods[t]?button('temples','Festivals',true):t==='market'?button('stock','Trade',true):['warehouse','harbour','kiln','orchard'].includes(t)||home&&home.level>=2?button('routes','Trade routes',true):''}${t==='hall'?button('ledger','Ledger')+button('goals','Goals'):button('destroy','Demolish')}</div>`
+    <div class="actions">${t==='hall'?button('colonies',cityMenu,true):t==='gymnasium'?button('olympics','Olympic Games',true):t==='barracks'?button('defence','Recruit',true):gods[t]?button('temples','Festivals',true):t==='market'?button('stock','Trade',true):t==='council'?button('council','Policies',true):t==='stables'?button('defence','Recruit riders',true):['warehouse','harbour','kiln','orchard'].includes(t)||home&&home.level>=2?button('routes','Trade routes',true):''}${t==='hall'?button('ledger','Ledger')+button('goals','Goals'):button('destroy','Demolish')}</div>`
 }

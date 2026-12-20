@@ -3,6 +3,7 @@ import {wonders,project,projectStatus,dedicationGoals,remainingCosts,totalTime,r
 import {capacity,materials,recipes,yardGoods,imports} from './metals.js'
 import {merchants,tradingPartners} from './trade.js'
 import {resourceNames,buildings,date} from './game.js'
+import {wallCard} from './walls-ui.js'
 
 const label=k=>materials[k]||resourceNames[k]
 const control=(id,text,primary=false,disabled=false)=>`<button class="action ${primary?'primary':''}" data-action="${id}" ${disabled?'disabled':''}>${text}</button>`
@@ -57,7 +58,7 @@ export function gallery(g){
     <div class="monument-art">${img(type)}</div>
     <div class="monument-caption"><small>${year(type)} years · ${w.site}</small>
       <h3>${w.name}</h3><p>${w.benefit}</p><b>View plans &nbsp;›</b></div>
-  </button>`).join('')}</div>
+  </button>`).join('')}${wallCard(g)}</div>
   <p class="wonder-intro">For the dedication, reach 500 citizens and 85% happiness, maintain routes to three trading partners and set aside 100 food.</p>
   <div class="actions">${control('metals','Metals & mining')}${control('routes','Trade routes')}${control('close','Return to city')}</div>`
 }

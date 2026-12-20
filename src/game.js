@@ -1,8 +1,13 @@
 import {cells, key, land, portSite, portSites, regions, line, clamp, foliage, point, random} from './world.js'
 import {specialties,localLife} from './regional.js'
 
-import {wonders,project,buildSeason,siteNearSea,possiblePlots} from './wonders.js'
+import {wonders,project,buildSeason,siteNearSea,possiblePlots,currentPhase,requiredWorkers} from './wonders.js'
 import {materials,initMaterials,industry,capacity as storageLimit,mines} from './metals.js'
+import {trades,newGoods,newPrices,newStorage,forgeIron,armsLimit,armsBonus,toolUsers,toolShare,toolBoost,wineRates,etnaGrapes,
+  tavernHappiness,tavernWine,tavernCap,tavernFood,tavernSailors,domesticHappiness,vessel,policies,policyCooldown} from './economy.js'
+import {decorations,isDecor,decorLimits} from './decor.js'
+import {perimeter,wallState,buildWall,fortified,raidApproach,wallRoll,sideNames,wallHappiness,wallWorkers} from './walls.js'
+import {connection,roadPrice} from './roads.js'
 
 export const buildings = {
   ironMine:{name:'Iron mine',n:3,jobs:8,cost:{coins:105,wood:25,stone:10},info:'Only on the marked iron deposits in the outer hills. Produces 12 iron ore per season, or 16 in Cimmeria.'},
@@ -23,7 +28,7 @@ export const buildings = {
   quarry: {name:'Quarry', n:3, cost:{coins:90,wood:18}, jobs:6, info:'Requires a rocky hillside. Supplies 8 marble each season, doubled in Cyrenaica.'},
   kiln: {name:'Pottery workshop', n:3, cost:{coins:85,wood:15,stone:8}, jobs:4, info:'Makes 5 units of pottery for trade each season. Local sales earn 8 drachmas, or 16 with a connected market. Select a workshop to make fine cups, oil flasks or glazed beads for villas instead.'},
   yard: {name:'Storage yard', n:3, cost:{coins:75,wood:18,stone:6}, info:'Stores an extra 200 each of timber and marble, plus 100 each of pottery, olives, ores and metals.'},
-  warehouse: {name:'Trade warehouse', n:3, cost:{coins:110,wood:20,stone:12}, info:'Holds four kinds of luxury and 100 of each imported project material. Two guards protect the building and stock during raids. Connect it to the Agora to supply villas.'},
+  warehouse: {name:'Trade warehouse', n:4, cost:{coins:110,wood:20,stone:12}, info:'Holds four kinds of luxury and 100 of each imported project material. Two guards protect the building and stock during raids. Connect it to the Agora to supply villas.'},
   market: {name:'Market', n:3, cost:{coins:95,wood:18,stone:10}, jobs:4, info:'Earns 12 drachmas per season, or 24 in Cimmeria. Serves homes within 10 tiles and unlocks resource exchange.'},
   harbour: {name:'Harbour', n:2, cost:{coins:120,wood:35,stone:16}, jobs:8, info:'Connect to the Agora to trade with other cities. Coastal traffic earns 20 drachmas per season before bonuses.'},
   theatre: {name:'Theatre', n:6, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Boosts happiness. Stages a play each year while the city has 36 citizens for every theatre. Plays add 4 happiness, and each theatre costs 8 drachmas a season to run them. With imported luxuries, townhouses become villas.'},
@@ -33,6 +38,14 @@ export const buildings = {
   remove: {name:'Demolish', n:1, info:'Remove a building or road and recover half its construction cost. The founding Agora is permanent.'}
 }
 for(const [region,def] of Object.entries(specialties))buildings[def.type]={...def,region}
+for(const [type,def] of Object.entries(trades))buildings[type]={...def}
+for(const [type,def] of Object.entries(decorations))buildings[type]={name:def.name,n:1,category:'decor',cost:def.cost,unlock:def.unlock,info:def.info}
+// Wall tiles appear on the map so they can be selected and built around.
+buildings.wall={name:'Great City Wall',icon:'wall',n:1,info:'The city wall. Manage it under Wonders.'}
+// Buildings that place no automatic road: they need none, or sit on the wall.
+export const roadless=type=>type==='park'||type==='garden'||type==='road'||type==='remove'||type==='wall'||isDecor(type)
+export const unlockOf=type=>buildings[type]?.unlock||0
+export const unlocked=(g,type)=>Math.max(g.best??0,g.pop)>=unlockOf(type)
 for(const [type,def] of Object.entries(wonders))buildings[type]={name:def.name,n:def.n,category:'culture',cost:{coins:250},info:def.benefit}
 // Each god's blessing scales with favour and with the size of the sanctuary.
 // One function writes the numbers for the rules, chooser, panels and guide.
@@ -110,7 +123,7 @@ export function festival(g,s,id){
   record(g,'The festival of '+gods[id].name+' began in the Agora. The city celebrates for a year.')
   return true
 }
-export const prices = {food:2,wood:3,stone:4,pottery:4,olives:3}
+export const prices = {food:2,wood:3,stone:4,pottery:4,olives:3,...newPrices}
 // Pottery workshops can turn their own wares into luxuries for villas. Each
 // batch is four shares, the same as an imported cargo, and keeps up to eight.
 export const crafts={
@@ -119,6 +132,7 @@ export const crafts={
   beads:{name:'Glazed beads',cost:{pottery:2,copper:1},buy:'sardis',sell:'corinth',price:80,value:48}
 }
 export const lot=4,craftLimit=8
+export const pressedFlask={pottery:2,oliveOil:2}
 // Each villa draws a quarter share of the oldest guarded luxury every season.
 // Each noble villa draws half a share of each of its two goods.
 export const villaUse=.25,nobleUse=.5
@@ -140,7 +154,7 @@ export function disasterImpact(g,safe,shield=0){
   return {resource,percent:clamp((safe?10:30)-amount(10,shield),0,100),happiness:clamp((safe?5:20)-amount(5,shield),0,100)}
 }
 export const levels=['Shanty','House','Townhouse','Villa','Noble villa']
-export const resourceNames = {coins:'Drachmas',food:'Food',wood:'Timber',stone:'Marble',pottery:'Pottery',olives:'Olives',people:'Citizens',happiness:'Happiness'}
+export const resourceNames = {coins:'Drachmas',food:'Food',wood:'Timber',stone:'Marble',pottery:'Pottery',olives:'Olives',...newGoods,people:'Citizens',happiness:'Happiness'}
 export function initStock(g){
   for(const k of cargo)g.stock[k]??=0
   initMaterials(g)
@@ -148,8 +162,8 @@ export function initStock(g){
 export const seasons=['Spring','Summer','Autumn','Winter']
 export const eclipseTurn=2*seasons.length
 export function date(g){return seasons[g.turn%4]+', '+(650-Math.floor(g.turn/4)>0?(650-Math.floor(g.turn/4))+' BC':(Math.floor(g.turn/4)-649)+' AD')}
-// Theatres built before the larger design keep their 4 × 4 plot. New ones record 6.
-export const size = b => gods[b.type]?sanctuaries[tierOf(b)].n:b.type==='theatre'?b.n??4:buildings[b.type].n
+// Older saves omit the footprint of theatres and warehouses.
+export const size = b => gods[b.type]?sanctuaries[tierOf(b)].n:b.type==='theatre'?b.n??4:b.type==='warehouse'?b.n??3:buildings[b.type].n
 export const center = b => ({i:b.i+(size(b)-1)/2,j:b.j+(size(b)-1)/2})
 export const signature = b=>key(b.i,b.j)
 export function createGame(region='ionia',name=regions[region].city,starter=false,turn=0,patron) {
@@ -173,7 +187,7 @@ export function createGame(region='ionia',name=regions[region].city,starter=fals
     add('market',-2,4);add('fountain',1,5)
     add('harbour',1,13);add('timber',-11,-1)
     add('orchard',4,-7);add('farm',10,-7);add('farm',4,-12)
-    add('garden',0,9);add('warehouse',6,12)
+    add('garden',0,9);g.buildings.push({type:'warehouse',i:10,j:11,n:buildings.warehouse.n})
   } else {
     add('house',-2,4);add('house',0,4);add('fountain',4,0)
   }
@@ -218,6 +232,7 @@ export function sites(g,s,type){
   if(wonders[type])candidates=possiblePlots(g.region,type)
   if(mines.includes(type))for(const [i,j] of deposits(g.region,type))candidates.push(...cells(i-5,j-5,9))
   if(coastal(type))candidates=portSites(g.region)
+  if(buildings[type].coast&&!wonders[type])candidates=shoreSites(g.region,buildings[type].n)
   if(type==='quarry')for(const [i,j] of regions[g.region].hills)candidates.push(...cells(i-5,j-5,9))
   if(type==='timber')for(const tree of s.trees.values()){
     for(const p of treeOffsets)candidates.push({i:tree.i-1-p.i,j:tree.j-1-p.j})
@@ -235,6 +250,18 @@ export function sites(g,s,type){
   }
   return choices
 }
+// Plots beside the sea for a shipyard, found once per region and size.
+const shores=new Map()
+export function shoreSites(region,n){
+  const k=region+n
+  if(!shores.has(k)){
+    const list=[]
+    for(let i=-44;i<66;i++)for(let j=-54;j<=36;j++)
+      if(siteNearSea(region,i,j,n)&&cells(i,j,n).every(a=>land(region,a.i,a.j)))list.push({i,j})
+    shores.set(k,list)
+  }
+  return shores.get(k)
+}
 // Use up a season of guarded luxuries. The order of the rest is kept.
 function consume(held,guarded,use){
   for(const id of guarded){
@@ -251,15 +278,17 @@ export function craftBatches(g,s,stock,luxuries){
     const recipe=crafts[b.craft]
     if(b.type!=='kiln'||!recipe||!s.live.has(b))continue
     const held=luxuries[b.craft]||0
-    const missing=Object.keys(recipe.cost).find(r=>(stock[r]||0)<recipe.cost[r])
+    // Flask makers fill their jars with pressed oil when the city has it.
+    const cost=b.craft==='flasks'&&(stock.oliveOil||0)>=pressedFlask.oliveOil?pressedFlask:recipe.cost
+    const missing=Object.keys(cost).find(r=>(stock[r]||0)<cost[r])
     let problem
     if(s.staff<.5)problem='Needs workers'
     else if(!s.luxuryCapacity)problem='Needs a connected trade warehouse'
     else if(held>craftLimit-lot)problem='Stores full · '+held+' shares held'
     else if(!held&&Object.keys(luxuries).length>=s.luxuryCapacity)problem='Warehouse full · Build another trade warehouse'
-    else if(missing)problem='Needs '+recipe.cost[missing]+' '+(resourceNames[missing]||materials[missing]).toLowerCase()
+    else if(missing)problem='Needs '+cost[missing]+' '+(resourceNames[missing]||materials[missing]).toLowerCase()
     if(problem){status.set(b,problem);continue}
-    for(const [r,v] of Object.entries(recipe.cost))stock[r]-=v
+    for(const [r,v] of Object.entries(cost))stock[r]-=v
     luxuries[b.craft]=shares(held+lot)
     status.set(b,'Making '+lot+' shares of '+recipe.name.toLowerCase()+' next season')
   }
@@ -279,6 +308,11 @@ export function analyse(g) {
     for(const p of cells(b.i,b.j,size(b))) occ.set(signature(p),b)
     if(b.type==='road')roads.set(signature(b),b)
   }
+  // The wall's tiles count as occupied, except where a road makes a gate.
+  if(g.wall)for(const t of perimeter(g.wall)){
+    const k=key(t.i,t.j)
+    if(land(g.region,t.i,t.j)&&!occ.has(k))occ.set(k,{type:'wall',i:t.i,j:t.j,wall:true})
+  }
   const scenery=foliage(g.region).filter(o=>!occ.has(signature(o)))
   const trees=new Map(),idle=new Set()
   for(const o of scenery)if(o.name==='pine'||o.name==='cypress'||(o.name==='olive'&&o.w>=24))trees.set(signature(o),o)
@@ -294,7 +328,7 @@ export function analyse(g) {
   let jobs=0
   for(const b of g.buildings){
     if(b.type==='road'||b.burned)continue
-    if(b.type==='hall'||b.type==='park')live.add(b)
+    if(b.type==='hall'||b.type==='park'||isDecor(b.type))live.add(b)
     adjacent(b,(i,j)=>{if(live.has(roads.get(key(i,j)))) live.add(b)})
     if(b.type==='timber'&&!nearTrees(trees,b.i,b.j)){
       idle.add(b);live.delete(b)
@@ -326,26 +360,34 @@ export function analyse(g) {
   const bless=(id,k)=>amount(k,boon(id))
   // Index the live service buildings once, so each home checks only the few
   // that can serve it rather than every building in the city.
-  const services={fountain:[],market:[],physician:[],park:[]}
-  for(const a of g.buildings)if(services[a.type]&&live.has(a))services[a.type].push(a.type==='park'?a:center(a))
+  const services={fountain:[],market:[],physician:[],park:[],square:[],well:[],pleasant:[]}
+  for(const a of g.buildings)if(live.has(a)){
+    if(services[a.type])services[a.type].push(a.type==='park'?a:center(a))
+    const effect=decorations[a.type]?.effect
+    if(effect==='well'||effect==='pleasant')services[effect].push(a)
+  }
   const near=(b,t,d)=>{
     const c=center(b)
     return services[t].some(a=>Math.hypot(a.i-c.i,a.j-c.j)<=d)
   }
   // A proposed home receives the same services as a built one on this plot.
   function housingAt(b,connected){
-    const wet=near(b,'fountain',9),market=near(b,'market',10),care=near(b,'physician',9)
+    const fountain=near(b,'fountain',9),well=near(b,'well',decorLimits.wellRadius),wet=fountain||well
+    const market=near(b,'market',10),care=near(b,'physician',9)
     const park=services.park.some(a=>neighbours(a,b))
-    const level=!connected||!wet||!temple?0:!market?1:!n('theatre')||!luxuries.length?2:!care||!park||!nobleReady?3:4
-    const max=connected?[4,8,12,14,18][level]:0
-    return {wet,market,care,park,max,level}
+    let level=!connected||!wet||!temple?0:!market?1:!n('theatre')||!luxuries.length?2:!care||!park||!nobleReady?3:4
+    // A well alone waters a house, never a townhouse.
+    if(!fountain&&level>1)level=1
+    const plaza=near(b,'square',6),pleasant=near(b,'pleasant',decorLimits.pleasantRadius)
+    const max=connected?[4,8,12,14,18][level]+(plaza&&level>=1?2:0):0
+    return {wet,fountain,well,market,care,park,plaza,pleasant,max,level}
   }
-  let homes=new Map(),capacity=0,water=0,trade=0,health=0,nobles=0,villas=0
+  let homes=new Map(),capacity=0,water=0,trade=0,health=0,nobles=0,villas=0,plazas=0,pleasant=0
   for(const b of g.buildings)if(b.type==='house'){
     const home=housingAt(b,live.has(b))
     homes.set(b,home)
     const {max,wet,market,care,level}=home
-    if(max){capacity+=max;water+=+wet;trade+=+market;health+=+care;nobles+=+(level===4);villas+=+(level===3)}
+    if(max){capacity+=max;water+=+wet;trade+=+market;health+=+care;nobles+=+(level===4);villas+=+(level===3);plazas+=+home.plaza;pleasant+=+home.pleasant}
   }
   const region=regions[g.region],safe=n(region.guard)>=(region.needed||1)||g.region==='ionia'&&wonder==='pharos'
   const first=region.firstEvent??12
@@ -357,31 +399,87 @@ export function analyse(g) {
   const danger=weather&&!safe
   const local=localLife(g,n,weather,until)
   const staff=Math.min(1,g.pop/Math.max(1,jobs))
+  // The council's policy applies only while its house is connected.
+  const policy=n('council')&&policies[g.policy?.id]?g.policy.id:'none'
+  // Forges work from the iron already in store, so their tools never depend
+  // on this season's ore. Each forge makes tools or arms, or stands idle.
+  const forges=new Map()
+  let ironUsed=0,toolsMade=0,arms=0
+  for(const b of live){
+    if(b.type!=='blacksmith')continue
+    const mode=b.mode||'tools',amount=Math.floor(forgeIron*staff)
+    if(mode==='idle'){forges.set(b,'Forge idle');continue}
+    if(!amount){forges.set(b,'Needs workers');continue}
+    if(g.stock.iron-ironUsed<forgeIron){forges.set(b,'Needs '+forgeIron+' iron');continue}
+    ironUsed+=forgeIron
+    if(mode==='arms'){arms++;forges.set(b,arms>armsLimit?'Arms stored · Only two forges add strength':'Arming the militia · +'+armsBonus+'% defence')}
+    else{toolsMade+=amount;forges.set(b,'Forging '+amount+' tools a season')}
+  }
+  const toolDemand=Math.ceil(toolUsers.reduce((k,t)=>k+n(t),0)/toolShare)
+  const toolsUsed=Math.min(toolDemand,(g.stock.tools||0)+toolsMade)
+  const tools=toolDemand?1+toolBoost*toolsUsed/toolDemand:1
+  const crafted=productivity*tools
   const farmYield=g.region==='sicily'&&danger?0:(g.region==='sicily'?27:18)+bless('demeter',5)
   const foodFactor=danger&&g.region==='cyrene'?.25:1
   const storm=danger&&g.region==='ionia'
   const maritime=wonder==='pharos'?1.5:wonder==='colossus'?1.3:1
-  const portProfit=storm?0:Math.round(maritime*((g.region==='ionia'?30:20)+(n('beacon')?8:0)+bless('poseidon',10)))
+  const fleet=Math.min(vessel.limit,g.fleet||0)
+  const privilege=policy==='merchants'?1.2:1
+  const portProfit=storm?0:Math.round(maritime*privilege*(1+vessel.income*fleet)*((g.region==='ionia'?30:20)+(n('beacon')?8:0)+bless('poseidon',10)))
   const catchSize=storm?0:16+bless('poseidon',6)
   const fishing=catchSize*n('fishery')
-  const yieldFood=Math.floor(staff*((farmYield*n('farm')+6*n('orchard'))*foodFactor+fishing+local.food))
-  const meals=Math.ceil(g.pop/4)*(danger&&g.region==='cimmeria'?3:1)
-  const marketProfit=g.region==='cimmeria'?24:12
+  // Flocks graze on any ground. Drought and ash leave them untouched.
+  let foldWool=0
+  for(const b of live)if(b.type==='sheepfold')foldWool+=(g.region==='cyrene'||g.region==='cimmeria'?6:4)+(onHillside(g.region,b.i,b.j)?2:0)
+  const foldFood=5*n('sheepfold')
+  const farming=policy==='agriculture'?1.2:1
+  const yieldFood=Math.floor(farming*staff*((farmYield*n('farm')*tools+6*n('orchard'))*foodFactor+fishing+local.food+foldFood))
+  const meals=Math.ceil(Math.ceil(g.pop/4)*(danger&&g.region==='cimmeria'?3:1)*(policy==='settlement'?1.15:1))
+  const marketProfit=Math.round((g.region==='cimmeria'?24:12)*privilege)
   const potteryProfit=n('market')?16:8
   // A workshop making luxuries gives up its ordinary pottery and sales.
   const potters=n('kiln')-[...live].filter(b=>b.type==='kiln'&&crafts[b.craft]).length
   const plays=playsStaged(g.pop,n('theatre')),playCost=plays?playUpkeep*n('theatre'):0
+  const stalls=Math.min(decorLimits.stalls,n('decorFruitStall'))
+  const soldiers=militiaSize(g.militia)
+  const policyCost={military:3*soldiers,agriculture:25,culture:40}[policy]||0
+  const horsesBred=n('stables')?Math.floor(staff*((g.region==='cyrene'?4:2)*n('stables')+(g.region==='cimmeria'?Math.min(2,n('outpost')):0))):0
   const delta={
-    coins:-playCost+12+Math.floor(g.pop/6)+Math.floor(staff*(portProfit*n('harbour')+marketProfit*n('market')+8*n('orchard')*foodFactor+potteryProfit*potters+local.coins)),
-    food:4+yieldFood-meals,
-    wood:Math.max(0,3+Math.floor(staff*12*n('timber')*productivity)+bless('athena',4)),
-    stone:Math.max(0,2+Math.floor(staff*(g.region==='cyrene'?16:8)*n('quarry')*productivity)+bless('athena',3)),
-    pottery:Math.floor(staff*5*potters),
-    olives:Math.floor(staff*5*n('orchard')*foodFactor)
+    coins:-playCost-policyCost+12+Math.floor(g.pop/6)+decorLimits.stallCoins*stalls+Math.floor(staff*(portProfit*n('harbour')+marketProfit*n('market')+8*n('orchard')*foodFactor+potteryProfit*potters*tools+local.coins+(n('harbour')?tavernSailors*n('tavern'):0))),
+    food:4+yieldFood-meals-tavernFood*n('tavern')-2*n('stables'),
+    wood:Math.max(0,3+Math.floor(staff*12*n("timber")*crafted)+bless('athena',4)),
+    stone:Math.max(0,2+Math.floor(staff*(g.region==='cyrene'?16:8)*n("quarry")*crafted)+bless('athena',3)),
+    pottery:Math.floor(staff*5*potters*tools),
+    olives:Math.floor(staff*5*n('orchard')*foodFactor),
+    wool:Math.floor(staff*foldWool),
+    vintage:Math.floor(staff*((wineRates[g.region]||3)*n('winery')+(g.region==='sicily'?etnaGrapes*Math.min(n('winery'),n('vineyard')):0))),
+    oliveOil:0,
+    tools:toolsMade-toolsUsed,
+    horses:horsesBred
   }
-  const workshops=industry(g,{n,staff,delta,live,ore:bless('hades',4)},productivity)
+  // Each press turns six olives into four jars of oil.
+  for(const b of live){
+    if(b.type!=='olivePress')continue
+    const amount=Math.floor(4*staff)
+    if(!amount)forges.set(b,'Needs workers')
+    else if(g.stock.olives+delta.olives<6)forges.set(b,'Needs 6 olives')
+    else{delta.olives-=6;delta.oliveOil+=amount;forges.set(b,'Pressing 6 olives into '+amount+' oil a season')}
+  }
+  const workshops=industry(g,{n,staff,delta,live,ore:bless("hades",4)},crafted)
+  delta.iron-=ironUsed
+  // Taverns pour first, then the wealthy households. Lamps burn oil in every home.
+  const wineHeld=g.stock.vintage+delta.vintage
+  const tavernsPoured=Math.min(n('tavern'),Math.floor(wineHeld/tavernWine))
+  const householdWine=villas+nobles?Math.ceil((villas+nobles)/4):0
+  const wineServed=wineHeld-tavernsPoured*tavernWine>=householdWine&&householdWine>0
+  delta.vintage-=tavernsPoured*tavernWine+(wineServed?householdWine:0)
+  const lamps=homes.size?Math.ceil(g.pop/60):0
+  const oilServed=lamps>0&&g.stock.oliveOil+delta.oliveOil>=lamps
+  if(oilServed)delta.oliveOil-=lamps
+  const tavernJoy=Math.min(tavernCap,tavernHappiness*n('tavern')+tavernWine*tavernsPoured)
+  const goods=Object.keys(newGoods)
   const capacityByResource={food:300+300*n('granary'),wood:200+200*n('yard'),stone:150+200*n('yard'),
-    pottery:100+100*n('yard'),olives:100+100*n('yard')}
+    pottery:100+100*n('yard'),olives:100+100*n('yard'),...Object.fromEntries(goods.map(k=>[k,newStorage.base+newStorage.yard*n('yard')]))}
   // Losing access to a store pauses deliveries. Existing goods remain available to spend.
   const storedDelta={...delta}
   for(const r in capacityByResource){
@@ -403,15 +501,28 @@ export function analyse(g) {
   const luxuryBonus=Math.min(12,3*luxuries.length)
   const olympicBonus=g.lastGames&&g.turn<g.lastGames.turn+4?g.lastGames.wins*prize.happiness:0
   const eclipse=g.turn>=eclipseTurn&&g.turn<eclipseTurn+seasons.length?(g.eclipse??0):0
+  const houses=Math.max(1,n('house'))
+  // Decorations and squares add a little, never as much as a service.
+  const decor=Math.round(decorLimits.pleasant*pleasant/houses)+Math.min(decorLimits.monument,n('decorHelmet')+n('decorBanner'))
+  const civic=Math.round(6*plazas/houses)+tavernJoy+(oilServed?domesticHappiness:0)+(wineServed?domesticHappiness:0)+(fortified(g)?wallHappiness:0)+
+    (policy==='culture'?6:policy==='merchants'?-5:0)
   const morale=clamp(51+eclipse+(wonder==='colossus'?5:0)+luxuryBonus+local.happiness+olympicBonus+(festival?festivalHappiness:0)+(plays?playHappiness:0)+bless('apollo',8)+Math.round((20*water+12*trade+5*health)/Math.max(1,n('house')))
-    +Math.min(10,n('theatre')*10)+Math.min(10,n('garden')*2)-(rations?0:42),0,100)
+    +Math.min(10,n('theatre')*10)+Math.min(10,n('garden')*2)+decor+civic-(rations?0:42),0,100)
   const shield=boon('zeus')
   const happiness=Math.max(0,morale-(weather?disasterImpact(g,safe,shield).happiness:0))
   // Hera brings more families only while there is food, space and safety.
   const growth=!rations?-Math.min(8,Math.ceil(g.pop/8)):g.pop>capacity?-Math.min(g.pop-capacity,6):
-    danger?0:clamp((happiness>=80?6:happiness>=65?4:2)+bless('hera',2),0,capacity-g.pop)
+    danger?0:clamp((happiness>=80?6:happiness>=65?4:2)+bless('hera',2)+(policy==='settlement'?2:0),0,capacity-g.pop)
+  // A wonder's crew is mustered first. The wall takes the spare hands left.
+  const site=project(g)
+  const wonderCrew=site&&!site.dedicated&&!site.paused&&live.has(site)&&!g.militia.attacking&&currentPhase(site)?Math.min(requiredWorkers,Math.max(0,g.pop-jobs)):0
+  const wall=wallState(g,occ,Math.min(wallWorkers,Math.max(0,g.pop-jobs-wonderCrew)))
+  // The fleet guards an Ionian coast, where raiders come by sea.
+  const edge=Math.min(50,armsBonus*Math.min(armsLimit,arms)+(policy==='military'?15:0)+5*Math.min(2,n('stables'))+(g.region==='ionia'?vessel.defence*fleet:0))
+  const altarSlow=Math.min(decorLimits.altarSlow,Math.floor(n('decorAltar')/2))
   return {occ,roads,live,queue,scenery,trees,idle,n,jobs,staff,homes,housingAt,capacity,water,trade,health,nobles,villas,temple,happiness,luxuries,luxuryUse,luxurySeasons,luxuryCapacity,luxuryBonus,grace,nobleGoods,crafting,potters,delta,capacityByResource,storedDelta,meals,rations,
-    growth:Math.max(4-g.pop,growth),plays,playCost,safe,danger,weather,weatherLeft,until,portProfit,farmYield,catchSize,blessing,boon,shield,local,workshops,wonder,olympicBonus,festival}
+    growth:Math.max(4-g.pop,growth),plays,playCost,safe,danger,weather,weatherLeft,until,portProfit,farmYield,catchSize,blessing,boon,shield,local,workshops,wonder,olympicBonus,
+    policy,policyCost,forges,tools,toolDemand,toolsUsed,arms,fleet,edge,wall,wonderCrew,altarSlow,plazas,pleasant,decor,civic,tavernJoy,tavernsPoured,wineServed,oilServed,householdWine,lamps,stalls,horsesBred,festival}
 }
 export function mission(g,s) {
   if(g.stage===5)return {title:'The Age of Heroes',goals:[['Reach 500 citizens',g.pop,500],['Reach 85% happiness',s.happiness,85],['Dedicate a wonder',0,1]]}
@@ -494,7 +605,7 @@ function regionalDisaster(g,s){
 }
 
 function earthquake(g,s){
-  const targets=g.buildings.filter(b=>!b.burned&&!wonders[b.type]&&!['road','hall','park','garden'].includes(b.type))
+  const targets=g.buildings.filter(b=>!b.burned&&!wonders[b.type]&&!isDecor(b.type)&&!['road','hall','park','garden'].includes(b.type))
   const count=Math.min(targets.length,Math.max(2,Math.ceil(targets.length*.15)))
   const draw=random(g.turn*1031+targets.length)
   const types=[]
@@ -518,6 +629,9 @@ export function seasonNotices(g,s=analyse(g),deliveries) {
   if(g.lastQuake?.pending)delete g.lastQuake.pending
   for(const [r,v] of Object.entries(s.storedDelta))g.stock[r]+=v
   const progress=buildSeason(g,s)
+  const walling=buildWall(g,s.wall,s.policy==='works'?1.25:1)
+  const launched=shipyards(g,s)
+  if(s.policy==='culture')g.prestige=(g.prestige||0)+1
   consume(g.luxuries,s.luxuries,s.luxuryUse)
   craftBatches(g,s,g.stock,g.luxuries)
   // Announce a stage the first time the city's peak reaches its milestone.
@@ -535,7 +649,7 @@ export function seasonNotices(g,s=analyse(g),deliveries) {
   const before={}
   for(const id in gods)if(s.n(id)){
     before[id]=g.favour[id]??60
-    g.favour[id]=clamp(before[id]+(s.wonder==='olympion'?2:-3),0,100)
+    g.favour[id]=clamp(before[id]+(s.wonder==='olympion'?2:-3+(s.altarSlow||0)),0,100)
   }
   const games=resolveGames(g)
   note('games',games,true)
@@ -562,19 +676,46 @@ export function seasonNotices(g,s=analyse(g),deliveries) {
   note('dismissal',dismissal,true)
   if(!raid&&g.region==='cyrene'&&g.turn%4===0)note('fair','The Libyan horse fair has opened at the Agora.')
   note('progress',progress)
+  note('progress',walling)
+  note('fair',launched)
   return notices.sort((a,b)=>urgency[a.kind]-urgency[b.kind]).map(n=>n.text)
+}
+// Each staffed shipyard works one season on its vessel.
+function shipyards(g,s){
+  let launched=0
+  for(const b of g.buildings){
+    if(b.type!=='shipyard'||b.order===undefined||!s.live.has(b)||s.staff<.5)continue
+    b.order++
+    if(b.order>=vessel.seasons){delete b.order;g.fleet=(g.fleet||0)+1;launched++}
+  }
+  if(launched)return (launched===1?'A merchant vessel was launched':launched+' merchant vessels were launched')+' from the shipyard. The fleet now numbers '+g.fleet+'.'
+}
+export function commissionVessel(g,s,b){
+  const building=g.buildings.filter(o=>o.type==='shipyard'&&o.order!==undefined).length
+  if(b?.type!=='shipyard'||b.order!==undefined||!s.live.has(b)||(g.fleet||0)+building>=vessel.limit||!purchase(g,vessel.cost))return false
+  b.order=0
+  record(g,'The shipyard began a new merchant vessel.')
+  return true
+}
+// The council can change its policy every two years.
+export function setPolicy(g,s,id){
+  const left=g.policy?Math.max(0,g.policy.since+policyCooldown-g.turn):0
+  if(!s.n('council')||!Object.hasOwn(policies,id)||left||(g.policy?.id??'none')===id)return false
+  g.policy={id,since:g.turn}
+  record(g,'The council adopted a new policy · '+policies[id].name+'.')
+  return true
 }
 // The single most important notice of the season.
 export function step(g,s,deliveries){return seasonNotices(g,s,deliveries)[0]}
 export function costFor(type,amount=1){
   return Object.fromEntries(Object.entries(buildings[type].cost||{}).map(([r,c])=>[r,c*amount]))
 }
-export function plan(g,s,type,start,end=start) {
+export function plan(g,s,type,start,end=start,options={}) {
   const {i,j}=start
   if(type==='remove'){
     const target=s.occ.get(key(i,j))
     return {type,target,tiles:target?cells(target.i,target.j,size(target)):[start],
-      error:!target?'Choose a building or road':target.type==='hall'?'The founding Agora is permanent':wonders[target.type]?'Manage this site under Wonders':null}
+      error:!target?'Choose a building or road':target.type==='hall'?'The founding Agora is permanent':wonders[target.type]?'Manage this site under Wonders':target.type==='wall'?'Manage the city wall under Wonders':null}
   }
   const isRoad=type==='road'
   // A patron's larger sanctuary may cover its predecessor, which it replaces.
@@ -582,6 +723,8 @@ export function plan(g,s,type,start,end=start) {
   const replaces=god&&g.patron?sanctuary(g,type):undefined
   const tiles=isRoad?line(start,end).filter(p=>!s.roads.has(signature(p))):cells(i,j,tool.n)
   const cost=god?{...tool.cost}:costFor(type,isRoad?tiles.length:1)
+  // Public works raise the timber and marble every new building needs.
+  if(s.policy==='works'&&!isRoad)for(const r of ['wood','stone'])if(cost[r])cost[r]=Math.ceil(cost[r]*1.15)
   const missing=Object.keys(cost).filter(r=>cost[r]>g.stock[r])
   let error
   if(!tiles.length)error='Road already built'
@@ -599,19 +742,35 @@ export function plan(g,s,type,start,end=start) {
   else if(god&&g.patron&&unlockedTier(g)<tier)error='Reach '+sanctuaries[tier].pop+' citizens to build a '+sanctuaries[tier].name.toLowerCase()
   else if(type==='quarry'&&!onHillside(g.region,i,j))error='Quarries need a rocky hillside'
   else if(type==='timber'&&!nearTrees(s.trees,i,j))error='Leave mature trees beside the yard'
+  else if(!unlocked(g,type))error='Reach '+unlockOf(type)+' citizens to build a '+buildings[type].name.toLowerCase()
+  else if(type==='council'&&g.buildings.some(b=>b.type==='council'))error='One council house per city'
+  else if(buildings[type].coast&&!wonders[type]&&!siteNearSea(g.region,i,j,tool.n))error='Choose a site beside the sea'
   // Mark the tiles in the way, so a large footprint shows where it clashes.
   const blocked=isRoad?[]:tiles.filter(p=>!coastal(type)&&!land(g.region,p.i,p.j)||s.occ.has(signature(p))&&s.occ.get(signature(p))!==replaces)
   if(error);
   else if(!coastal(type)&&tiles.some(p=>!land(g.region,p.i,p.j)))error='Choose open land'
   else if(blocked.length)error='This space is occupied'
   else if(missing.length)error='Need more '+missing.map(r=>resourceNames[r].toLowerCase()).join(' and ')
-  let connected=type==='park'
+  let connected=type==='park'||isDecor(type)
   // The proposal has the footprint of the building it would place.
-  const shape={i,j,type,...(type==='theatre'?{n:tool.n}:{}),...(god&&g.patron?{tier:Math.min(tier,2)}:{})}
+  const shape={i,j,type,...(type==='theatre'||type==='warehouse'?{n:tool.n}:{}),...(god&&g.patron?{tier:Math.min(tier,2)}:{})}
   if(!isRoad)adjacent(shape,(a,b)=>{if(s.live.has(s.roads.get(key(a,b))))connected=true})
   const proposal={...shape,tiles,cost,error,blocked,detached:!isRoad&&!connected}
   if(god&&g.patron)proposal.replaces=replaces
   if(type==='house')proposal.level=s.housingAt(proposal,connected).level
+  // Lay the cheapest road to the network. Existing roads cost nothing.
+  if(options.autoRoad&&!isRoad&&!connected&&!roadless(type)&&(!error||error.startsWith('Need more'))){
+    const route=connection(g,s,{i,j,n:tool.n})
+    if(route===null)proposal.noRoute=true
+    else if(route.length){
+      proposal.route=route
+      proposal.buildCost={...cost}
+      proposal.cost={...cost,coins:(cost.coins||0)+roadPrice*route.length}
+      proposal.detached=false
+      const short=Object.keys(proposal.cost).filter(r=>proposal.cost[r]>g.stock[r])
+      proposal.error=short.length?'Need '+short.map(r=>proposal.cost[r]-g.stock[r]+' more '+resourceNames[r].toLowerCase()).join(' and '):null
+    }
+  }
   return proposal
 }
 export function apply(g,p) {
@@ -631,8 +790,9 @@ export function apply(g,p) {
     if(p.type==='road')g.buildings.push(...p.tiles.map(({i,j})=>({type:'road',i,j})))
     else if(wonders[p.type])g.buildings.push({type:p.type,i:p.i,j:p.j,phase:0,delivered:{},work:0,started:g.turn})
     else if(p.tier!=null)g.buildings.push({type:p.type,i:p.i,j:p.j,tier:p.tier})
-    else if(p.type==='theatre')g.buildings.push({type:p.type,i:p.i,j:p.j,n:p.n})
+    else if(p.type==='theatre'||p.type==='warehouse')g.buildings.push({type:p.type,i:p.i,j:p.j,n:p.n})
     else g.buildings.push({type:p.type,i:p.i,j:p.j})
+    if(p.route)g.buildings.push(...p.route.map(({i,j})=>({type:'road',i,j})))
   }
 }
 export function exchange(g,s,r,buy) {
@@ -680,16 +840,22 @@ function muster(m){
 export function defence(g,s=analyse(g)){
   const m=g.militia,band=bands[g.region],total=militiaSize(m)
   const cap=Math.max(4,Math.floor(g.pop/6)),limit=Math.min(s.n('barracks')*6,cap)
-  const power=strength(band,muster(m))
+  // Arms, stables, the fleet and the council's policy strengthen every soldier.
+  const edge=s.edge||0
+  const power=Math.round(strength(band,muster(m))*(100+edge)/100)
   const force=m.force??Math.min(4*cap,10+Math.floor(g.pop/23)+m.wave*3)
   const close=power*(100-fortuneLimit)<force*100&&power*(100+fortuneLimit)>=force*100
-  return {band,total,limit,cavalryLimit:s.nobles,power,force,close,raiders:raiderCount(force),remaining:m.next-g.turn,peace:Math.max(0,m.peace-g.turn)}
+  const walls=fortified(g)
+  const approach=raidApproach(g,s.wall)
+  const side=s.wall?.sections.find(x=>x.id===approach)
+  return {band,total,limit,cavalryLimit:s.nobles+riderPlaces*s.n('stables'),power,force,close,edge,raiders:raiderCount(force),
+    remaining:walls&&!m.attacking?Infinity:m.next-g.turn,peace:Math.max(0,m.peace-g.turn),fortified:walls,approach,wallProtection:side?.len?side.protection:0}
 }
 // A pure forecast lets the renderer show the same losses as an unwatched
 // raid. Late reinforcements can change the outcome, never undo a volley.
 export function raidResult(g,force=g.militia.force??defence(g).force){
   const m=g.militia,band=bands[g.region],start=muster(m)
-  const total=militiaSize(start),power=strength(band,start)
+  const total=militiaSize(start),power=strength(band,start)*(100+(m.edge||0))/100
   const raiders=raiderCount(force),wave=m.wave
   // Old raids already in progress keep their original odds. Only the arrival
   // of a new band rolls fortune, never drawing a frame or opening a save.
@@ -765,20 +931,31 @@ function purchase(g,cost){
   for(const [r,v] of Object.entries(cost))g.stock[r]-=v
   return true
 }
-export function canRecruit(g,d,unit){
-  return unitKeys.includes(unit)&&d.total<d.limit&&
-    (unit!=='cavalry'||(g.militia.cavalry||0)<d.cavalryLimit)&&
-    Object.entries(units[unit]).every(([r,n])=>g.stock[r]>=n)
-}
+// Each stables trains two citizen riders, paid in horses rather than by a villa.
+export const riderPlaces=2,riderCost={coins:180,iron:5,horses:4}
 function noblePlots(s){
   return [...s.homes].filter(([,home])=>home.level===4).map(([b])=>signature(b))
+}
+function stablePlaces(g,s){
+  return g.buildings.filter(b=>b.type==='stables'&&s.live.has(b)).flatMap(b=>Array.from({length:riderPlaces},(_,k)=>'stables:'+signature(b)+':'+k))
+}
+// The next rider takes a villa's place first, then a place at the stables.
+export function cavalryCost(g,s){
+  const m=g.militia,sponsors=m.sponsors??noblePlots(s).slice(0,m.cavalry||0)
+  return noblePlots(s).some(id=>!sponsors.includes(id))?units.cavalry:riderCost
+}
+export function canRecruit(g,d,unit,s){
+  const cost=unit==='cavalry'&&s?cavalryCost(g,s):units[unit]
+  return unitKeys.includes(unit)&&d.total<d.limit&&!d.fortified&&
+    (unit!=='cavalry'||(g.militia.cavalry||0)<d.cavalryLimit)&&
+    Object.entries(cost).every(([r,n])=>(g.stock[r]||0)>=n)
 }
 // A rider belongs to a specific villa. A vacant place at a different villa
 // cannot keep that rider on duty when their own household downgrades.
 export function reconcileCavalry(g){
   const m=g.militia
   if(!m.cavalry)return
-  const plots=noblePlots(analyse(g))
+  const sim=analyse(g),plots=[...noblePlots(sim),...stablePlaces(g,sim)]
   const previous=m.sponsors??plots.slice(0,m.cavalry)
   m.sponsors=previous.filter(id=>plots.includes(id))
   const released=m.cavalry-m.sponsors.length
@@ -786,24 +963,26 @@ export function reconcileCavalry(g){
   m.cavalry=m.sponsors.length
   // A rider who just stood down cannot be lost in a pending volley.
   if(m.volley)m.volley.cavalry=Math.min(m.volley.cavalry||0,m.cavalry+(m.rangedLosses?.cavalry||0))
-  const message=released===1?'One cavalryman stood down after his villa lost noble status.':
-    released+' cavalrymen stood down after their villas lost noble status.'
+  const message=released===1?'One cavalryman stood down after his villa lost noble status or his stables closed.':
+    released+' cavalrymen stood down after their villas lost noble status or their stables closed.'
   record(g,message)
   return message
 }
 export function recruit(g,unit){
   const s=analyse(g),d=defence(g,s)
-  if(!canRecruit(g,d,unit)||!purchase(g,units[unit]))return false
+  const cost=unit==='cavalry'?cavalryCost(g,s):units[unit]
+  if(!canRecruit(g,d,unit,s)||!purchase(g,cost))return false
   if(unit==='cavalry'){
-    const plots=noblePlots(s),sponsors=g.militia.sponsors??=plots.slice(0,g.militia.cavalry||0)
+    const plots=[...noblePlots(s),...stablePlaces(g,s)],sponsors=g.militia.sponsors??=noblePlots(s).slice(0,g.militia.cavalry||0)
     sponsors.push(plots.find(id=>!sponsors.includes(id)))
   }
   g.militia[unit]=(g.militia[unit]||0)+1
+  if(g.militia.attacking)g.militia.edge=s.edge
   return true
 }
 export function tribute(g){
   const m=g.militia
-  if(m.peace>g.turn||!purchase(g,{coins:m.price}))return false
+  if(m.peace>g.turn||fortified(g)||!purchase(g,{coins:m.price}))return false
   m.last='Paid '+m.price+' drachmas to the '+bands[g.region].name+' for four years of peace.'
   record(g,m.last)
   if(m.attacking)m.outcome={kind:'tribute',turn:g.turn,progress:g.progress,gold:m.price,force:m.force,raiders:raiderCount(m.force),...muster(m),volley:m.rangedLosses}
@@ -820,6 +999,7 @@ function ruin(b,turn,s){
 function advanceRaid(g,s){
   const d=defence(g,s),m=g.militia
   let message
+  if(m.attacking)m.edge=s.edge||0
   if(m.attacking){
     const result=m.outcome=raidResult(g,d.force)
     const losses=result.losses
@@ -842,7 +1022,7 @@ function advanceRaid(g,s){
       result.luxuriesLost=exposed.length
       for(const id of exposed)delete g.luxuries[id]
       if(exposed.length)loot.push('unguarded luxury goods')
-      const targets=g.buildings.filter(b=>!b.burned&&!wonders[b.type]&&!['road','hall','park','garden'].includes(b.type)&&!(b.type==='warehouse'&&s.live.has(b)))
+      const targets=g.buildings.filter(b=>!b.burned&&!wonders[b.type]&&!isDecor(b.type)&&!['road','hall','park','garden'].includes(b.type)&&!(b.type==='warehouse'&&s.live.has(b)))
       const count=Math.min(targets.length,Math.max(3,Math.ceil(targets.length*.36)))
       result.burned=count
       for(let k=0;k<count;k++){
@@ -855,12 +1035,26 @@ function advanceRaid(g,s){
     message+=' Casualties · Militia '+militiaSize(losses)+' · Raiders '+losses.raiders+'.'
     endAttack(m)
     m.last=message;m.next=g.turn+12;m.wave++
+  }else if(d.fortified){
+    // A finished wall turns every band away before it reaches the city.
+    if(m.next<=g.turn)m.next=g.turn+12
   }else if(d.remaining<=0){
-    m.attacking=true;m.force=d.force
-    m.fortune=raidFortune(g.region,g.turn,m.wave)
-    message=d.band.name+' are here! Recruit militia or pay tribute before next season.'
+    const side=s.wall?.sections.find(x=>x.id===d.approach)
+    const protection=side?.len?side.protection:0
+    const roll=s.wall?wallRoll(g):100
+    if(roll<protection){
+      // Turned back at the wall: no battle, no losses, no tribute.
+      m.repelled={turn:g.turn,approach:d.approach,protection,roll,band:d.band.name,stage:side.stage}
+      message='The walls turned back the '+d.band.name+' at the '+sideNames[d.approach].toLowerCase()+' approach. The defences there gave '+protection+'% protection. No one was hurt.'
+      m.last=message;m.next=g.turn+12;m.wave++
+    }else{
+      m.attacking=true;m.force=d.force;m.edge=s.edge||0
+      m.fortune=raidFortune(g.region,g.turn,m.wave)
+      if(s.wall)m.breach={turn:g.turn,approach:d.approach,protection,roll}
+      message=d.band.name+' are here!'+(s.wall?' They broke through the '+sideNames[d.approach].toLowerCase()+' approach.':'')+' Recruit militia or pay tribute before next season.'
+    }
   }else if(d.remaining===3){
-    message=d.band.name+' approach. Open Defence to prepare.'
+    message=d.band.name+' approach'+(s.wall?' from the '+sideNames[d.approach].toLowerCase()+'. The defences there give '+d.wallProtection+'% protection':'')+'. Open Defence to prepare.'
   }
   if(message)record(g,message)
   return message

@@ -27,7 +27,9 @@ const paths={
 export const icon=(name)=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">'+paths[name]+'</svg>'
 export const closeButton=target=>`<button class="close" aria-label="Close" data-action="${target}">${icon('close')}</button>`
 export const button=(action,text,primary=false)=>`<button data-action="${action}" class="action${primary?' primary':''}">${text}</button>`
-export const img=(name)=>'<img draggable="false" alt="" src="'+ART[name==='olives'?'branch':name]+'">'
+// The new goods borrow existing paintings until they have icons of their own.
+const aliases={olives:'branch',wool:'cloak',vintage:'decorAmphorae',oliveOil:'oil',tools:'remove',horses:'breeder'}
+export const img=(name)=>'<img draggable="false" alt="" src="'+ART[aliases[name]||name]+'">'
 export const eventBanner=(art,caption)=>`<div class="event-view">${img(art)}</div><div class="event-when">${esc(caption)}</div>`
 
 export const esc=text=>String(text).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[c])

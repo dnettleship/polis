@@ -21,6 +21,10 @@ export function prepareWorld(world){
     city.prestige??=0
     // A city without a patron predates them and keeps its original temples.
     city.best??=city.pop
+    // Cities from before the expansion have no fleet, policy or wall yet.
+    city.fleet??=0
+    city.policy??=null
+    city.wall??=null
   }
   initTrade(world)
   for(const city of world.games)reconcileCavalry(city)
@@ -141,6 +145,9 @@ export function restoreSave(data,index){
   city.eclipse??=0
   city.prestige??=0
   city.best??=city.pop
+  city.fleet??=0
+  city.policy??=null
+  city.wall??=null
   addColony(data,city)
   reconcileCavalry(city)
   data.current=data.games.length-1

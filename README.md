@@ -4,6 +4,8 @@
 
 To play offline, run `npm ci` and `npm run build`, then open [index.html](index.html). The game, fonts and art are bundled into that one file and work without a network. The build file isn't kept in the repository.
 
+For a tour of the game's features with screenshots, open [demo.html](demo.html). It uses the art in `assets/` and the screenshots in `demo/`, so open it from inside the repository.
+
 Choose **New Game** for Campaign or Freeplay. **Continue** reopens the last game you played. On your first visit, **Quick start** offers a Freeplay game in the established port of Kallipolis with a temple of Athena.
 
 ## Campaign and Freeplay
@@ -116,7 +118,7 @@ One-off trades establish lasting contacts. An automatic route qualifies after it
 - Three crafts trade in lots of four shares. Corinth sells fine drinking cups for 60 drachmas, Kition sells filled oil flasks for 70 and Sardis sells glazed beads for 80. Kition buys cups for 32, Sardis buys flasks for 40 and Corinth buys beads for 48. You can top up a craft when you hold 4 shares or fewer, up to 8. Colonies trade crafts at the seller's export price. **Auto** buys a craft when it runs out, and sells one lot a season while keeping 4 shares at home. A manual sale can use the last lot. The offer warns you when that would cost a villa its noble status.
 - Kition buys timber and sells copper and glass panes. Sardis buys food and sells gold and silver. Caere and Carthage supply tin. Carthage also sells ivory, Memphis sells limestone and papyrus, and Tyre sells cedar beams.
 - Project supplies come in lots of 10 and keep indefinitely. **Auto** maintains 10 units before you choose a project. During construction it orders up to the remaining bill, including copper and tin for outstanding bronze. You can order manually at any time.
-- Connect a **Trade warehouse** to store four kinds of luxury. Its two guards patrol the entrance and protect the building and its cargo during raids. Each kind in active storage adds 3 happiness, up to 12. Check **Stores** for supplies and time remaining.
+- Connect a **Trade warehouse** to store four kinds of luxury. New trade warehouses occupy 4 × 4 tiles. Older warehouses keep their 3 × 3 plots. Connected storage yards and trade warehouses show a sample of your city’s goods. Each pile shows one, two or three items as you fill each third of the storage for that good. Its two guards patrol the entrance and protect the building and its cargo during raids. Each kind in active storage adds 3 happiness, up to 12. Check **Stores** for supplies and time remaining.
 - **Routes** lists recurring orders and delivery counts. You can stop a route from either colony. Trade pauses if a port loses service, the buyer lacks money or space, or the seller lacks supplies. A lighthouse protects an Ionian port in a storm.
 
 Routes stay within the game where you created them. Campaign and Freeplay saves include all routes and stores.
@@ -219,6 +221,75 @@ Each region has separate victory and defeat paintings. The report lists how many
 
 The blue and red figures change poses as the groups meet. In large engagements, a miniature can represent several fighters. Only surviving raiders can enter the city after a defeat. Choose **Repair all** to restore damaged buildings. **Defence → View report** reopens the latest report, including the original losses after repairs.
 
+## Trades, the council and decorations
+
+Nine buildings turn the city's raw goods into wool, wine, olive oil, tools and horses. Each needs a road to the Agora and its workers, except the public square, which needs no workers. Locked buildings show the population they need.
+
+| Building | Menu | Size | Unlocks at | Cost | What it does |
+| --- | --- | --- | --- | --- | --- |
+| Shepherd's fold | Food | 3 × 3 | Founding | 70 drachmas, 12 timber | 5 food and 4 wool a season. 6 wool in Cyrenaica and Cimmeria. +2 wool beside the hills |
+| Winery | Food | 3 × 3 | 60 citizens | 95 drachmas, 16 timber, 6 marble | 4 wine in Ionia, 3 in Sicily and Cyrenaica, 2 in Cimmeria. Each Etna vineyard adds 3 in Sicily |
+| Olive press | Industry | 3 × 3 | 80 citizens | 90 drachmas, 14 timber, 10 marble | Presses 6 olives into 4 olive oil |
+| Blacksmith | Industry | 3 × 3 | 100 citizens | 110 drachmas, 15 timber, 15 marble | Forges 3 iron into 3 tools, or into arms |
+| Shipyard | Trade | 4 × 4 | 150 citizens | 180 drachmas, 50 timber, 20 marble | Builds merchant vessels beside the sea |
+| Tavern | Culture | 2 × 2 | 40 citizens | 70 drachmas, 12 timber, 6 marble | 2 happiness, or 4 with wine, up to 8 in all |
+| Public square | Culture | 3 × 3 | 60 citizens | 60 drachmas, 14 marble | Homes within 6 tiles hold 2 more citizens and gain happiness |
+| Council house | Services | 4 × 4 | 200 citizens | 220 drachmas, 30 timber, 50 marble | Sets the city's policy. One per city |
+| Stables | Defence | 3 × 3 | 150 citizens | 130 drachmas, 25 timber, 10 marble | 2 horses a season, or 4 in Cyrenaica. Trains 2 riders |
+
+Select a **Blacksmith** to choose **Tools**, **Arms and armour** or **Idle**. One tool a season serves three farms, lumber yards, quarries, mines, smelters or pottery workshops and makes them up to 15% more productive. Each forge on arms adds 8% to militia strength, up to two forges. Forges work from the iron already in store.
+
+The olive press uses the olives from your groves. Filled oil flasks take 2 pottery and 2 olive oil when you have oil, so olives are not counted twice. Homes burn 1 oil for every 60 citizens, and lit homes add 3 happiness. Taverns pour wine first, then villas and noble villas take theirs, for 3 more happiness.
+
+Select a **Shipyard** to commission a merchant vessel for 60 drachmas and 40 timber. It takes four staffed seasons. Each vessel adds 8% to harbour income, up to six. In Ionia the fleet also adds 3% to militia strength for each vessel.
+
+**Stables** add two citizen riders each. A stables rider costs 180 drachmas, 5 iron and 4 horses and doesn't need a noble villa. Noble villas still sponsor their own riders first. Each stables gives every rider 5% more strength, up to two stables. In Cimmeria each steppe trading post brings 1 more horse.
+
+Select the **Council house** to choose a policy. You can change it every eight seasons.
+
+| Policy | Benefit | Cost |
+| --- | --- | --- |
+| No standing policy | None | None |
+| Encourage settlement | Up to 2 more arrivals a season | Citizens eat 15% more food |
+| Merchant privileges | Harbours and markets earn 20% more | 5 less happiness |
+| Military readiness | Militia strength +15% | 3 drachmas a season for each soldier |
+| Public works | Wonder and wall crews work 25% faster | New buildings cost 15% more timber and marble |
+| Agricultural support | Farms, groves, folds and wharves yield 20% more food | 25 drachmas a season |
+| Cultural patronage | 6 happiness and 1 prestige a season | 40 drachmas a season |
+
+The **Decor** menu has 16 single-tile decorations. They cost a few drachmas, need no road or workers and stay selected so you can place several in a row. Undo and Clear work as for buildings. Their benefits are small and capped.
+
+| Decoration | Benefit |
+| --- | --- |
+| Wayside altar | Every two altars slow the loss of favour by 1 a season, up to 2 |
+| Well | Water for homes within 3 tiles. Well water alone lets a shanty grow to a house |
+| Fruit stall | 2 drachmas a season each, up to five stalls |
+| Olive tree and bench, cypress, vine pergola, flower pot, ornamental pool | Pleasant corners near homes add up to 4 happiness |
+| Hoplite helmet monument, city banner | 1 happiness each, up to 3 |
+| Amphorae, fruit baskets, timber and rope, haystack, brazier, water trough | Decorative |
+
+Wool, wine, olive oil, tools and horses appear in the stores, the ledger, the market and the trade map. Each kind holds 60, plus 100 for each storage yard. Foreign cities buy them. Tyre and Sparta want wool, Carthage and Memphis want wine and oil, Corinth and Kition want tools, and Athens and Thebes want horses.
+
+## The Great City Wall
+
+Reach 300 citizens, then choose **Culture → City wall** or open **Wonders**. Choose **Survey the route** to see the line on the map. Use **Narrow** and **Widen** to move it, then **Begin works**. The wall follows a rectangle around your houses and civic buildings. Mines, quarries, lumber yards, harbours and decorations stay outside. Coasts and impassable ground need no wall. Each road that crosses the line becomes a gatehouse. Buildings on the line are never demolished. They leave gaps, which show in red, until you clear them. Harbours keep working outside the wall.
+
+The wall is built in five stages. Each stage needs a crew of up to 30 spare citizens and a bill that grows with the length of the wall.
+
+| Stage | Fastest | Raids stopped on a finished side |
+| --- | --- | --- |
+| 1 · Excavation and survey | 4 seasons | 0% |
+| 2 · Stone foundations | 6 seasons | 10% |
+| 3 · Defensive masonry | 8 seasons | 35% |
+| 4 · Parapets and fortified approaches | 6 seasons | 65% |
+| 5 · Completed walls and gatehouses | 4 seasons | 100% |
+
+The bill uses marble, timber, iron, bronze, food and drachmas. A typical wall takes about seven years. Deliveries arrive a share at a time, and **Prioritise deliveries** sends as much as possible now. Select any wall tile, or open the wall from **Wonders**, to see the stage, the bill delivered and still to go, the crew, the time left, the share of the perimeter built and each side's protection. Choose a side to build it first. **Pause work** frees the crew. Construction also pauses during a raid. The **Public works** policy speeds the crew by 25%.
+
+Each region's raiders come from their own direction. Ionian ships strike from the south-east and south-west, Sicilian bands from the north, Libyan riders from the south-west and north-west, and steppe riders from the north. The Defence panel names the next approach and its protection. A side's protection is its stage's share, reduced by any gaps. When a band arrives, the game rolls once. If the roll is under the protection, the band turns back: no battle, no casualties, no theft and no tribute. Otherwise the raid goes ahead as before and the report notes the breach. The roll is saved, so reloading cannot change it.
+
+A complete wall stops every raid by land or sea. You never need to pay tribute again. Completion gives 40 prestige and 4 happiness. The wall coexists with any wonder. Earthquakes and the Clear tool cannot damage it. Choose **Defence overlay** to colour each side by its protection.
+
 ## Controls and saves
 
 - Drag to pan. Scroll or pinch to zoom. Use the minimap to travel.
@@ -226,6 +297,7 @@ The blue and red figures change poses as the groups meet. In large engagements, 
 - Use the arrow keys or WASD to pan, H to return to the Agora, G to toggle the grid, U to hide or show the interface, and R for roads.
 - Press Space to pause or resume. Keys 1, 2 and 3 select normal, double and quadruple speed.
 - Right-click or press Escape to leave a tool. Use Command-Z or Ctrl-Z to undo recent construction.
+- **Auto road** is on by default. When you place a building away from the road network, the preview shows the shortest new road to the Agora in gold, with the building cost, "Connecting road · N tiles" at 2 drachmas a tile and the total. Existing roads are free to reuse. If no route exists, you can still place the building, but it stays disconnected. Untick **Auto road** in the construction bar to place buildings without roads. The game remembers your choice. Select a disconnected building and choose **Connect road** to add its road later. One undo removes the building and its road together.
 - Select the gear to save a named snapshot, load a game or return to the main menu. Each campaign autosaves all its colonies together. A named save opens as a separate copy when loaded.
 - Older games appear as **Classic**. They keep independent city dates, unrestricted founding and their original city-level snapshots. Restoring a Classic snapshot adds a copy to that game without any automatic orders.
 
@@ -235,49 +307,51 @@ Progress is stored in the current browser profile. Use the same browser and loca
 
 To work on the source, run `npm ci`, then `npm run build` after edits. The optional `npm start` serves the current source at [127.0.0.1](http://127.0.0.1:4173). This is a separate save location from the standalone file.
 
-Run `npm test` for simulation tests, including all six chapters in each region. The browser checks use an isolated Chrome profile. Set `CHROME_PATH` if Chrome is installed in a nonstandard location. Run `npm run test:browser` and `node tests/features.mjs`. Run `npm run test:browser:all` to run every browser check in turn and list any that fail. Each pull request into `main` runs the build, `npm test` and every browser check through the **Test** GitHub Action in `.github/workflows/test.yml`. If a browser check fails there, its screenshots are attached to the run. The visual checks are in `tests/screens.mjs` and `tests/zoom.mjs`. Run `node tests/temples.mjs` to check all four temple bases against surrounding roads and verify selection at close zoom.
+Run `npm test` for simulation tests, including all six chapters in each region. The browser checks use an isolated Chrome profile. Set `CHROME_PATH` if Chrome is installed in a nonstandard location. Run `npm run test:browser` and `node tests/browser/features.mjs`. Run `npm run test:browser:all` to run every browser check in turn and list any that fail. Each pull request into `main` runs the build and `npm test` through the **Test** GitHub Action in `.github/workflows/test.yml`. The Action doesn't run the browser checks, so run them locally before you merge. The visual checks are in `tests/browser/screens.mjs` and `tests/browser/zoom.mjs`. Run `node tests/browser/temples.mjs` to check all four temple bases against surrounding roads and verify selection at close zoom.
 
-Run `node --test tests/rotation.test.mjs` to check the map coordinates, camera and artwork for every building at all four angles.
+Run `node --test tests/sim/rotation.test.mjs` to check the map coordinates, camera and artwork for every building at all four angles.
 
-Run `node --test tests/fishing.test.mjs` to check that each fishing wharf's boat and each harbour's galley sail out to sea and back from every beach, and stay at their berths when the building is idle or a storm closes the sea.
+Run `node --test tests/sim/fishing.test.mjs` to check that each fishing wharf's boat and each harbour's galley sail out to sea and back from every beach, and stay at their berths when the building is idle or a storm closes the sea.
 
-Run `node tests/rotation.mjs` to check rotation, selection, road drawing, building placement, saves and touch controls in Chrome.
+Run `node tests/browser/rotation.mjs` to check rotation, selection, road drawing, building placement, saves and touch controls in Chrome.
 
-Run `node tests/festivals.mjs` to check all eight festival paintings, guest conversations, saved celebrations and phone layouts.
+Run `node tests/browser/festivals.mjs` to check all eight festival paintings, guest conversations, saved celebrations and phone layouts.
 
-Run `node --test tests/patrons.test.mjs` to check the eight patrons, shrine costs, upgrade milestones, failed and covering upgrades, road loss, blessings at each stage, colony switching, saves and older cities. Run `node tests/patrons.mjs` to check the patron chooser, the Temples panel on a phone, upgrades and every sanctuary stage in four rotations.
+Run `node --test tests/sim/patrons.test.mjs` to check the eight patrons, shrine costs, upgrade milestones, failed and covering upgrades, road loss, blessings at each stage, colony switching, saves and older cities. Run `node tests/browser/patrons.mjs` to check the patron chooser, the Temples panel on a phone, upgrades and every sanctuary stage in four rotations.
 
-Run `node tests/campaign.mjs` for the two modes, expansion order, the shared calendar, game switching, saves and mobile layouts.
+Run `node tests/browser/campaign.mjs` for the two modes, expansion order, the shared calendar, game switching, saves and mobile layouts.
 
-Run `node tests/ledger.mjs` to compare the ledger with a stocked city and check the responsive layout and regional animations. The battle tests also compare the casualty report with the saved roster.
+Run `node tests/browser/ledger.mjs` to compare the ledger with a stocked city and check the responsive layout and regional animations. The battle tests also compare the casualty report with the saved roster.
 
-Run `node tests/trade.mjs` to check the trade map, harbour construction, shipments and route persistence. Run `node tests/battle.mjs` to check both raid outcomes and `node tests/neighbourhood.mjs` to check citizen selection and housing changes on desktop and mobile.
+Run `node tests/browser/trade.mjs` to check the trade map, harbour construction, shipments and route persistence. Run `node tests/browser/battle.mjs` to check both raid outcomes and `node tests/browser/neighbourhood.mjs` to check citizen selection and housing changes on desktop and mobile.
 
-Run `node tests/eclipse.mjs` to check the eclipse popup and reloads. `npm test` includes the rules in `tests/eclipse.test.mjs`.
+Run `node tests/browser/eclipse.mjs` to check the eclipse popup and reloads. `npm test` includes the rules in `tests/sim/eclipse.test.mjs`.
 
-Run `node tests/wonders.mjs` to check mine placement, smelter controls, imports, monument plans, saved construction, the dedication festival and phone layouts.
+Run `node tests/browser/wonders.mjs` to check mine placement, smelter controls, imports, monument plans, saved construction, the dedication festival and phone layouts.
 
-Run `node tests/regional.mjs` to check regional construction, visitor selection, Etna, mobile layouts and saved cities.
+Run `node tests/browser/regional.mjs` to check regional construction, visitor selection, Etna, mobile layouts and saved cities.
 
-Run `node tests/visits.mjs` to check the ships, harbour panels, translated lines and offline voice playback.
+Run `node tests/browser/visits.mjs` to check the ships, harbour panels, translated lines and offline voice playback.
 
-Run `node tests/olympics.mjs` to check the gymnasium, team selection, saved entries, results and rewards on desktop and mobile.
+Run `node tests/browser/olympics.mjs` to check the gymnasium, team selection, saved entries, results and rewards on desktop and mobile.
 
-Run `node tests/raid-dialogs.mjs` to check raid alerts, cavalry recruitment, truces, all eight aftermath paintings and saved reports.
+Run `node tests/browser/raid-dialogs.mjs` to check raid alerts, cavalry recruitment, truces, all eight aftermath paintings and saved reports.
 
-Run `node --test tests/notices.test.mjs` to check that a season with several events reports all of them in order of importance and records each one in the chronicle.
+Run `node --test tests/sim/notices.test.mjs` to check that a season with several events reports all of them in order of importance and records each one in the chronicle.
 
-Run `node --test tests/crafts.test.mjs` to check pottery crafts: batches, scarce pottery and full stores, the noble rule and its grace period for older cities, villa use, and craft sales abroad and between colonies. Run `node tests/crafts.mjs` to choose a craft at a pottery workshop in Chrome, see a blocked batch and check the villa's advice on desktop and phone.
+Run `node --test tests/sim/crafts.test.mjs` to check pottery crafts: batches, scarce pottery and full stores, the noble rule and its grace period for older cities, villa use, and craft sales abroad and between colonies. Run `node tests/browser/crafts.mjs` to choose a craft at a pottery workshop in Chrome, see a blocked batch and check the villa's advice on desktop and phone.
 
-Run `node --test tests/saves.test.mjs` to check that the Load game menu splits games into Campaign, Freeplay and Classic tabs and groups freeplay and classic games by region.
+Run `node --test tests/sim/saves.test.mjs` to check that the Load game menu splits games into Campaign, Freeplay and Classic tabs and groups freeplay and classic games by region.
 
-Run `node tests/broken-saves.mjs` to check that a save the game cannot read is copied to `polis.cities.1.backup` before the next autosave, and that a bad current city falls back to a playable one. `tests/storage.test.mjs` checks how saves are read.
+Run `node tests/browser/broken-saves.mjs` to check that a save the game cannot read is copied to `polis.cities.1.backup` before the next autosave, and that a bad current city falls back to a playable one. `tests/sim/storage.test.mjs` checks how saves are read.
 
-Run `node tests/disaster-dialogs.mjs` to check regional disasters, earthquakes, rebuilding, reloads and overlapping events on desktop and phone.
+Run `node tests/browser/disaster-dialogs.mjs` to check regional disasters, earthquakes, rebuilding, reloads and overlapping events on desktop and phone.
 
-Run `node --test tests/theatre.test.mjs` to check the yearly play schedule, the audience and theatregoers, the theatre's sounds, new 6 × 6 and saved 4 × 4 theatres, and the happiness and upkeep from plays. Run `node tests/theatre.mjs` to watch a play fill the theatre in Chrome and check the theatregoer panel.
+Run `node --test tests/sim/theatre.test.mjs` to check the yearly play schedule, the audience and theatregoers, the theatre's sounds, new 6 × 6 and saved 4 × 4 theatres, and the happiness and upkeep from plays. Run `node tests/browser/theatre.mjs` to watch a play fill the theatre in Chrome and check the theatregoer panel.
 
-Run `node tests/sounds.mjs` to check that the city sounds play without clipping, that building makes a sound and that the City sounds setting silences the ambience and that battles are heard and fall quiet when paused. `tests/sounds.test.mjs` checks how the soundscape follows the view, the seasons, pausing and the separate sounds of quarries, mines, smelters, the harbour, ships, farms and wildlife.
+Run `node tests/browser/sounds.mjs` to check that the city sounds play without clipping, that building makes a sound and that the City sounds setting silences the ambience and that battles are heard and fall quiet when paused. `tests/sim/sounds.test.mjs` checks how the soundscape follows the view, the seasons, pausing and the separate sounds of quarries, mines, smelters, the harbour, ships, farms and wildlife.
+
+Run `node --test tests/sim/expansion.test.mjs` to check the nine new buildings, the new goods, all 16 decorations, the council policies, the forge, the shipyard, stables riders, older saves and colonies. Run `node --test tests/sim/walls.test.mjs` to check the wall survey in all four regions, the five stages and their protection, blocked and breached raids, tribute, wonders and earthquakes. Run `node --test tests/sim/roads.test.mjs` to check automatic roads around buildings, water and walls, their cost, undo and disconnected buildings. Run `node tests/browser/expansion.mjs` to check the new menus, decorations, auto road previews, the council, the forge, the wall survey and panel, four rotations, phone layouts and the frame rate of a fortified city in Chrome. Set `PREVIEWS=1` to save its screenshots in `previews/`.
 
 ## Deploying to the web
 

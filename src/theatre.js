@@ -67,6 +67,6 @@ export function theatreMix(show,view,{speed=1}={}){
 // arc in degrees (0 is to the right, 90 is towards the viewer). The actors
 // stand in the orchestra. The rear painting shows only the outer wall.
 export const seating={
-  theatre:{inner:[203,178,90,28],outer:[188,150,138,80],from:165,to:372,stage:[[148,196],[182,182],[228,180]]},
-  'side-theatre':{inner:[220,178,75,28],outer:[205,150,115,52],from:185,to:340,stage:[[175,186],[212,186],[248,180]]}
+  theatre:{inner:[181,184,58,19],outer:[178,154,124,61],from:191,to:373,stage:[[148,196],[182,182],[215,191]]},
+  'side-theatre':{inner:[186,191,53,20],outer:[194,159,117,59],from:194,to:351,stage:[[162,198],[200,190],[111,203]]}
 }
