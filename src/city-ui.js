@@ -13,13 +13,17 @@ export function localYield(sim){
   const values=[happiness&&'+'+happiness+' happiness',food&&food+' food',coins&&coins+' drachmas']
   return 'This season · '+values.filter(Boolean).join(' · ')+(coins&&sim.staff<1?' at full staffing':'')
 }
+// Visitors who come to a building other than the Agora. The outlook offers
+// to build it until one is connected.
+export const hosts={cimmeria:['market','Build market'],propontis:['fishery','Build wharf'],liguria:['market','Build market'],iberia:['harbour','Build harbour']}
 export function regionalOutlook(g,sim,scene,costMarkup){
   const {type,title,story}=sim.local,def=buildings[type]
   const site=g.buildings.find(b=>b.type===type)
   const guest=scene.locals.find(p=>p.visitor)
   const picture=guest?.image||{ionia:'poet',sicily:'landscape-sicily',cyrene:'breeder',cimmeria:'scythian',propontis:'thracian',liguria:'celt',iberia:'tartessian'}[g.region]
+  const host=hosts[g.region]
   const visit=guest?button('guest',{ionia:'Meet poet',cyrene:'Visit fair',cimmeria:'Meet trader',propontis:'Meet trader',liguria:'Meet trader',iberia:'Meet merchant'}[g.region]):
-    g.region==='sicily'?button('etna','See Etna'):g.region==='cimmeria'?button('local-market','Build market'):''
+    g.region==='sicily'?button('etna','See Etna'):host?button('local-host',host[1]):''
   const working=g.buildings.filter(b=>b.type===type&&sim.live.has(b)).length
   const state=!site?costMarkup(def.cost):working?localYield(sim)+(working>1?' from '+working:''):site.burned?'Needs repairs':'Needs a road'
   return `<section class="local-life">

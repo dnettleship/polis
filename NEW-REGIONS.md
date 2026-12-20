@@ -1,6 +1,6 @@
 # Three new regions: the Propontis, Liguria and Iberia
 
-All three regions are visible. The expanded chart and regional art are in place. The battle ranks and result scenes still use stand-ins pending [integration](#battle-sheets-for-claude).
+All three regions are playable with their own art throughout: terrain, cards, buildings, visitors, raiders, battle ranks, raid and disaster scenes, and the extended sea chart.
 
 ## Outline
 
@@ -25,27 +25,25 @@ Syracuse's campaign moves on from the Black Sea to the far west. All three colon
 
 ## Code changes
 
-* `src/world.js` adds the three regions after Cimmeria. Their order keeps the seeds of existing saves, raids and Olympic rotations. Each region names the region it follows in `like`, and copies its land outline, coast, hills and beaches. `playable(id)` hides a later region until `ART[id]` and `ART['landscape-'+id]` are both bundled. `lendArt` fills missing raid, disaster, battlefield, raider, visitor and building art from earlier regions. `main.js` calls it at start-up.
+* `src/world.js` adds the three regions after Cimmeria. Their order keeps the seeds of existing saves, raids and Olympic rotations. Each region names the region it follows in `like`, and copies its land outline, coast, hills and beaches.
 * `src/regional.js` adds the tuna lookout, tin road depot and esparto ropewalk, and their seasonal stories.
 * `src/game.js` adds the bonuses, the three hazards and the three raiding bands. A region can now set the resource its disaster takes (`loss`). `src/metals.js` adds the depot's tin. `src/trade.js` stops trade during a blockade.
-* `src/campaign.js` adds the three milestones. The journey lists only coasts with art, plus any coast already settled. `campaign-ui.js` and the region chooser follow it, and no longer assume four regions.
-* The other changes add entries to existing tables: disaster and raid text, stand-in battle models, visitor portraits, workers, sea-chart pins and lanes, coastal scenery, and the mistral's weather effect.
-* Tests: new `tests/regions.test.mjs`. Existing tests now cover seven regions, accept stand-in art, and skip unpainted regions in the browser (`bundled()` in `tests/browser.mjs`).
+* `src/campaign.js` adds the three milestones to `expansion`. `campaign-ui.js` and the region chooser list all seven regions and no longer assume four.
+* `src/battle-art.js` reads the later raiders from `regionalMelee` and `regionalRanged`. `src/raid-ui.js` takes their aftermath scenes from the three-row `regionalVictory` and `regionalLoss` sheets.
+* `src/city-ui.js` offers to build the market, fishing wharf or harbour that a visitor needs, as it already did for the Cimmerian market.
+* The other changes add entries to existing tables: disaster and raid text, visitor portraits, workers, sea-chart pins and lanes, coastal scenery, and the mistral's weather effect.
+* Tests: new `tests/regions.test.mjs`, which also checks that every region's art is bundled. Existing simulation and browser tests cover all seven regions, including the uniqueness of all 14 raider models.
 * README and `src/guide.js` describe all seven regions.
 
 Saves need no new fields. No game state changed.
 
 ## Artwork and integration
 
-All three regions have terrain, selection cards, front and back building views, visitors, raider portraits, raid warnings, disaster illustrations and battlefields. See [ART.md](ART.md) for the prompts. The sea chart now reaches eastern Iberia. Its western edge is x = −512 in the original chart coordinates.
+All three regions have terrain, selection cards, front and back building views, visitors, raider portraits, raid warnings, disaster illustrations and battlefields. See [ART.md](ART.md) for the prompts. The sea chart now reaches eastern Iberia. Its western edge is x = −512 in the original chart coordinates. On a narrow chart, the ports show their names only. Athens's name sits a little east of its pin so that it stays clear of Corinth.
 
-### Battle sheets for Claude
+### Battle sheets
 
-The four new sheets use the same row order from top to bottom. The Propontis comes first, then Liguria, then Iberia. The original four regions keep their existing sheets. The new sheets are bundled separately so the current renderer can still crop the original sheets correctly.
+The four battle sheets use the same row order from top to bottom: the Propontis, Liguria, then Iberia. The original four regions keep their existing sheets.
 
-* `regionalMelee.webp` and `regionalRanged.webp` are 1984 × 1152 with four columns and three rows. Each cell is 496 × 384. The figures face right. Use x = 248 and y = 376 within a cell as the starting foot anchor. The poses show a run, a strike or throw, a crouch and a wind-up. Wire these into `src/battle-art.js` and restore the uniqueness check across all 14 models in `tests/raids.test.mjs`.
-* `regionalVictory.webp` and `regionalLoss.webp` are 1448 × 1086. Each scene is 1448 × 362. Use three rows for these sheets in `src/raid-ui.js` and the aftermath styling. Keep four rows for the original sheets.
-
-### Browser checks for Claude
-
-With all seven regions visible, `tests/campaign.mjs` expects three locked coasts when there are six. The title table in `tests/disaster-dialogs.mjs` and the report row list in `tests/raid-dialogs.mjs` cover only the original four regions. In `tests/regional.mjs`, visitors need a fishing wharf in the Propontis, a market in Liguria and a harbour in Iberia before the guest action appears.
+* `regionalMelee.webp` and `regionalRanged.webp` are 1984 × 1152, with cells of 496 × 384. The figures face right. The columns show a run, a strike or throw, a crouch and a wind-up. The game orders them by pose. Close-combat raiders run with the plain and raised-blade frames, guard in the crouch and lunge to strike. Skirmishers run, throw, crouch, and thrust with the wind-up in close combat. Each foot anchor is the centre of the figure's lower legs on the ground line.
+* `regionalVictory.webp` and `regionalLoss.webp` are 1448 × 1086, with three scenes of 1448 × 362. The aftermath view crops three rows from these sheets and four from the original ones.

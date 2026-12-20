@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
-import {openBrowser,url,bundled} from './browser.mjs'
+import {openBrowser,url} from './browser.mjs'
 import {point,regions} from '../src/world.js'
 import {specialties} from '../src/regional.js'
+import {createGame,size} from '../src/game.js'
+import {approach,freePlots} from './road-access.mjs'
+
+// Visitors to these coasts come to a connected building, not the Agora.
+const hosts={cimmeria:['market','Market'],propontis:['fishery','Fishing wharf'],liguria:['market','Market'],iberia:['harbour','Harbour']}
+const guests={ionia:/Ionian poet/,cyrene:/Libyan horse breeder/,cimmeria:/Scythian trader/,propontis:/Thracian trader/,liguria:/Celtic trader/,iberia:/Tartessian merchant/}
 
 const browser=await openBrowser()
 try{
@@ -18,19 +24,21 @@ try{
     await page.waitForTimeout(120)
     await page.screenshot({path:'/private/tmp/polis-regional-'+name+'.png'})
   }
-  const at=(i,j)=>{
+  const loc=(i,j)=>{
     const {x,y}=point(i,j)
-    return page.mouse.click(720+(x-514)*900/602,450+(y-483)*900/602)
+    return [720+(x-514)*900/602,450+(y-483)*900/602]
   }
+  const at=(i,j)=>page.mouse.click(...loc(i,j))
+  const guestPlace={}
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('polis.cities.1')).games[0])
   await page.goto(url)
   for(const [region,def] of Object.entries(specialties)){
-    if(!bundled(region))continue
     if(region!=='ionia')await action('settings')
     await action('new');await action('freeplay')
     await click('[data-region='+region+']')
     if(region==='cyrene'){
       const paintings=await page.locator('.region img').evaluateAll(images=>images.map(im=>[im.naturalWidth,im.naturalHeight]))
-      assert.deepEqual(paintings,Array(Object.keys(regions).filter(bundled).length).fill([884,440]))
+      assert.deepEqual(paintings,Array(Object.keys(regions).length).fill([884,440]))
       await snap('chooser')
       await page.setViewportSize(mobile)
       await snap('chooser-mobile')
@@ -40,10 +48,34 @@ try{
     await press('Space')
     await click('#date')
     assert.ok((await read('#modal')).includes(def.name))
-    if(region==='cimmeria'){
-      await action('local-market')
-      await at(-5,2)
+    if(hosts[region]){
+      // Until the host stands, the outlook offers to build it instead.
+      const [type,place]=hosts[region]
+      assert.equal(await page.locator('.local-life [data-action=guest]').count(),0)
+      await action('local-host')
+      await page.waitForFunction(()=>!document.querySelector('#modal').open)
+      assert.ok(!await page.isHidden('#chosen'))
+      assert.match(await read('#chosen'),new RegExp(place))
+      // Wharves and harbours take the beach sites and then need a road from
+      // the Agora. A market takes any free plot.
+      const fresh=createGame(region),{site,path}=type==='market'?approach(fresh,type,freePlots(fresh,type)):approach(fresh,type)
+      const middle=Math.floor((size({type})-1)/2)+.5
+      await page.mouse.move(...loc(site.i+middle,site.j+middle),{steps:4})
+      await at(site.i+middle,site.j+middle)
+      assert.ok(await page.isHidden('#chosen'),region+' host placed')
+      if(path.length){
+        await click('#toolbar [data-id=road]')
+        await page.mouse.move(...loc(path[0].i,path[0].j))
+        await page.mouse.down()
+        for(const p of path.slice(1))await page.mouse.move(...loc(p.i,p.j),{steps:3})
+        await page.mouse.up()
+        await press('Escape')
+        const roads=(await saved()).buildings.filter(b=>b.type==='road')
+        assert.ok(path.every(p=>roads.some(b=>b.i===p.i&&b.j===p.j)),region+' road')
+      }
       await click('#date')
+      assert.ok((await read('#modal')).includes(def.name))
+      guestPlace[region]=place
     }
     await snap(region+'-calendar')
     if(region==='sicily'){
@@ -56,10 +88,10 @@ try{
       await page.setViewportSize(desktop)
     }else{
       await action('guest')
-      assert.match(await read('#inspect'),{ionia:/Ionian poet/,cyrene:/Libyan horse breeder/,cimmeria:/Scythian trader/}[region])
+      assert.match(await read('#inspect'),guests[region])
       await snap(region+'-guest')
       await action('visit')
-      assert.match(await read('#inspect'),region==='cimmeria'?/Market/:/Agora/)
+      assert.match(await read('#inspect'),new RegExp(guestPlace[region]??'Agora'))
       await press('Escape')
     }
     await press('h')
@@ -87,9 +119,10 @@ try{
   await page.reload()
   await click('#resume')
   await click('#date')
-  assert.match(await read('.local-life'),/16 drachmas/)
+  // The ropewalk earns 12 drachmas plus 10 for its connected harbour.
+  assert.match(await read('.local-life'),/22 drachmas/)
   await action('guest')
-  assert.match(await read('#inspect'),/Scythian trader/)
+  assert.match(await read('#inspect'),guests.iberia)
   assert.deepEqual(errors,[])
-  console.log('Verified all four local buildings, visitors, Etna views, mobile menus and reload.')
+  console.log('Verified all seven local buildings, visitors, Etna views, mobile menus and reload.')
 }finally{await browser.close()}

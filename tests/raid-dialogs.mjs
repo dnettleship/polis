@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {openBrowser,url,bundled} from './browser.mjs'
+import {openBrowser,url} from './browser.mjs'
 import {createGame,bands,date,seasonLength,step,defence,recruit} from '../src/game.js'
 import {nobleCity} from './noble-city.mjs'
 import {regions} from '../src/world.js'
@@ -33,24 +33,27 @@ try{
     assert.ok(await page.locator('#modal').evaluate(el=>el.scrollWidth<=el.clientWidth),name)
     await page.screenshot({path:'/private/tmp/polis-raids-'+name+'.png'})
   }
+  // The first four coasts share four-row aftermath sheets. The later three
+  // have their own three-row sheets.
+  const scenes={ionia:['raid',0],sicily:['raid',1],cyrene:['raid',2],cimmeria:['raid',3],
+    propontis:['regional',0],liguria:['regional',1],iberia:['regional',2]}
   const painting=async (region,result)=>{
-    const name=result==='victory'?'raidVictory':result==='loss'?'raidLoss':'raid-'+region
+    const [set,row]=scenes[region],rows=set==='raid'?4:3
+    const name=result==='victory'?set+'Victory':result==='loss'?set+'Loss':'raid-'+region
     const data=readFileSync(new URL('../assets/'+name+'.webp',import.meta.url)).toString('base64')
     const expected='data:image/webp;base64,'+data
     assert.ok(await page.locator('.event-view img').evaluate((im,src)=>im.naturalWidth>1000&&im.src===src,expected))
     assert.ok((await page.locator('#modal').innerText()).includes(regions[region].name))
     if(result){
-      const row=['ionia','sicily','cyrene','cimmeria'].indexOf(region)
-      assert.ok(await page.locator('.aftermath').evaluate((el,row)=>{
+      assert.ok(await page.locator('.aftermath').evaluate((el,[row,rows])=>{
         const clip=el.getBoundingClientRect(),image=el.firstElementChild.getBoundingClientRect()
-        const start=image.top+row*image.height/4,end=start+image.height/4
+        const start=image.top+row*image.height/rows,end=start+image.height/rows
         return start<=clip.top&&end>=clip.bottom&&image.width>=clip.width&&getComputedStyle(el).overflow==='hidden'
-      },row))
+      },[row,rows]),region+' '+result+' scene')
     }
   }
   await page.goto(url)
   for(const region in regions){
-    if(!bundled(region))continue
     const g=createGame(region)
     if(region==='sicily')Object.assign(g.stock,{pottery:70,olives:30})
     g.turn=g.militia.next-1
@@ -132,7 +135,6 @@ try{
   await click('defence')
   assert.equal(await heading(),'City defence')
   for(const region in regions){
-    if(!bundled(region))continue
     const cityWithVilla=nobleCity(region)
     for(const key of ['hoplite','hoplite','peltast'])assert.ok(recruit(cityWithVilla,key))
     const force=defence(cityWithVilla).power+13

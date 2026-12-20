@@ -1,4 +1,4 @@
-import {DY,tile,regions,clamp,lendArt} from './world.js'
+import {DY,tile,regions,clamp} from './world.js'
 import {buildings,toolFor,nameOf,resourceNames,createGame,analyse,apply,plan,complete,exchange,date,sites,seasonLength,center,depositIndex,gods,record,festival,coastal,defence,tribute,recruit,repair,sendAthletes,advanceVolleys,reconcileCavalry,playHappiness} from './game.js'
 import {Scene,loadArt,overlays,art} from './render.js'
 import {icon,img,esc,button,closeButton} from './icons.js'
@@ -24,7 +24,7 @@ import {inspectPanel} from './inspect-ui.js'
 import {speak,hush} from './voices.js'
 import {soundscape,ambience,effect,audioContext,output,battleSounds} from './sounds.js'
 import {female} from './people.js'
-import {eclipsePanel,artFor,freeplayPanel,coloniesPanel,goalsPanel,chroniclePanel,settingsPanel,templesPanel,festivalPanel,tasksPanel} from './city-ui.js'
+import {eclipsePanel,artFor,freeplayPanel,coloniesPanel,goalsPanel,chroniclePanel,settingsPanel,templesPanel,festivalPanel,tasksPanel,hosts} from './city-ui.js'
 
 const $=s=>document.querySelector(s)
 const all=s=>[...document.querySelectorAll(s)]
@@ -606,13 +606,13 @@ function act(action,walkerKey){
     case 'guest':
     case 'specialty':
     case 'specialty-build':
-    case 'local-market':{
+    case 'local-host':{
       modal.close();cancel()
       if(scene.plan){act('plan');scene.updatePeople(g,sim)}
       $('#toast').hidden=true
       if(action==='etna'){scene.seeEtna();break}
       if(action==='guest'){act('meet',scene.walking.find(p=>p.visitor)?.k);break}
-      if(action==='local-market'){chooseTool('market');break}
+      if(action==='local-host'){chooseTool(hosts[g.region][0]);break}
       if(action==='specialty-build'){chooseTool(sim.local.type);break}
       const site=g.buildings.find(b=>b.type===sim.local.type)
       if(site){
@@ -924,7 +924,6 @@ function frame(now){
   requestAnimationFrame(frame)
 }
 async function boot(){
-  lendArt(ART)
   await loadArt()
   scene=new Scene(map,mini)
   makeHud();mapEvents();refresh(true)

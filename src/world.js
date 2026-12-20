@@ -39,7 +39,6 @@ export const regions = {
   },
   // Later colonies. Each new terrain painting keeps the shoreline, hills and
   // beaches of the region named in `like`, so they share its land outline.
-  // Until a region's own art is bundled, it borrows that region's art.
   propontis: {
     name:'Propontis', sea:'Sea of Marmara', city:'Byzantion', like:'ionia', names:['Byzantion','Chalcedon','Cyzicus','Selymbria','Perinthus','Astacus','Parium','Lampsacus','Proconnesus','Abydos','Sestos','Cardia','Bisanthe'], bonus:'Tuna shoals double the catch. Each fishing wharf also sells 10 drachmas of salt fish.', risk:'Ship fever halves the workforce for two seasons.', event:'Ship fever', shield:'Two physicians keep the sick from spreading it.', guard:'physician', needed:2, loss:'coins', firstEvent:13
   },
@@ -53,20 +52,6 @@ export const regions = {
 for(const r of Object.values(regions))if(r.like){
   const {land,coast,hills,ports}=regions[r.like]
   Object.assign(r,{land,coast,hills,ports})
-}
-// A later region appears in the game only once its terrain painting and its
-// card are bundled. Simulations outside the browser can use every region.
-export const playable=id=>typeof ART==='undefined'||!regions[id].like||!!(ART[id]&&ART['landscape-'+id])
-// Lend the earlier art to a later region until Codex paints its own.
-export const standIns={
-  lookout:'outpost','back-lookout':'back-outpost',depot:'outpost','back-depot':'back-outpost',ropewalk:'stoa','back-ropewalk':'back-stoa',
-  raider4:'raider1',raider5:'raider1',raider6:'raider3',thracian:'merchant',celt:'scythian',tartessian:'merchant'
-}
-export function lendArt(art){
-  const lend=(want,have)=>{if(!art[want]&&art[have])art[want]=art[have]}
-  for(const [id,r] of Object.entries(regions))if(r.like)
-    for(const prefix of ['raid-','disaster-','field-'])lend(prefix+id,prefix+r.like)
-  for(const [want,have] of Object.entries(standIns))lend(want,have)
 }
 export function shore(region, x) {
   let c = regions[region].coast

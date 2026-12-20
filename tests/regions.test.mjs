@@ -1,8 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {analyse,apply,createGame,plan} from '../src/game.js'
-import {regions,playable,lendArt,portSites} from '../src/world.js'
-import {newWorld,nextColony,journey} from '../src/campaign.js'
+import {analyse,apply,bands,createGame,plan} from '../src/game.js'
+import {regions,portSites} from '../src/world.js'
+import {specialties} from '../src/regional.js'
+import {existsSync} from 'node:fs'
+import {newWorld,nextColony,expansion} from '../src/campaign.js'
 import {portIssue} from '../src/trade.js'
 import {approach,freePlots} from './road-access.mjs'
 
@@ -33,31 +35,16 @@ test('later coasts keep the old seeds and share the outline of the painting they
   }
 })
 
-test('a later coast is offered only once Codex has painted its terrain and card',t=>{
-  t.after(()=>{delete globalThis.ART})
-  globalThis.ART={ionia:1,'landscape-ionia':1}
-  assert.ok(playable('sicily'))
-  assert.ok(later.every(id=>!playable(id)))
-  const world=newWorld('campaign')
-  assert.deepEqual(journey(world).map(t=>t.region),['ionia','cyrene','cimmeria'])
-  // A coast settled while its art was present stays in the journey.
-  world.games.push(createGame('liguria'))
-  assert.deepEqual(journey(world).map(t=>t.region),['ionia','cyrene','cimmeria','liguria'])
-  ART.propontis=ART['landscape-propontis']=1
-  assert.ok(playable('propontis'))
-  delete globalThis.ART
-  assert.ok(later.every(playable))
+test('every coast has its terrain, card, scenes, buildings, visitor and raiders bundled',()=>{
+  for(const id of Object.keys(regions)){
+    const {type}=specialties[id]
+    const names=[id,'landscape-'+id,'raid-'+id,'disaster-'+id,'field-'+id,type,'back-'+type,bands[id].image]
+    for(const name of names)assert.ok(existsSync(new URL('../assets/'+name+'.webp',import.meta.url)),name)
+  }
+  for(const name of ['regionalMelee','regionalRanged','regionalVictory','regionalLoss','thracian','celt','tartessian'])
+    assert.ok(existsSync(new URL('../assets/'+name+'.webp',import.meta.url)),name)
+  assert.deepEqual(expansion.map(t=>t.region),['ionia','cyrene','cimmeria',...later])
   assert.equal(nextColony(newWorld('campaign')).region,'ionia')
-})
-
-test('borrowed art fills only the gaps',()=>{
-  const art={'raid-ionia':'a','raid-propontis':'own','field-sicily':'b',outpost:'c',raider1:'d'}
-  lendArt(art)
-  assert.equal(art['raid-propontis'],'own')
-  assert.equal(art['field-liguria'],'b')
-  assert.equal(art.lookout,'c')
-  assert.equal(art.raider5,'d')
-  assert.equal(art.propontis,undefined)
 })
 
 test('tuna shoals double the catch, the lookout pays per wharf and the autumn run feeds the city',()=>{
@@ -131,10 +118,8 @@ test('Tartessian silver pays at each mine, and a Punic blockade closes the harbo
   assert.ok(analyse(g).portProfit>0)
 })
 
-test('each later coast has its own raiders, visitors and colony milestone',async()=>{
-  const {bands}=await import('../src/game.js')
-  const world=newWorld('campaign')
-  const order=journey(world).map(t=>[t.region,t.population])
+test('each later coast has its own raiders, visitors and colony milestone',()=>{
+  const order=expansion.map(t=>[t.region,t.population])
   assert.deepEqual(order.slice(3),[['propontis',500],['liguria',600],['iberia',700]])
   assert.deepEqual(later.map(id=>bands[id].name),['Thracian War Bands','Salyan Hill Tribes','Iberian Warriors'])
 })

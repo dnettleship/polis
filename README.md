@@ -44,7 +44,7 @@ Luxury goods show how many seasons of supply remain and whether guards protect t
 
 ## Regional life
 
-Select the **date** to find a visitor, look towards Etna or build the regional building. You can build as many as you can staff. Connect each one to the Agora by road. The figures below are for each building and assume full staffing.
+Select the **date** to find a visitor, look towards Etna or build the regional building. Where visitors come to a market, fishing wharf or harbour, the date offers to build one until it is connected. You can build as many as you can staff. Connect each one to the Agora by road. The figures below are for each building and assume full staffing.
 
 | Region | What to look for | Building | Benefit |
 | --- | --- | --- | --- |
@@ -251,7 +251,7 @@ Run `node tests/festivals.mjs` to check all eight festival paintings, guest conv
 
 Run `node --test tests/patrons.test.mjs` to check the eight patrons, shrine costs, upgrade milestones, failed and covering upgrades, road loss, blessings at each stage, colony switching, saves and older cities. Run `node tests/patrons.mjs` to check the patron chooser, the Temples panel on a phone, upgrades and every sanctuary stage in four rotations.
 
-Run `node tests/campaign.mjs` for the two modes, expansion order, the shared calendar, game switching, saves and mobile layouts.
+Run `node tests/campaign.mjs` for the two modes, expansion through all seven regions, the shared calendar, game switching, saves and mobile layouts.
 
 Run `node tests/ledger.mjs` to compare the ledger with a stocked city and check the responsive layout and regional animations. The battle tests also compare the casualty report with the saved roster.
 
@@ -261,23 +261,23 @@ Run `node tests/eclipse.mjs` to check the eclipse popup and reloads. `npm test` 
 
 Run `node tests/wonders.mjs` to check mine placement, smelter controls, imports, monument plans, saved construction, the dedication festival and phone layouts.
 
-Run `node tests/regional.mjs` to check regional construction, visitor selection, Etna, mobile layouts and saved cities.
+Run `node tests/regional.mjs` to check regional construction, the market, wharf or harbour each visitor needs, visitor selection, Etna, mobile layouts and saved cities.
 
 Run `node tests/visits.mjs` to check the ships, harbour panels, translated lines and offline voice playback.
 
 Run `node tests/olympics.mjs` to check the gymnasium, team selection, saved entries, results and rewards on desktop and mobile.
 
-Run `node tests/raid-dialogs.mjs` to check raid alerts, cavalry recruitment, truces, all eight aftermath paintings and saved reports.
+Run `node tests/raid-dialogs.mjs` to check raid alerts, cavalry recruitment, truces, all fourteen aftermath scenes and saved reports.
 
 Run `node --test tests/notices.test.mjs` to check that a season with several events reports all of them in order of importance and records each one in the chronicle.
 
-Run `node --test tests/regions.test.mjs` to check the Propontis, Liguria and Iberia: their bonuses, regional buildings, hazards and protection, their place in the campaign, and that each one appears only once its terrain painting is bundled.
+Run `node --test tests/regions.test.mjs` to check the Propontis, Liguria and Iberia: their bonuses, regional buildings, hazards and protection, their place in the campaign, and that the art for every region is bundled.
 
 Run `node --test tests/saves.test.mjs` to check that the Load game menu splits games into Campaign, Freeplay and Classic tabs and groups freeplay and classic games by region.
 
 Run `node tests/broken-saves.mjs` to check that a save the game cannot read is copied to `polis.cities.1.backup` before the next autosave, and that a bad current city falls back to a playable one. `tests/storage.test.mjs` checks how saves are read.
 
-Run `node tests/disaster-dialogs.mjs` to check regional disasters, earthquakes, rebuilding, reloads and overlapping events on desktop and phone.
+Run `node tests/disaster-dialogs.mjs` to check all seven regional disasters, earthquakes, rebuilding, reloads and overlapping events on desktop and phone.
 
 Run `node --test tests/theatre.test.mjs` to check the yearly play schedule, the audience and theatregoers, the theatre's sounds, and the happiness and upkeep from plays. Run `node tests/theatre.mjs` to watch a play fill the theatre in Chrome and check the theatregoer panel.
 
