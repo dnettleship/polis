@@ -28,6 +28,13 @@ const scenery={
     chalk:[[507,4,171],[592,34,113],[675,65,169],[752,97,168],[742,376,153],[653,464,149],[557,447,129],[747,503,156],[183,304,69],[41,145,68]]
   }
 }
+// Later regions keep the margins of the painting they follow, with local
+// trees and rock: pine and cypress on the Bosporus, white limestone on the
+// Ligurian coast and pine scrub on the Iberian shore.
+const swap=(like,names)=>Object.fromEntries(Object.entries(scenery[like]).filter(([k])=>names[k]!==null).map(([k,v])=>[names[k]??k,v]))
+scenery.propontis=swap('ionia',{})
+scenery.liguria=swap('sicily',{basalt:'limestoneCrag',etna:null})
+scenery.iberia=swap('cyrene',{palms:'pine',mesa:'limestoneCrag'})
 
 export const vent={x:1442,y:49}
 

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import {createGame,analyse,plan,apply,step,complete,exchange,mission,size,sites,recruit,defence,tribute,repair,festival,unlockedTier} from '../src/game.js'
 import {regions,portSites,tile,point} from '../src/world.js'
 import {toggleRoute,tradingPartners,merchants} from '../src/trade.js'
-import {newWorld,advanceSeason,nextColony,settle} from '../src/campaign.js'
+import {newWorld,advanceSeason,nextColony,settle,expansion} from '../src/campaign.js'
 import {project,remainingCosts,dedicate} from '../src/wonders.js'
 import {approach,freePlots} from './road-access.mjs'
+import {specialties} from '../src/regional.js'
 
 test('starting settlement has no overlap, every building works and population can grow',()=>{
   const g=createGame('ionia',undefined,true),s=analyse(g)
@@ -60,27 +61,29 @@ test('each hazard interrupts the associated income for exactly two seasons',()=>
     const g=createGame(region)
     const place=(type,i,j,to)=>apply(g,plan(g,analyse(g),type,{i,j},to))
     g.pop=16 // Compare the same workforce in every region.
-    const resource=region==='ionia'?'coins':'food'
+    // Ship fever empties the farms. A blockade closes the harbour.
+    const resource=region==='ionia'||region==='iberia'?'coins':'food'
     if(region==='ionia'){place('road',-3,3,{i:-3,j:11});place('harbour',-3,12)}
+    else if(region==='iberia'){place('road',3,3,{i:3,j:10});place('harbour',3,11)}
     else if(region==='cimmeria'){
       place('market',4,3)
       assert.equal(analyse(g).delta.coins,38)
     }
     else place('farm',4,3)
     const normal=analyse(g).delta[resource]
-    assert.equal(normal,{ionia:44,sicily:27,cyrene:18,cimmeria:0}[region])
+    assert.equal(normal,{ionia:44,sicily:27,cyrene:18,cimmeria:0,propontis:18,liguria:18,iberia:34}[region],region)
     const start=regions[region].firstEvent??12
     for(let turn=start;turn<=start+2;turn++){
       g.turn=turn
       const s=analyse(g)
       assert.equal(s.danger,turn<start+2)
-      assert.equal(s.delta[resource],turn<start+2?{ionia:14,sicily:0,cyrene:4,cimmeria:-8}[region]:normal)
+      assert.equal(s.delta[resource],turn<start+2?{ionia:14,sicily:0,cyrene:4,cimmeria:-8,propontis:9,liguria:9,iberia:14}[region]:normal,region)
     }
     g.turn=start
-    place(regions[region].guard,-2,-5)
-    if(region==='cimmeria')place('granary',0,-5)
+    g.stock.coins+=300;g.stock.wood+=50;g.stock.stone+=50
+    const large=['physician','barracks'].includes(regions[region].guard)
+    for(const [i,j] of (large?[[-6,-4],[4,-4]]:[[-2,-5],[0,-5],[-4,-5]]).slice(0,regions[region].needed||1))place(regions[region].guard,i,j)
     if(region==='cyrene'){
-      place('fountain',0,-5)
       place('road',3,-3,{i:3,j:-29})
       place('quarry',4,-30)
       assert.equal(analyse(g).delta.stone,18)
@@ -146,9 +149,11 @@ for(const region in regions)test('all six chapters reachable in '+region,t=>{
   add('barracks',-6,0)
   const hoplites=['ionia','sicily'].includes(region)?3:2
   for(let k=0;k<4;k++)assert.ok(recruit(g,k<hoplites?'hoplite':'peltast'))
-  const first={ionia:[-3,12],sicily:[-3,8],cyrene:[3,11],cimmeria:[-5,9]}[region]
-  const last=portSites(region).find(a=>a.i===(region==='ionia'||region==='cimmeria'?12:13))
-  if(region==='cimmeria')add('road',-3,3,-5,3)
+  // A later region shares the shoreline of the painting it follows.
+  const like=regions[region].like??region
+  const first={ionia:[-3,12],sicily:[-3,8],cyrene:[3,11],cimmeria:[-5,9]}[like]
+  const last=portSites(region).find(a=>a.i===(like==='ionia'||like==='cimmeria'?12:13))
+  if(like==='cimmeria')add('road',-3,3,-5,3)
   add('road',first[0],3,first[0],first[1]-1)
   add('harbour',...first)
   add('road',3,-3,26,-3)
@@ -177,6 +182,12 @@ for(const region in regions)test('all six chapters reachable in '+region,t=>{
   add('road',last.i,3,last.i,last.j-1)
   add('harbour',last.i,last.j)
   add('physician',last.i-3,8)
+  // A later colony leans on its own trade, as a player there would.
+  if(regions[region].like){
+    extend(specialties[region].type,freePlots(g,specialties[region].type))
+    if(region==='propontis'){extend('fishery');extend('physician',freePlots(g,'physician'))}
+    if(region==='iberia')extend('copperMine')
+  }
   for(const i of [4,6,8,10,14,16])add('park',i,6)
   for(const i of [12,16,20,24])add('farm',i,-7)
   for(const i of [8,10,12,14,16])add('garden',i,-13)
@@ -200,7 +211,7 @@ for(const region in regions)test('all six chapters reachable in '+region,t=>{
     return g.buildings.at(-1)
   }
   const place=type=>extend(type,freePlots(g,type))
-  const type={ionia:'colossus',sicily:'pharos',cyrene:'olympion',cimmeria:'library'}[region]
+  const type={ionia:'colossus',sicily:'pharos',cyrene:'olympion',cimmeria:'library'}[like]
   extend('ironMine')
   const furnace=place('smelter')
   place('yard')
@@ -228,7 +239,12 @@ for(const region in regions)test('all six chapters reachable in '+region,t=>{
     if(g.turn>180)assert.fail(JSON.stringify({region,stock:g.stock,pop:g.pop,phase:b.phase,delivered:b.delivered,partners:tradingPartners(data),happiness:analyse(g).happiness,crew:g.pop-analyse(g).jobs}))
   }
   assert.equal(g.stage,6)
-  if(region==='sicily')assert.deepEqual(data.games.map(c=>c.region),['sicily','ionia','cyrene','cimmeria'])
+  if(region==='sicily'){
+    // Syracuse founds the colonies in order. It may outgrow the later milestones too.
+    const order=['sicily',...expansion.map(t=>t.region)]
+    assert.ok(data.games.length>=4)
+    assert.deepEqual(data.games.map(c=>c.region),order.slice(0,data.games.length))
+  }
   else assert.equal(data.games.length,1)
   assert.equal(analyse(g).wonder,type)
   assert.equal(mission(g,analyse(g)),undefined)

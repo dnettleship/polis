@@ -38,6 +38,8 @@ export function industry(g,s,productivity){
     // Hades adds ore at each staffed mine. The yard's limit still applies.
     delta[key]=Math.max(0,Math.floor(n(mine)*(rate*productivity+(s.ore||0))*staff))
   }
+  // Ligurian depots bring tin down the Rhône.
+  delta.tin+=Math.floor((s.tin||0)*staff)
   for(const b of live){
     if(b.type!=='smelter')continue
     const k=b.mode||'iron',recipe=recipes[k]

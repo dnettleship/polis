@@ -57,7 +57,8 @@ test('camera turns preserve a zoomed centre and return from constrained edges wi
 
 test('each building, home design, ruin and wonder stage has four renderings with bundled art',()=>{
   const s=analyse(createGame())
-  const available=name=>assert.ok(existsSync(new URL('../assets/'+name+'.webp',import.meta.url)),name)
+  const exists=name=>existsSync(new URL('../assets/'+name+'.webp',import.meta.url))
+  const available=name=>assert.ok(exists(name),name)
   function check(b){
     const results=views.map(view=>{
       const sprites=spriteList(b,s,view)

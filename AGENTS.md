@@ -60,6 +60,10 @@ Egyptian, Etruscan and Punic trader lines are recorded with the Kokoro model kep
 * Don't delete art. Move it to `unused-art/` instead.
 * Keep changes focused on the task. When you finish, say which files you changed and which tests you ran.
 
+## New regions
+
+[NEW-REGIONS.md](NEW-REGIONS.md) outlines the Propontis, Liguria and Iberia and holds Codex's prompt for their terrain paintings. A later region stays hidden in the game until `assets/<region>.webp` and `assets/landscape-<region>.webp` both exist. Until then it borrows earlier art.
+
 ## Patron artwork
 
 [Patron integration notes for Claude](PATRONS.md) list the eight gods, sprite keys, festival banners and proposed building sizes. The artwork is bundled. The notes distinguish current rules from proposed gameplay.

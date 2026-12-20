@@ -22,6 +22,21 @@ const disasters={
     image:'people',impact:'Triple food consumption',
     story:'Snow buries the roads across the steppe. Families crowd around their hearths as the cold deepens.',
     relief:'The granaries have enough grain to see the city through the cold. Food consumption stays at its usual level.'
+  },
+  propontis:{
+    image:'people',impact:'Half the workforce sick',
+    story:'A merchant ship brought fever to the quays. It spreads from house to house, and the workshops fall quiet.',
+    relief:'The physicians keep the sick apart. The fever burns out before it reaches the workshops.'
+  },
+  liguria:{
+    image:'farm',impact:'−50% farm and grove yields',
+    story:'The mistral roars down the Rhône valley. It strips the olive trees and flattens the wheat.',
+    relief:'The cypress groves break the wind. The fields behind them stand.'
+  },
+  iberia:{
+    image:'galley',impact:'Harbours and trade stop',
+    story:'Punic galleys lie across the mouth of the bay. No merchant ship dares to leave or enter.',
+    relief:'Guard ships crewed from the barracks escort the merchants past the blockade.'
   }
 }
 

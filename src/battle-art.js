@@ -12,6 +12,14 @@ const blue=atlas('blueRanks',columns,rows,332)
 const red=atlas('redRanks',columns,rows,332)
 const faction=atlas('factionRanks',[0,313,628,919,1254],[0,314,628,939,1254],300)
 const mounted=atlas('nobleCavalry',[0,490,965,1536],[0,483,1024],470)
+// The later sheets sit on a regular grid of 496 × 384 cells, one region per
+// row. Each cell lists its column, then the foot anchor, in pose order.
+function grid(sheet,height){
+  return (row,cells)=>cells.map(([column,anchor,foot])=>({
+    sheet,anchor,foot,height,left:column*496,top:row*384,w:496,h:384
+  }))
+}
+const regionalMelee=grid('regionalMelee',325),regionalRanged=grid('regionalRanged',355)
 export const cavalryModel=10
 const frames=[
   blue(0,[[166,338],[533,335],[856,328],[1215,332]]),
@@ -24,7 +32,15 @@ const frames=[
   faction(1,[[140,623],[454,621],[776,623],[1068,621]]),
   faction(2,[[140,933],[449,934],[747,932],[1042,931]]),
   faction(3,[[144,1250],[445,1250],[748,1250],[1042,1250]]),
-  [...mounted(0,[[248,455],[724,452],[1235,452]]),...mounted(1,[[247,963],[731,971],[1230,969]])]
+  [...mounted(0,[[248,455],[724,452],[1235,452]]),...mounted(1,[[247,963],[731,971],[1230,969]])],
+  // Melee: run, then run with the blade raised, crouch and lunge.
+  regionalMelee(0,[[0,245,376],[3,1709,376],[2,1230,377],[1,666,376]]),
+  regionalMelee(1,[[0,238,760],[3,1730,760],[2,1217,760],[1,684,760]]),
+  regionalMelee(2,[[0,236,1144],[3,1709,1144],[2,1224,1144],[1,657,1144]]),
+  // Skirmishers: run, throw, crouch, then the overhead wind-up as a thrust.
+  regionalRanged(0,[[0,196,376],[1,672,376],[2,1234,376],[3,1738,376]]),
+  regionalRanged(1,[[0,193,760],[1,681,761],[2,1225,761],[3,1738,761]]),
+  regionalRanged(2,[[0,197,1144],[1,672,1144],[2,1228,1144],[3,1735,1144]])
 ]
 
 // The model stays the same when a skirmisher changes stance.
@@ -32,7 +48,10 @@ export const raiderModels={
   ionia:{melee:2,ranged:6},
   sicily:{melee:3,ranged:7},
   cyrene:{melee:8,ranged:4},
-  cimmeria:{melee:9,ranged:5}
+  cimmeria:{melee:9,ranged:5},
+  propontis:{melee:11,ranged:14},
+  liguria:{melee:12,ranged:15},
+  iberia:{melee:13,ranged:16}
 }
 function oval(c,x,y,w,h,paint){
   c.fillStyle=paint

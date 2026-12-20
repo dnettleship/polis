@@ -4,13 +4,15 @@ import {specialties} from './regional.js'
 import {expansion,nextColony,modes} from './campaign.js'
 import {button,img,icon,esc} from './icons.js'
 
+const list=names=>names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names.join('')
+
 export function modeChooser(){
   return `<div class="modes">
     <button class="mode-choice" data-action="campaign">
       ${img('landscape-sicily')}
       <span class="mode-copy">
         <strong>Campaign</strong><b>Syracuse · Sicily · 650 BC</b>
-        <span>Grow Syracuse and found colonies in Ionia, Cyrenaica and Cimmeria. All four cities share a calendar.</span>
+        <span>Grow Syracuse and found colonies in ${list(expansion.map(t=>regions[t.region].name))}. Every city shares one calendar.</span>
         <span class="mode-start">Start campaign ${icon('down')}</span>
       </span>
     </button>
@@ -28,10 +30,10 @@ export function modeChooser(){
 export function campaignPanel(data){
   const capital=data.games[0],target=nextColony(data)
   const needed=target?target.population-capital.pop:0
-  const status=!target?'All four regions settled':target.ready?'Ready to settle '+regions[target.region].name:
-    'Syracuse needs '+needed+' more '+(needed===1?'citizen':'citizens')+' to settle '+regions[target.region].name+'.'
   const journey=[{region:'sicily'},...expansion]
-  return `<div class="row"><h3>${date(capital)}</h3><span class="chip">${data.games.length} / 4 regions</span></div>
+  const status=!target?'Every region settled':target.ready?'Ready to settle '+regions[target.region].name:
+    'Syracuse needs '+needed+' more '+(needed===1?'citizen':'citizens')+' to settle '+regions[target.region].name+'.'
+  return `<div class="row"><h3>${date(capital)}</h3><span class="chip">${data.games.length} / ${journey.length} regions</span></div>
     <p class="${target&&!target.ready?'':'good'}">${status}</p>
     <div class="journey">${journey.map(({region,population},i)=>{
       const city=data.games[i],place=regions[region].name,ready=target?.region===region&&target.ready

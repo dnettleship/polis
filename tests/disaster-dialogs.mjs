@@ -5,7 +5,7 @@ import {regions} from '../src/world.js'
 
 // Each regional hazard opens its screen in the season it strikes, and the
 // regional outlook can reopen it.
-const titles={ionia:'Sea storm',sicily:'Etna erupts',cyrene:'Summer drought',cimmeria:'Harsh winter'}
+const titles={ionia:'Sea storm',sicily:'Etna erupts',cyrene:'Summer drought',cimmeria:'Harsh winter',propontis:'Ship fever',liguria:'Mistral',iberia:'Punic blockade'}
 const shots=process.env.SHOTS
 const browser=await openBrowser()
 try{
@@ -113,5 +113,5 @@ try{
     assert.deepEqual(errors,[])
     await page.close()
   }
-  console.log('Verified four regional disasters, earthquakes, repairs, reloads and overlapping events on desktop and phone.')
+  console.log('Verified seven regional disasters, earthquakes, repairs, reloads and overlapping events on desktop and phone.')
 }finally{await browser.close()}
