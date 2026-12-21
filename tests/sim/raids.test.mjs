@@ -7,7 +7,7 @@ import {advanceSeason,prepareWorld,selectCity} from '../../src/campaign.js'
 import {toggleRoute} from '../../src/trade.js'
 import {cavalryModel,poseFor,spriteFor} from '../../src/battle-art.js'
 import {regions} from '../../src/world.js'
-import {build,nobleCity} from '../helpers/noble-city.mjs'
+import {build,nobleCity,addStables} from '../helpers/noble-city.mjs'
 
 function start(region,hoplite,peltast,force){
   const city=createGame(region)
@@ -175,8 +175,24 @@ test('one roll per raid can turn a close battle either way and survives a save a
   }
 })
 
-test('cavalry requires a noble sponsor, an open militia place and the full cost',()=>{
+test('noble riders need connected stables to enlist but keep serving without them',()=>{
   const g=nobleCity()
+  const stock={...g.stock}
+  assert.equal(recruit(g,'cavalry'),false)
+  assert.deepEqual(g.stock,stock)
+  addStables(g)
+  const stable=g.buildings.find(b=>b.type==='stables')
+  stable.j=-12
+  assert.equal(recruit(g,'cavalry'),false)
+  stable.j=-6
+  assert.ok(recruit(g,'cavalry'))
+  build(g,'remove',0,-6)
+  assert.equal(g.militia.cavalry,1)
+})
+
+test('noble cavalry requires a noble sponsor, an open militia place and the full cost',()=>{
+  const g=nobleCity()
+  addStables(g)
   const initial={...g.stock}
   for(const [key,n] of [['coins',399],['iron',9]]){
     g.stock[key]=n
@@ -198,18 +214,19 @@ test('cavalry requires a noble sponsor, an open militia place and the full cost'
   assert.equal(recruit(g,'cavalry'),false)
   assert.deepEqual(g.stock,{...initial,coins:initial.coins-400,iron:initial.iron-10})
   const d=defence(g)
-  assert.deepEqual([d.cavalryLimit,d.total,d.power],[1,1,12])
+  assert.deepEqual([d.cavalryLimit,d.total,d.power],[3,1,13])
 })
 
 test('a downgraded household releases its own rider even when a different villa has a vacancy',()=>{
   const g=nobleCity()
+  addStables(g)
   assert.ok(recruit(g,'cavalry'))
   build(g,'park',0,6)
   const {games:[loaded]}=prepareWorld(JSON.parse(JSON.stringify({games:[g],current:0})))
   assert.deepEqual(loaded.militia.sponsors,['-2,4'])
-  assert.equal(defence(loaded).cavalryLimit,2)
+  assert.equal(defence(loaded).cavalryLimit,4)
   build(loaded,'remove',-2,6)
-  assert.equal(defence(loaded).cavalryLimit,1)
+  assert.equal(defence(loaded).cavalryLimit,3)
   assert.equal(loaded.militia.cavalry,0)
   assert.match(loaded.events[0].message,/stood down/)
   assert.ok(recruit(loaded,'cavalry'))
@@ -224,6 +241,7 @@ test('a downgraded household releases its own rider even when a different villa 
 
 test('a same-season shipment keeps a villa noble, a failed renewal permanently removes the rider',()=>{
   const g=nobleCity()
+  addStables(g)
   build(g,'road',-3,3,{i:-3,j:11})
   build(g,'harbour',-3,12)
   const world=prepareWorld({games:[g],current:0})
@@ -246,6 +264,7 @@ test('a same-season shipment keeps a villa noble, a failed renewal permanently r
 
 test('a mounted force uses six poses and accounts for cavalry casualties once across both phases',()=>{
   const g=nobleCity()
+  addStables(g)
   assert.ok(recruit(g,'cavalry'))
   Object.assign(g.militia,{attacking:true,force:10})
   const poses=new Set()
@@ -276,6 +295,7 @@ test('a mounted force uses six poses and accounts for cavalry casualties once ac
 
 test('a rider who survives a raid but loses his villa stands down separately from battle casualties',()=>{
   const g=nobleCity()
+  addStables(g)
   assert.ok(recruit(g,'cavalry'))
   Object.assign(g.militia,{attacking:true,force:10})
   g.luxuries.linen=1

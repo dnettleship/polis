@@ -4,7 +4,7 @@ import {analyse,createGame,step,crafts,initCrafts,recruit} from '../../src/game.
 import {prepareWorld} from '../../src/campaign.js'
 import {trading,toggleRoute,sail,merchants} from '../../src/trade.js'
 import {inventory} from '../../src/ledger.js'
-import {build,nobleCity} from '../helpers/noble-city.mjs'
+import {build,nobleCity,addStables} from '../helpers/noble-city.mjs'
 
 // A noble city with a road to the north and three workshops beside it.
 function workshopCity(){
@@ -119,6 +119,7 @@ test('older noble cities keep the old rule for four seasons, and reloading never
   const city=world.games[0]
   assert.equal(city.craftGrace,city.turn+4)
   assert.equal(analyse(city).grace,4)
+  addStables(city)
   assert.ok(recruit(city,'cavalry'))
   for(let k=0;k<3;k++){
     step(city)
@@ -168,6 +169,7 @@ test('crafts sell abroad in four-share lots, and automatic sales keep a lot at h
 
 test('selling the last lot of a noble good stands the rider down at once',()=>{
   const {g,world}=tradingCity()
+  addStables(g)
   assert.ok(recruit(g,'cavalry'))
   g.luxuries.cups=4
   assert.ok(!trading(world).ship({from:g.id,to:'kition',good:'cups'}).error)

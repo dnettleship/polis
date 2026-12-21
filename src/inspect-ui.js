@@ -80,7 +80,7 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
     text=`Level ${home.level+1} of 5 · Space for ${home.max} citizens<br>${[['Temple connected to the Agora',sim.temple],['Fountain within 9 tiles',home.wet],['Market within 10 tiles',home.market],['Theatre in the city',sim.n('theatre')],['Villa · 1 luxury in store',sim.luxuries.length>=1],[sim.grace?'Noble villa · 2 different luxuries':'Noble villa · 2 luxuries, one a craft',sim.nobleGoods.length===2],['Garden next door',home.park],['Physician within 9 tiles',home.care]].map(([label,ok])=>'<span class="'+(ok?'good':'')+'">'+(ok?'✓ ':'○ ')+label+'</span>').join('<br>')}`
     if(home.level===3)text+='<br>Uses a quarter share of '+goods[sim.luxuries[0]].toLowerCase()+' each season.'+(home.care&&home.park&&nobleAdvice(sim)?' '+nobleAdvice(sim):'')
     if(home.level===4)text+='<br>Uses half a share each of '+sim.nobleGoods.map(k=>goods[k].toLowerCase()).join(' and ')+' every season. '+(g.militia.sponsors?.includes(signature(b))?
-      'This household fields one rider. He leaves if the villa downgrades.':'This household can sponsor one rider. Recruit in Defence.')
+      'This household fields one rider. He leaves if the villa downgrades.':'This household can sponsor one rider. '+(sim.n('stables')?'Recruit in Defence.':'Connect stables to recruit in Defence.'))
     if(home.level>=3&&sim.grace)text+='<br><span class="bad">Noble villas need a craft in '+plural(sim.grace,'season')+'. '+supplyCraft+'</span>'
   }else if(sim.idle.has(b)) text='This yard has run out of trees. Plant a sacred grove or an olive grove beside it to resume logging.'
   else if(!on) text='Connect a road along one side of this building to the Agora. It cannot serve the city yet.'

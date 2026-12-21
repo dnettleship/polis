@@ -7,6 +7,12 @@ export function build(g,type,i,j,end){
   apply(g,p)
 }
 
+export function addStables(g){
+  g.best=Math.max(g.best??0,150)
+  build(g,'stables',0,-6)
+  assert.equal(analyse(g).n('stables'),1)
+}
+
 export function nobleCity(region='ionia'){
   const g=createGame(region)
   Object.assign(g.stock,{coins:3000,wood:200,stone:250,iron:30})

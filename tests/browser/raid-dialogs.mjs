@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {openBrowser,url} from '../helpers/browser.mjs'
 import {createGame,bands,date,seasonLength,step,defence,recruit} from '../../src/game.js'
-import {nobleCity} from '../helpers/noble-city.mjs'
+import {nobleCity,addStables} from '../helpers/noble-city.mjs'
 import {regions} from '../../src/world.js'
 
 const browser=await openBrowser()
@@ -134,8 +134,13 @@ try{
   assert.equal(await heading(),'Raid repelled')
   await click('defence')
   assert.equal(await heading(),'City defence')
+  await load(nobleCity())
+  await page.click('[data-id=defence]')
+  assert.ok(await page.locator('[data-recruit=cavalry]').isDisabled())
+  assert.match(await page.innerText('.raid-muster'),/Connect stables/)
   for(const region in regions){
     const cityWithVilla=nobleCity(region)
+    addStables(cityWithVilla)
     for(const key of ['hoplite','hoplite','peltast'])assert.ok(recruit(cityWithVilla,key))
     const force=defence(cityWithVilla).power+13
     Object.assign(cityWithVilla.militia,{attacking:true,force,fortune:10,next:0})

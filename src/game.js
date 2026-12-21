@@ -953,8 +953,9 @@ export function cavalryCost(g,s){
   const m=g.militia,sponsors=m.sponsors??noblePlots(s).slice(0,m.cavalry||0)
   return noblePlots(s).some(id=>!sponsors.includes(id))?units.cavalry:riderCost
 }
-export function canRecruit(g,d,unit,s){
-  const cost=unit==='cavalry'&&s?cavalryCost(g,s):units[unit]
+export function canRecruit(g,d,unit,s=analyse(g)){
+  if(unit==='cavalry'&&!s.n('stables'))return false
+  const cost=unit==='cavalry'?cavalryCost(g,s):units[unit]
   return unitKeys.includes(unit)&&d.total<d.limit&&!d.fortified&&
     (unit!=='cavalry'||(g.militia.cavalry||0)<d.cavalryLimit)&&
     Object.entries(cost).every(([r,n])=>(g.stock[r]||0)>=n)
