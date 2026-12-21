@@ -3,7 +3,11 @@ import {existsSync} from 'node:fs'
 export const url=new URL('../../index.html',import.meta.url).href
 export async function openBrowser(){
   const paths=[process.env.CHROME_PATH,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/usr/bin/google-chrome','/usr/bin/chromium']
-  const browser=await chromium.launch({headless:true,executablePath:paths.find(p=>p&&existsSync(p))})
+  // Reuse the renderer for successive loads of the standalone file. A new
+  // renderer can otherwise open the previous city while Chrome is still
+  // transferring the save and the next test's sessionStorage fixture.
+  const browser=await chromium.launch({headless:true,executablePath:paths.find(p=>p&&existsSync(p)),
+    args:['--renderer-process-limit=1']})
   // Set POLIS_THROTTLE (for example 4) to slow every page's CPU, as on a slow CI runner.
   const rate=Number(process.env.POLIS_THROTTLE)
   const newPage=browser.newPage.bind(browser)
@@ -20,10 +24,6 @@ export async function openBrowser(){
         dispatchEvent(new Event('pagehide'))
         Storage.prototype.setItem=Storage.prototype.removeItem=Storage.prototype.clear=()=>{}
       })
-      // Storage writes reach Chrome's browser process asynchronously. Give
-      // both the save and any sessionStorage fixture time to reach it before
-      // a replacement renderer opens the same file.
-      await page.waitForTimeout(250)
     }
     for(const name of ['reload','goto']){
       const navigate=page[name].bind(page)
