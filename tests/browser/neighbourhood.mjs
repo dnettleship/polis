@@ -11,6 +11,7 @@ for(const [type,i,j] of [['athena',-4,-7],['market',-6,1],['theatre',3,-9],['war
   assert.ok(!proposal.error,proposal.error)
   apply(game,proposal)
 }
+game.buildings.find(b=>b.type==='theatre').buildLeft=0
 game.luxuries={linen:4,cups:1}
 game.progress=16
 assert.equal(analyse(game).nobles,1)

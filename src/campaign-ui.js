@@ -9,7 +9,7 @@ const list=names=>names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-
 export function modeChooser(){
   return `<div class="modes">
     <button class="mode-choice" data-action="campaign">
-      ${img('landscape-sicily')}
+      ${img('campaign-syracuse')}
       <span class="mode-copy">
         <strong>Campaign</strong><b>Syracuse · Sicily · 650 BC</b>
         <span>Grow Syracuse and found colonies in ${list(expansion.map(t=>regions[t.region].name))}. Every city shares one calendar.</span>
@@ -31,10 +31,12 @@ export function campaignPanel(data){
   const capital=data.games[0],target=nextColony(data)
   const needed=target?target.population-capital.pop:0
   const journey=[{region:'sicily'},...expansion]
+  const painting=!target?'campaign-completion':target.ready?'campaign-departure':null
   const status=!target?'Every region settled':target.ready?'Ready to settle '+regions[target.region].name:
     'Syracuse needs '+needed+' more '+(needed===1?'citizen':'citizens')+' to settle '+regions[target.region].name+'.'
   return `<div class="row"><h3>${date(capital)}</h3><span class="chip">${data.games.length} / ${journey.length} regions</span></div>
     <p class="${target&&!target.ready?'':'good'}">${status}</p>
+    ${painting?`<div class="voyage-view">${img(painting)}</div>`:''}
     <div class="journey">${journey.map(({region,population},i)=>{
       const city=data.games[i],place=regions[region].name,ready=target?.region===region&&target.ready
       const description=city?`${esc(city.name)} · ${city.pop} citizens${city.prestige?' · '+city.prestige+' prestige':''}`:ready?'8 settlers ready to sail':
@@ -70,7 +72,7 @@ export function patronPicker(chosen){
 }
 
 export function foundSyracuse(patron){
-  return `<div class="voyage-view">${img('landscape-sicily')}</div>
+  return `<div class="voyage-view">${img('campaign-ortygia')}</div>
     <div class="row"><h3>Syracuse · Sicily</h3><span class="chip">Spring, 650 BC</span></div>
     <p>Eight settlers from Corinth land on the island of Ortygia. Choose the god who will watch over the new city.</p>
     ${patronPicker(patron)}
@@ -79,7 +81,7 @@ export function foundSyracuse(patron){
 
 export function expedition(region,capital,patron){
   const r=regions[region]
-  return `<div class="voyage-view">${img('landscape-'+region)}</div>
+  return `<div class="voyage-view">${img('campaign-settlement')}</div>
     <div class="row"><h3>${r.sea}</h3><span class="chip">${date(capital)}</span></div>
     <p>${specialties[region].flavour} <span class="good">${r.bonus}</span></p>
     <p>${r.risk} ${r.shield}</p>

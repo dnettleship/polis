@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {existsSync} from 'node:fs'
-import {advanceVolleys,createGame,defence,raidResult,raidFortune,fortuneLimit,recruit,seasonLength,step,tribute} from '../../src/game.js'
+import {analyse,plan,constructionStage,advanceConstruction,advanceVolleys,createGame,defence,raidResult,raidFortune,fortuneLimit,recruit,seasonLength,step,tribute} from '../../src/game.js'
 import {battleFrame} from '../../src/battle.js'
 import {advanceSeason,prepareWorld,selectCity} from '../../src/campaign.js'
 import {toggleRoute} from '../../src/trade.js'
 import {cavalryModel,poseFor,spriteFor} from '../../src/battle-art.js'
 import {regions} from '../../src/world.js'
-import {build,nobleCity,addStables} from '../helpers/noble-city.mjs'
+import {build,nobleCity,addStables,addCavalryBuildings} from '../helpers/noble-city.mjs'
 
 function start(region,hoplite,peltast,force){
   const city=createGame(region)
@@ -175,12 +175,66 @@ test('one roll per raid can turn a close battle either way and survives a save a
   }
 })
 
+test('only a connected Large Barracks builds over two seasons and contributes to the blockade guard',()=>{
+  const g=nobleCity('iberia')
+  assert.match(plan(g,analyse(g),'largeBarracks',{i:4,j:6}).error,/150 citizens/)
+  g.pop=g.best=150
+  g.stock.wood+=50
+  build(g,'largeBarracks',4,6)
+  const site=g.buildings.at(-1)
+  assert.equal(site.buildLeft,2*seasonLength)
+  assert.equal(analyse(g).n('theatre'),1)
+  step(g)
+  assert.equal(constructionStage(site),'Foundations')
+  assert.equal(site.buildLeft,2*seasonLength)
+  build(g,'road',3,4,{i:3,j:6})
+  step(g)
+  assert.equal(constructionStage(site),'Scaffold')
+  assert.equal(defence(g).limit,6)
+  assert.equal(analyse(g).safe,false)
+  const world=prepareWorld(JSON.parse(JSON.stringify({games:[g],current:0})))
+  const loaded=world.games[0]
+  assert.equal(analyse(loaded).constructionSites[0].buildLeft,seasonLength)
+  advanceSeason(world)
+  assert.equal(analyse(loaded).safe,true)
+  loaded.pop=150
+  assert.equal(defence(loaded).limit,24)
+  build(loaded,'remove',3,5)
+  assert.equal(defence(loaded).limit,6)
+})
+
+test('citizens use either barracks while nobles require a finished Large Barracks',()=>{
+  const g=nobleCity()
+  addStables(g)
+  g.stock.horses=12
+  g.stock.wood+=50
+  build(g,'road',3,4,{i:3,j:6})
+  build(g,'largeBarracks',4,6)
+  const before={...g.stock}
+  assert.equal(recruit(g,'cavalry'),false)
+  assert.deepEqual(g.stock,before)
+  assert.ok(recruit(g,'citizenRider'))
+  assert.equal(g.stock.horses,8)
+  build(g,'remove',4,-3)
+  assert.equal(recruit(g,'citizenRider'),false)
+  advanceConstruction(analyse(g),2*seasonLength)
+  assert.ok(recruit(g,'citizenRider'))
+  assert.equal(recruit(g,'citizenRider'),false)
+  assert.ok(recruit(g,'cavalry'))
+  assert.equal(g.stock.horses,4)
+  build(g,'remove',4,6)
+  assert.equal(g.militia.cavalry,3)
+  const legacy=prepareWorld({games:[g],current:0})
+  assert.equal(legacy.mode,'classic')
+  assert.equal(g.militia.cavalry,3)
+})
+
 test('noble riders need connected stables to enlist but keep serving without them',()=>{
   const g=nobleCity()
   const stock={...g.stock}
   assert.equal(recruit(g,'cavalry'),false)
   assert.deepEqual(g.stock,stock)
-  addStables(g)
+  addCavalryBuildings(g)
   const stable=g.buildings.find(b=>b.type==='stables')
   stable.j=-12
   assert.equal(recruit(g,'cavalry'),false)
@@ -192,7 +246,7 @@ test('noble riders need connected stables to enlist but keep serving without the
 
 test('noble cavalry requires a noble sponsor, an open militia place and the full cost',()=>{
   const g=nobleCity()
-  addStables(g)
+  addCavalryBuildings(g)
   const initial={...g.stock}
   for(const [key,n] of [['coins',399],['iron',9]]){
     g.stock[key]=n
@@ -201,7 +255,7 @@ test('noble cavalry requires a noble sponsor, an open militia place and the full
     assert.deepEqual(g.stock,before)
     g.stock[key]=initial[key]
   }
-  for(const type of ['barracks','park']){
+  for(const type of ['largeBarracks','park']){
     const blocked=structuredClone(g)
     const b=blocked.buildings.find(b=>b.type===type)
     build(blocked,'remove',b.i,b.j)
@@ -219,7 +273,7 @@ test('noble cavalry requires a noble sponsor, an open militia place and the full
 
 test('a downgraded household releases its own rider even when a different villa has a vacancy',()=>{
   const g=nobleCity()
-  addStables(g)
+  addCavalryBuildings(g)
   assert.ok(recruit(g,'cavalry'))
   build(g,'park',0,6)
   const {games:[loaded]}=prepareWorld(JSON.parse(JSON.stringify({games:[g],current:0})))
@@ -241,7 +295,7 @@ test('a downgraded household releases its own rider even when a different villa 
 
 test('a same-season shipment keeps a villa noble, a failed renewal permanently removes the rider',()=>{
   const g=nobleCity()
-  addStables(g)
+  addCavalryBuildings(g)
   build(g,'road',-3,3,{i:-3,j:11})
   build(g,'harbour',-3,12)
   const world=prepareWorld({games:[g],current:0})
@@ -264,7 +318,7 @@ test('a same-season shipment keeps a villa noble, a failed renewal permanently r
 
 test('a mounted force uses six poses and accounts for cavalry casualties once across both phases',()=>{
   const g=nobleCity()
-  addStables(g)
+  addCavalryBuildings(g)
   assert.ok(recruit(g,'cavalry'))
   Object.assign(g.militia,{attacking:true,force:10})
   const poses=new Set()
@@ -295,7 +349,7 @@ test('a mounted force uses six poses and accounts for cavalry casualties once ac
 
 test('a rider who survives a raid but loses his villa stands down separately from battle casualties',()=>{
   const g=nobleCity()
-  addStables(g)
+  addCavalryBuildings(g)
   assert.ok(recruit(g,'cavalry'))
   Object.assign(g.militia,{attacking:true,force:10})
   g.luxuries.linen=1

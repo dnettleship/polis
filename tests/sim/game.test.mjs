@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {createGame,analyse,plan,apply,step,complete,exchange,mission,size,sites,recruit,defence,tribute,repair,festival,unlockedTier} from '../../src/game.js'
+import {advanceConstruction,constructionDuration,createGame,analyse,plan,apply,step,complete,exchange,mission,size,sites,recruit,defence,tribute,repair,festival,unlockedTier} from '../../src/game.js'
 import {regions,portSites,tile,point} from '../../src/world.js'
 import {toggleRoute,tradingPartners,merchants} from '../../src/trade.js'
 import {newWorld,advanceSeason,nextColony,settle,expansion} from '../../src/campaign.js'
@@ -336,7 +336,9 @@ test('five home levels respond to services, stocked luxuries and a shared garden
   change('theatre',3,-9);assert.equal(level(),2)
   assert.ok(exchange(g,analyse(g),'stone',true))
   change('warehouse',-7,-3);assert.equal(level(),2)
-  g.luxuries.linen=4;assert.equal(level(),3)
+  g.luxuries.linen=4;assert.equal(level(),2)
+  advanceConstruction(analyse(g),constructionDuration)
+  assert.equal(level(),3)
   change('physician',4,3);assert.equal(level(),3)
   change('park',0,6);assert.equal(level(),3)
   change('park',-2,6);assert.equal(level(),3)

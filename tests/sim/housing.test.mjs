@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {analyse,apply,createGame,levels,plan,step} from '../../src/game.js'
+import {advanceConstruction,constructionDuration,analyse,apply,createGame,levels,plan,step} from '../../src/game.js'
 import {build,nobleCity} from '../helpers/noble-city.mjs'
 import {homeSprite} from '../../src/render.js'
 
@@ -50,6 +50,8 @@ test('a housing preview matches the finished home after a save and reload at eve
   build('theatre',3,-9)
   build('warehouse',-7,-3)
   g.luxuries={linen:4,cups:1}
+  check(2)
+  advanceConstruction(analyse(g),constructionDuration)
   check(3)
   build('physician',4,3)
   build('park',-2,6)

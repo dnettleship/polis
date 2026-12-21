@@ -1,4 +1,4 @@
-import {date,buildings,bands,defence,repairCost,resourceNames,units,raiderRoles,canRecruit,militiaSize,unitPower,fortuneLimit,cavalryCost,riderPlaces} from './game.js'
+import {date,buildings,bands,defence,repairCost,resourceNames,recruits,raiderRoles,canRecruit,militiaSize,unitPower,fortuneLimit,unlocked,riderPlaces} from './game.js'
 import {sideNames} from './walls.js'
 import {regions} from './world.js'
 import {button,img,eventBanner,esc} from './icons.js'
@@ -22,7 +22,7 @@ export function aftermathScene(region,kind){
   const later=!!regions[region].like,name=kind==='victory'?'Victory':'Loss'
   return {sheet:(later?'regional':'raid')+name,rows:later?3:4,row:scenes[region]}
 }
-const unitNames={hoplite:'Hoplites',peltast:'Peltasts',cavalry:'Noble cavalry'}
+const unitNames={hoplite:'Hoplites',peltast:'Peltasts',cavalry:'Noble cavalry',citizenRider:'Citizen riders'}
 const unitIcon=k=>k==='cavalry'?`<span class="cavalry-icon">${img('nobleCavalry')}</span>`:img(k)
 
 function aftermath(g,result){
@@ -109,6 +109,7 @@ function fortifications(g,s,d){
 }
 export function defencePanel(g,s,costMarkup,note){
   const m=g.militia,d=defence(g,s),band=d.band
+  const citizens=(m.sponsors||[]).filter(id=>id.startsWith('stables:')).length
   const deadline=m.attacking?date(g)+' · One season to respond':d.fortified?'Protected by the city wall':d.peace?'Truce until '+date({turn:m.peace}):'Next raid · '+date({turn:m.next})
   const imminent=m.attacking||(!d.peace&&d.remaining<=3)
   const target=resourceNames[band.target].toLowerCase()
@@ -130,10 +131,22 @@ export function defencePanel(g,s,costMarkup,note){
       <div class="row"><b>Militia · ${d.total} / ${d.limit}</b><strong class="${d.close?'uncertain':d.power>=d.force?'good':'bad'}">${m.rangedLosses?'Mustered defence':'Defence'} ${d.power} vs ${d.force}</strong></div>
       <div class="raid-meter"><div style="width:${Math.min(100,100*d.power/d.force)}%"></div></div>
       ${d.close?`<small class="uncertain">Close contest · Fortune can shift defence by ±${fortuneLimit}%.</small>`:''}
-      <div class="row subrow">${img('palaestra')}<div class="summary"><b>Barracks · ${s.n('barracks')} connected</b><br>${costMarkup(buildings.barracks.cost)}</div>${button('barracks','Build barracks')}</div>
-      ${Object.entries(units).map(([k,base])=>{const cost=k==='cavalry'?cavalryCost(g,s):base;return `<div class="row subrow">
-        ${unitIcon(k)}<div class="summary"><b>${unitNames[k]} · ${m[k]||0}${k==='cavalry'?'/'+d.cavalryLimit:''}</b>
-        <small>+${unitPower(band,k)} defence each${k==='cavalry'?(s.n('stables')?' · One per noble villa, '+riderPlaces+' per stables':' · Connect stables to recruit riders'):''}</small></div>
+      ${['barracks','largeBarracks'].map(k=>{
+        const b=buildings[k],open=unlocked(g,k)
+        return `<div class="row subrow">${img(b.icon||k)}<div class="summary"><b>${b.name} · ${s.n(k)} connected</b>
+          <small>${b.places} places${open?k==='largeBarracks'?' · Two seasons':'':' · Reach '+b.unlock+' citizens'}</small>
+          ${costMarkup(b.cost)}</div><button class="action" data-action="${k}" aria-label="Build ${b.name}" ${open?'':'disabled'}>Build</button></div>`
+      }).join('')}
+      ${Object.entries(recruits).map(([k,cost])=>{
+        const citizen=k==='citizenRider',unit=citizen?'cavalry':k
+        const count=citizen?citizens+'/'+(s.n('stables')*riderPlaces):k==='cavalry'?((m.cavalry||0)-citizens)+'/'+s.nobles:m[k]||0
+        let hint=''
+        if(unit==='cavalry'&&!s.n('stables'))hint+=' · Connect stables'
+        if(k==='cavalry'&&!s.n('largeBarracks'))hint+=' · Complete and connect a Large Barracks'
+        if(k==='cavalry'&&!s.nobles)hint+=' · Needs a noble villa'
+        return `<div class="row subrow">
+        ${unitIcon(unit)}<div class="summary"><b>${unitNames[k]} · ${count}</b>
+        <small>+${unitPower(band,unit)} defence each${hint}</small></div>
         ${costMarkup(cost)}<button class="action" data-recruit="${k}" aria-label="Recruit ${unitNames[k].toLowerCase()}" ${canRecruit(g,d,k,s)?'':'disabled'}>Recruit</button></div>`}).join('')}
       <div class="row subrow">${img('stables')}<div class="summary"><b>Stables · ${s.n('stables')} connected</b><br>${costMarkup(buildings.stables.cost)}</div>${button('stables','Build stables')}</div>
       <div class="row raid-stock"><small>In reserve</small>${costMarkup({coins:g.stock.coins,wood:g.stock.wood,iron:g.stock.iron})}</div>
@@ -142,7 +155,7 @@ export function defencePanel(g,s,costMarkup,note){
       <small>${d.peace?'Truce in effect':'Next demand rises to '+fmt(Math.ceil(m.price*1.5))+' drachmas.'}</small></div>
       <button class="action" data-action="tribute" ${d.peace||d.fortified||m.price>g.stock.coins?'disabled':''}>Pay ${fmt(m.price)} drachmas</button></div>
     <div class="actions">${button('metals','Metals & mining')}${m.attacking?button('watch','Watch the raid',true):button('close','Return to city',true)}</div>
-    <details><summary>Militia and recruitment</summary><p>Each connected barracks unlocks six recruits. Population permits one per six citizens, with a minimum of four. Each noble villa can sponsor one rider within that limit. If it downgrades, its rider leaves. Fortune can raise or lower defence by up to ${fortuneLimit}% each raid.</p></details>`
+    <details><summary>Militia and recruitment</summary><p>Connect either barracks to recruit infantry and, with stables, citizen riders. Each stables supports two citizen riders. Noble cavalry also needs a completed Large Barracks. Population permits one per six citizens, with a minimum of four. Each noble villa can sponsor one rider within that limit. If it downgrades, its rider leaves. Fortune can raise or lower defence by up to ${fortuneLimit}% each raid.</p></details>`
 }
 
 export function raidOutcome(g,costMarkup){

@@ -8,17 +8,20 @@ import {visitFrame} from './visits.js'
 import {festivals} from './festivals.js'
 import {gulls} from './gulls.js'
 import {performance,seating} from './theatre.js'
-import {size,center,signature,neighbours,coastal,gods,deposits,tierOf,sanctuaryArt,crafts,craftLimit,lot} from './game.js'
+import {constructionStage,size,center,signature,neighbours,coastal,gods,deposits,tierOf,sanctuaryArt,crafts,craftLimit,lot} from './game.js'
 import {decorations} from './decor.js'
 import {wallImages,outward,along,wallProtection} from './walls.js'
 
 export const art={}
+const seasonalArt={spring:{},autumn:{},winter:{},snow:{}}
 export async function loadArt(){
   await Promise.all(Object.entries(ART).map(async ([id,url])=>{
     const img=new Image()
     img.src=url
     await img.decode()
     art[id]=img
+    const variant=id.match(/^(spring|autumn|winter|snow)-(.+)$/)
+    if(variant)seasonalArt[variant[1]][variant[2]]=img
   }))
 }
 function diamond(c,x,y,w=DX,h=DY){
@@ -41,11 +44,11 @@ export const overlays={
   walls:{label:'Wall defences',walls:true}
 }
 const homeDesigns=[
-  ['shanty','shantyStraw','shantyClay','shantyReed'],
-  ['house','cottages','houseAwning','houseTerrace','houseVine'],
-  ['townhouse','townhousePergola','residence','townhouseGallery','townhouseLoggia'],
-  ['villa','villaOlive','villaPool','villaTerrace'],
-  ['noble','nobleCrimson','nobleFountain','nobleGarden']
+  ['shanty','shantyStraw','shantyClay','shantyReed','shantyRush','shantyHide'],
+  ['house','cottages','houseAwning','houseTerrace','houseVine','houseFig'],
+  ['townhouse','townhousePergola','residence','townhouseGallery','townhouseLoggia','townhouseLoom'],
+  ['villa','villaOlive','villaPool','villaTerrace','villaLaurel','villaOchre'],
+  ['noble','nobleCrimson','nobleFountain','nobleGarden','noblePeacock','noblePomegranate']
 ]
 export function homeSprite({i,j},level){
   const designs=homeDesigns[level]
@@ -117,12 +120,21 @@ export function spriteList(b,s,view){
       if(s.local.fair)square.push(item('fair',37,-31,5,.22))
       return square
     }
+    case 'largeBarracks':{
+      const plot=item('largeBarracks',160,0,0,.268)
+      plot.image+=constructionStage(b)
+      return [plot]
+    }
     case 'barracks':return [item('palaestra',96,0,0,.268)]
     case 'gymnasium':return [item('gymnasium',99,0,0,.26)]
     case 'physician':return [item('physician',96,0,0,.26)]
     case 'fishery':return [item('fishery',118,-25,13,.30)]
     // A 4 × 4 theatre keeps its original width. Larger ones fill their plot.
-    case 'theatre':return [item('theatre',size(b)===4?129:size(b)*2*DX)]
+    case 'theatre':{
+      const plot=item('theatre',size(b)===4?129:size(b)*2*DX)
+      plot.image+=constructionStage(b)
+      return [plot]
+    }
     case 'market':return [item('market',99)]
     case 'yard':case 'warehouse':{
       const plot=item(b.type,size(b)*2*DX,0,0,DY/(2*DX))
@@ -154,8 +166,9 @@ export function spriteList(b,s,view){
 const groundHeights={trench:.59,footings:.68}
 const spriteHeight=o=>o.h??o.w*(groundHeights[o.name]??art[o.image||o.name].height/art[o.image||o.name].width)
 const spriteBottom=(o,x)=>o.y+o.w*o.base+(o.slope||0)*(o.flip?-1:1)*(x-o.x)
-function sprite(c,o,shadow=true){
-  const {name,x,y,w,base,flip}=o,img=art[o.image||name]
+function sprite(c,o,shadow=true,paintings){
+  const {name,x,y,w,base,flip}=o,key=o.image||name
+  const img=paintings?.[key]??art[key]
   const h=spriteHeight(o)
   c.save()
   if(shadow){
@@ -186,7 +199,7 @@ function sprite(c,o,shadow=true){
     const spots=yard?[[0,-31],[-21,-22],[21,-22],[0,-10]]:
       [[-29,-30],[29,-30],[0,-29],[-15,-21],[15,-21],[0,-11]]
     o.loads.forEach(({key,count},i)=>{
-      const cargo=art[key==='olives'?'branch':key]
+      const cargo=art[key]
       if(!cargo)return
       const [cx,cy]=spots[i],ratio=Math.min((yard?20:14)/cargo.width,(yard?17:13)/cargo.height)
       const width=cargo.width*ratio,height=cargo.height*ratio
@@ -202,7 +215,7 @@ function sprite(c,o,shadow=true){
   c.restore()
 }
 // These paintings already include their own ground or perimeter walls.
-const unpaved=new Set(['garden','yard','barracks','gymnasium','house','warehouse','market','kiln','stoa','theatre','sheepfold','square','olivePress','blacksmith','winery','stables','tavern','shipyard','council'])
+const unpaved=new Set(['garden','yard','barracks','largeBarracks','gymnasium','house','warehouse','market','kiln','stoa','theatre','sheepfold','square','olivePress','blacksmith','winery','stables','tavern','shipyard','council'])
 function pave(c,b,rand){
   const {i,j}=center(b), {x,y}=point(i,j), n=size(b), road=b.type==='road'
   if(wonders[b.type]||gods[b.type]||coastal(b.type)||unpaved.has(b.type)||decorations[b.type])return
@@ -562,6 +575,19 @@ const workplaces={
   'back-orchard':[[olivePicker,.66,.61],[oliveGatherer,.33,.64]],
   vineyard:[[vintner,.78,.60],[grapePicker,.18,.64]],
   'back-vineyard':[[grapePicker,.18,.48],[vintner,.74,.53]],
+  theatreFoundations:[[mason,.37,.76],[carpenter,.52,.7]],
+  theatreScaffold:[[mason,.37,.76],[carpenter,.52,.7]],
+  'side-theatreFoundations':[[mason,.345,.655],[carpenter,.475,.56]],
+  'side-theatreScaffold':[[mason,.345,.655],[carpenter,.475,.56]],
+  'back-theatreFoundations':[[mason,.43,.56],[carpenter,.575,.49]],
+  'back-theatreScaffold':[[mason,.43,.37],[carpenter,.55,.35]],
+  largeBarracks:[[marching,.38,.56],[marching,.31,.62],[marching,.47,.62],[marching,.4,.68],[shieldDrill,.55,.65],[shieldDrill,.48,.71]],
+  'side-largeBarracks':[[marching,.35,.56],[marching,.27,.62],[shieldDrill,.397,.62],[shieldDrill,.317,.68]],
+  largeBarracksFoundations:[[mason,.4,.64],[carpenter,.55,.56]],
+  'side-largeBarracksFoundations':[[mason,.31,.64],[carpenter,.43,.55]],
+  'back-largeBarracksFoundations':[[mason,.38,.53]],
+  largeBarracksScaffold:[[carpenter,.4,.64],[mason,.55,.56]],
+  'side-largeBarracksScaffold':[[carpenter,.31,.64],[mason,.43,.55]],
   palaestra:[[marching,.45,.57],[marching,.35,.64],[shieldDrill,.54,.68],[shieldDrill,.44,.75]],
   'side-palaestra':[[marching,.39,.52],[marching,.255,.565],[shieldDrill,.17,.65],[shieldDrill,.39,.76]],
   gymnasium:[[discus,.39,.60],[weights,.67,.62],[weights,.52,.73]],
@@ -576,11 +602,18 @@ const workplaces={
   tavern:[[buyer,.34,.8],[seller,.5,.86],[buyer,.62,.83]],
   square:[[buyer,.36,.6],[seller,.6,.64],[buyer,.47,.74]],
   'back-square':[[buyer,.4,.62],[seller,.58,.7]],
-  blacksmith:[[mason,.44,.86]],
+  blacksmith:[[{sheet:'workshop-workers',row:0,size:18,rate:8,frames:[0,0,1,2,3,3,2,1]},.517,.823]],
+  olivePress:[[{sheet:'workshop-workers',row:1,size:17,rate:4,frames:[0,1,2,3,3,2,1,0]},.46,.78]],
+  sheepfold:[[{sheet:'workshop-workers',row:2,size:16,rate:3,frames:[0,0,1,2,3,3,2,1]},.61,.75]],
+  stables:[[{sheet:'workshop-workers',row:3,size:17,rate:5,frames:[0,1,2,3,2,1]},.55,.715]],
+  lookout:[[{sheet:'colony-workers',row:0,size:15,rate:3,frames:[0,0,1,2,2,3,3,3,2,1]},.55,.44]],
+  depot:[[{sheet:'colony-workers',row:1,size:16,rate:4,frames:[0,1,2,3,3,2,1,0]},.54,.61]],
+  ropewalk:[[{sheet:'colony-workers',row:2,size:17,rate:5,frames:[0,1,2,3,3,2,1]},.485,.704]],
   shipyard:[[carpenter,.36,.78],[mason,.56,.7]],
-  winery:[[vintner,.5,.78]],
-  olivePress:[[olivePicker,.32,.82]]
+  winery:[[vintner,.5,.78]]
 }
+const priest={sheet:'colony-workers',row:3,size:16,rate:3,frames:[0,0,1,2,3,3,1,0]}
+for(const id of Object.keys(gods))workplaces['shrine-'+id]=[[priest,.405,.81]]
 function drawWorkers(c,o,t){
   const offset=o.b.i*13+o.b.j*7
   c.save();c.translate(o.x,o.y+o.w*o.base)
@@ -718,6 +751,7 @@ export class Scene {
     this.bed=document.createElement('canvas')
     this.view=projection(0)
     this.zoom=1;this.x=514;this.y=483
+    this.openings=new WeakMap()
     this.grid=false;this.plan=false;this.overlay=null;this.shapes=[];this.anim=0;this.resize();this.home()
   }
   resize(){
@@ -841,6 +875,10 @@ export class Scene {
   }
   draw({tool,preview,selected,hover,choices,survey}){
     const c=this.ctx,t=this.anim,g=this.g,s=this.s,q=this.scale*this.dpr
+    // Keep the original footprints, hit areas and mirrored views in every season.
+    const season=g.turn%4
+    const paintings=[seasonalArt.spring,null,seasonalArt.autumn,
+      g.region==='cimmeria'?seasonalArt.snow:seasonalArt.winter][season]
     const {view}=this,{point}=view
     c.setTransform(q,0,0,q,this.canvas.width/2-this.x*q,this.canvas.height/2-this.y*q)
     c.drawImage(this.bed,0,0,view.width,view.height)
@@ -857,7 +895,7 @@ export class Scene {
     if(this.plan){
       for(const b of g.buildings){
         const a=center(b),{x,y}=point(a.i,a.j),n=size(b)
-        const road=b.type==='road',connected=s.live.has(b)
+        const road=b.type==='road',connected=s.connected(b)
         diamond(c,x,y,n*DX,n*DY)
         c.fillStyle=road?(connected?'#ffe098':'#ed9263'):'#192f40ed'
         c.fill()
@@ -915,16 +953,29 @@ export class Scene {
         o.name='footings';o.image=facing(o.name,view.turn).name
       }
       if(tracked&&obscures(o,tracked)){
-        c.save();c.globalAlpha=.28;sprite(c,o,false);c.restore()
+        c.save();c.globalAlpha=.28;sprite(c,o,false,paintings);c.restore()
       }else if(focus&&focus===o.b){
-        c.save();c.shadowColor=tool?'#f7421d':'#ffea84';c.shadowBlur=11;sprite(c,o);c.restore()
-      }else sprite(c,o)
+        c.save();c.shadowColor=tool?'#f7421d':'#ffea84';c.shadowBlur=11;sprite(c,o,true,paintings);c.restore()
+      }else sprite(c,o,true,paintings)
       if(wonders[o.b?.type])construction(c,o,t,g,s,view)
-      if(s.staff>0&&o.b&&s.live.has(o.b)){
-        if(workplaces[o.image])drawWorkers(c,o,t)
+      if(o.b&&(s.staff>0||o.b.buildLeft>0)&&s.connected(o.b)){
+        const picking=o.name==='vineyard'||o.name==='orchard'
+        if(workplaces[o.image]&&(!picking||season===1||season===2))drawWorkers(c,o,t)
         if((o.name==='harbour'&&s.portProfit>0)||(o.name==='fishery'&&s.catchSize>0))waterfront(c,o,t)
       }
-      if(show&&o.b?.type==='theatre'&&s.live.has(o.b))audience(c,o,show,t)
+      if(o.b?.type==='theatre'){
+        if(show?.sites.includes(o.b))audience(c,o,show,t)
+        const age=t-this.openings.get(o.b)
+        if(age>=0&&age<1){
+          c.save()
+          c.globalAlpha=.5*(1-age)
+          for(let k=-4;k<=4;k++){
+            const x=o.x+k*(9+age*4),y=o.y+16-Math.abs(k)*3-age*(15+5*Math.cos(k))
+            ellipse(c,x,y,6+age*9,4+age*6,'#f6dfbb')
+          }
+          c.restore()
+        }
+      }
     }
     if(s.festival&&!this.plan)petals(c,point(0,0),t,s.festival.id)
     if(ship?.trader?.onPier&&tracked!==ship.trader)walker(c,ship.trader,t,hover?.k===ship.trader.k)
@@ -948,7 +999,7 @@ export class Scene {
         diamond(c,x,y);c.fill();c.stroke()
       }
     }
-    for(const b of g.buildings) if(b.type!=='road'&&!s.live.has(b)&&!b.burned){
+    for(const b of g.buildings) if(b.type!=='road'&&!s.connected(b)&&!b.burned){
       const {i,j}=center(b),{x,y}=point(i,j)
       const h=this.plan?y:y-size(b)*14
       ellipse(c,x,h,8,8,'#963f21');c.lineWidth=1;c.strokeStyle='#f5cb70';c.stroke()
@@ -986,7 +1037,7 @@ export class Scene {
       }
       if(tool!=='remove'&&tool!=='road'){
         c.globalAlpha=p.error?.5:.84
-        for(const o of spriteList(p,s,view).sort((a,b)=>a.y-b.y))sprite(c,o,false)
+        for(const o of spriteList(p,s,view).sort((a,b)=>a.y-b.y))sprite(c,o,false,paintings)
         c.globalAlpha=1
       }
     }

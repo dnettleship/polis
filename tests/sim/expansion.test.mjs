@@ -2,7 +2,7 @@
 import {test} from 'node:test'
 import {existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {createGame,analyse,plan,apply,step,buildings,size,recruit,canRecruit,defence,cavalryCost,
+import {createGame,analyse,plan,apply,step,buildings,size,recruit,canRecruit,defence,riderCost,
   commissionVessel,setPolicy,roadless,unlocked,resourceNames,prices,sites} from '../../src/game.js'
 import {trades,newGoods,policies,policyCooldown,vessel,tavernCap,wineRates,etnaGrapes,shipyardStatus} from '../../src/economy.js'
 import {decorations,isDecor,decorLimits} from '../../src/decor.js'
@@ -210,11 +210,11 @@ test('stables breed horses, add cavalry places and keep noble sponsorship workin
   g.stock.horses=20;g.stock.iron=50
   s=analyse(g)
   const d=defence(g,s)
-  assert.ok(canRecruit(g,d,'cavalry',s),'the stables open a cavalry place')
-  const cost=cavalryCost(g,s)
+  assert.ok(canRecruit(g,d,'citizenRider',s),'the stables open a cavalry place')
+  const cost=riderCost
   assert.ok(cost.horses>0)
   const before=g.stock.horses
-  recruit(g,'cavalry')
+  recruit(g,'citizenRider')
   assert.equal(g.militia.cavalry,1)
   assert.ok(g.stock.horses<before)
 })

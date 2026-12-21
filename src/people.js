@@ -214,11 +214,11 @@ export function residents(s){
     locals.push({k,name,image,job,site,place:home?levels[home.level]:nameOf(site),
       activity,returning,opinion,path,guard,visitor,horse:visitor&&s.local.fair,priority:visitor?-2:guard?-1:priority,offset:(seed%997)/997})
   }
-  for(const b of s.live){
+  for(const b of [...s.live,...s.constructionSites]){
     if(b.type==='road')continue
     const door=entrance(b,s)
     if(!door)continue
-    const role=wonders[b.type]&&currentPhase(b)?builder:b.type==='house'?households[s.homes.get(b).level]:work[b.type]
+    const role=b.buildLeft>0||wonders[b.type]&&currentPhase(b)?builder:b.type==='largeBarracks'?work.barracks:b.type==='house'?households[s.homes.get(b).level]:work[b.type]
     if(role)add(b,door,role)
     if(b.type==='warehouse')add(b,door,work.warehouse,true)
   }

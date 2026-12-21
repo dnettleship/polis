@@ -822,3 +822,302 @@ Row 1 left: On a sunlit stone table a closed dark wood wax diptych tied with lea
 Row 2 left: ochre painted Greek amphorae and rich folded crimson cloth on a busy quay, square sailed merchant vessel on bright teal sea behind. Right: close up bronze Corinthian helmet with sweeping crimson horsehair crest on a round bronze shield, diagonal spears, deep teal backdrop.
 Row 3 left: muscular mason in short ochre tunic with mallet working on massive pale limestone blocks at a new city wall with wooden scaffolding. Right: close golden sheaf of ripe barley and olives in a woven basket against green olive groves and golden fields.
 Row 4 left: gorgeous wooden ancient Greek lyre with golden strings resting against red drapery and a laurel bough, sunlit portico behind. Right: wide establishing view of a Greek council meeting, elders draped in white and blue on benches in a terracotta roofed open hall, speaker standing in centre.
+
+## Local resource icons
+
+Codex used the built-in image generator with wine.webp, oil.webp and honey.webp as references. Each transparent WebP measures 138 × 138 pixels and uses quality 93.
+
+### Shared prompt
+
+Create one original resource icon for Polis, Greek colonies circa 650 BC. Attached icons are style references only. Match their crisp painterly miniature realism. Square canvas, true transparent background, isolated centred complete silhouette with 10% clear margin, three-quarter view slightly from above. Warm Mediterranean sunlight from upper left, luminous highlights, deep painted shadows on the object, rich colours. Bold simple forms legible at 28 pixels. No ground, cast shadow, border, glow, text, lettering or interface.
+
+### assets/olives.webp
+
+Low round ochre wicker basket heaped with plump glossy green olives, a few deep purple olives and one short silver-green olive sprig. No handle.
+
+### assets/wool.webp
+
+One plump rolled fleece of warm ivory sheep’s wool with a big curled spiral end facing us, fluffy crimped locks, tied round its middle with a single russet cord. No cloth.
+
+### assets/vintage.webp
+
+One upright broad dark oxblood-red terracotta wine amphora with two high handles and a cream Greek zigzag band. A compact bunch of nearly black purple grapes at its lower right. Strong upright symmetrical silhouette distinct from the leaning imported wine.
+
+### assets/oliveOil.webp
+
+One squat wide olive-green earthenware pouring jug with pinched lip, single high looping handle, golden ochre bands and visible golden oil at the mouth. A few bright green olives by its foot. Distinct from the yellow perfume flask.
+
+### assets/tools.webp
+
+Compact crossed ancient craftsman’s tools. A chunky square-faced golden bronze hammer with a dark wooden haft crossed with a broad bronze woodworking axe, short wooden haft. Tuck one bronze chisel between them. Clear bold X shape, no modern tools.
+
+### assets/horses.webp
+
+A single spirited chestnut horse’s head and strong arched neck facing left in three-quarter profile, dark flowing mane, narrow white blaze, simple russet leather bridle with small bronze fittings. Ears fully visible, clean curved bust cut at base of neck. No rider.
+
+## Animated workers at workshops, shrines and regional buildings
+
+Codex used the built-in image generator with harvest.webp as the style and layout reference. Each sheet has four poses per row. The lookout faces right in the finished painting. The colony sheet needed a colour key to remove the pale chequered background. Frames were aligned at the feet and packed into transparent 384 × 384 WebPs at quality 93.
+
+### Shared prompt
+
+Create an original square transparent animation sprite atlas for Polis, an ancient Greek isometric city builder set in 650 BC. Follow the reference's EXACT layout, style and scale only. Exactly FOUR columns by FOUR rows of 16 separate full-body adult worker cutouts. Each row shows four successive poses of the SAME worker, left to right, no duplicates. Equal square cells, generous empty transparent gutters, feet planted same place near bottom centre in each cell. Ensure all tools, heads and sandals fit entirely inside individual cells. No visible grid, no text, scenery, floor or cast shadows. Painterly miniature realism viewed 30 degrees from above, warm upper left sunlight, rich cool shadows, strong clear silhouettes and exaggerated readable gestures, dark curls, leather sandals, fully clothed in linen.
+
+### assets/workshop-workers.webp
+
+Row 1: sturdy bearded blacksmith in brick red tunic with charcoal leather apron in profile facing RIGHT swinging a small iron hammer with one arm. NO anvil or workpiece. 1 arm high overhead 2 hammer at head level 3 hammer descending 4 bent forward striking down to knee height at right.
+Row 2: olive press labourer in olive green short belted tunic, profile facing RIGHT. Both hands pushing a short horizontal wooden lever pointing right. 1 upright grip at chest 2 leaning forward 3 pushing down to waist 4 bending deep with lever at knees. No machinery.
+Row 3: shepherd in ochre tunic, broad straw hat facing LEFT holding tall curved shepherd's crook upright in one hand. Other hand holding tuft of hay. 1 standing 2 leaning 3 crouching 4 reaching down left with hay to feed an unseen lamb. No animals.
+Row 4: horse groom in vivid blue short tunic facing LEFT holding a small bristle brush out towards an invisible horse. 1 reaching left high to head level 2 brushing down to shoulder 3 to chest 4 low at waist. No horse.
+
+### assets/colony-workers.webp
+
+Row 1: tuna lookout in sea blue tunic with red headband, facing LEFT. 1 arms down 2 raises hand 3 shades eyes with flat hand above brow 4 leans forward peering far left, hand still shading brow.
+Row 2: tin merchant with dark beard, ivory tunic with burgundy sash facing RIGHT. 1 bends down holding a small silver-grey tin ingot at knees 2 lifts ingot to waist 3 raises to chest 4 extends it right with both hands. No scales.
+Row 3: rope maker in saffron short tunic facing RIGHT, feet braced wide pulling a thick short twisted hemp rope extending to right. 1 leans forward arms fully stretched to right 2 pulls 3 pulls hands to waist 4 leans far backwards hauling hard. No spool.
+Row 4: older priest with grey beard, gold headband and long ivory robe edged in red facing RIGHT, offering incense from a small bronze bowl in left hand. 1 right hand at bowl 2 lifts a pinch 3 extends right arm forward 4 leans forward sprinkling incense down at waist. No altar, no flames.
+
+## Eight more homes
+
+Codex used the built-in image generator to paint two sheets. Each row pairs a front view with its reverse. The renderer mirrors these views for the other two directions. The exports use adjusted alpha levels, tight crops and 355-pixel-wide WebPs at quality 90.
+
+### Shared prompt
+
+Create an original transparent game sprite atlas for Polis, a Greek colonial city builder set in 650 BC. Tall 1:2 portrait canvas. Strict TWO columns and FOUR rows of eight separate buildings, each centred inside an equal invisible square cell with 9% fully transparent margin on all sides. Each row is a MATCHED PAIR of the same building rotated 180 degrees: LEFT front three-quarter view with doorway facing lower LEFT and a side wall facing lower RIGHT, RIGHT reverse three-quarter view with plain closed rear wall, no entrance or front porch visible, same architecture, roof, scale and colours. Match the supplied sprites' painterly miniature style and angle. Orthographic isometric with vertical walls, roof ridges and ground edges slanting at 27 degrees, square plan reading as a diamond with its nearest corner at bottom centre. Each compact house fills its plot. Strong silhouettes, sun upper left, rich warm colours, crisp hand-painted stonework and deep shadow inside doorways. Original designs. No people, ground outside buildings, shadows outside footprint, text, labels, lines, borders or background. Keep all eight buildings entirely separate.
+
+### Shanties, cottage and town house
+
+The style references were `shantyClay.webp`, `houseVine.webp`, `townhouseLoggia.webp`.
+
+[shantyRush](assets/shantyRush.webp) · [Rear view](assets/back-shantyRush.webp)
+
+[shantyHide](assets/shantyHide.webp) · [Rear view](assets/back-shantyHide.webp)
+
+[houseFig](assets/houseFig.webp) · [Rear view](assets/back-houseFig.webp)
+
+[townhouseLoom](assets/townhouseLoom.webp) · [Rear view](assets/back-townhouseLoom.webp)
+
+Row one: very humble low single-room sunbaked ochre mud hut with a thick golden rush thatch gable roof bound by three dark ropes, firewood stack against side, a rough patched blue cloth over the low front door. Rear has tiny high vent.
+Row two: poor squat grey fieldstone shelter with simple sloping flat roof of timber poles covered with brown brush and a russet hide held down by stones, reed screen beside front entrance and clay cooking jars. Rear has plain stone walls.
+Row three: modest one-storey whitewashed cottage with warm red tiled gable, blue painted lower wall band, lapis shutters, small leafy fig tree against side wall and a little square stone bench beside entrance.
+Row four: prosperous TWO-storey pale apricot plaster town house with deep russet tiled gable roof, dark timber upper balcony over doorway hung with two broad woven red and ivory striped blankets, oxblood shutters. Back view two storeys with red shutters and no balcony.
+
+### Villas and noble villas
+
+The style references were `villaPool.webp`, `nobleGarden.webp`.
+
+[villaLaurel](assets/villaLaurel.webp) · [Rear view](assets/back-villaLaurel.webp)
+
+[villaOchre](assets/villaOchre.webp) · [Rear view](assets/back-villaOchre.webp)
+
+[noblePeacock](assets/noblePeacock.webp) · [Rear view](assets/back-noblePeacock.webp)
+
+[noblePomegranate](assets/noblePomegranate.webp) · [Rear view](assets/back-noblePomegranate.webp)
+
+Row one: elegant SINGLE-storey square courtyard villa. Four pale terracotta tiled wings around a central open-air green garden with a round laurel tree. Ivory plaster, broad sage-green painted lower walls and matching green entrance curtains under a small two-column porch. Rear shows closed outer walls.
+Row two: rich SINGLE-storey courtyard villa, honey ochre and cream striped stucco, dark russet tiled roofs around a square central courtyard with bright white stone paving and terracotta urns. A broad ivory fabric shade and brick-red columns frame the entrance only. Small high windows in rear.
+Row three: splendid TWO-storey noble villa in ivory limestone. Broad terracotta hipped roof above a columned upper loggia, brilliant peacock teal awnings, narrow gilt trim, wide entrance steps flanked by bronze urns. Rear has two levels of small windows with teal shutters and fine gold cornices.
+Row four: imposing TWO-storey noble house of pale marble, red tile gables, deep pomegranate red and gold frieze, upper terrace with one small vivid green pomegranate tree bearing red fruit, pair of saffron yellow drapes over a recessed columned entrance below. Rear shows terrace tree above tall stone back with red and gold trim.
+
+## Seasonal landscapes
+
+Codex used the built-in image generator for six transparent sheets. The sprites were cropped, their alpha levels adjusted and the results encoded as WebPs at quality 84. Olive trees are 192 pixels wide, cypresses 144, wheat 256 and the remaining sprites 320.
+
+The renderer uses the same plot and mirror settings throughout the year. Summer keeps the original paintings. Cimmeria uses the snow set in winter. The original art fills any gaps. Pickers appear in summer and autumn. None of these visual changes affects production.
+
+### Shared prompt
+
+Original seasonal sprite sheet for Polis, 650 BC Greek city builder. Square canvas with true TRANSPARENT background. Exactly FOUR independent isolated painted sprites in a strict TWO columns by TWO rows grid, each fully inside its own equal quadrant. Generous transparent gutters between and around sprites. No ground outside each object, backdrop, haze, glow, cast shadow, lettering, borders, grid lines, people or sky. Match the reference sprite silhouettes, orientation, scale, colours and brushwork closely, changing only seasonal details. Painterly miniature realism, orthographic isometric from 30 degrees above, upper left Mediterranean sun, crisp readable forms, warm highlights, rich cool shadows.
+
+### Wheat
+
+References were `wheat.webp`.
+
+[spring-wheat](assets/spring-wheat.webp) · [autumn-wheat](assets/autumn-wheat.webp) · [winter-wheat](assets/winter-wheat.webp) · [snow-wheat](assets/snow-wheat.webp)
+
+Four seasons of the same compact diamond wheat plot. Preserve the exact rhombus footprint with nearest point at bottom centre, low edges of tiny scattered stones and six parallel rows running from lower left to upper right. NO raised platform. Top left spring, dense upright green wheat with tiny bright red poppies and white wildflowers at edges. Top right autumn, cut golden stubble rows on ochre soil with three small tied bundles of grain standing upright on the plot. Bottom left mild Mediterranean winter, freshly tilled dark wet earthy furrows with short rows of fine new green shoots. Bottom right cold winter, thin patchy white snow on the furrows, some brown soil and little green shoots showing through.
+
+### Olive trees
+
+References were `olive.webp`.
+
+[spring-olive](assets/spring-olive.webp) · [autumn-olive](assets/autumn-olive.webp) · [winter-olive](assets/winter-olive.webp) · [snow-olive](assets/snow-olive.webp)
+
+Four seasonal views of exactly the same single olive tree with identical split gnarled leaning trunk, rounded silvery evergreen crown and tiny rocky base. Top left spring abundant clusters of tiny ivory flowers in fresh light green foliage and scarlet poppies and white daisies at the foot. Top right autumn heavily laden with visible dark purple olives among sage green leaves, one small woven harvest basket full of dark olives against trunk. Bottom left mild winter muted cool silvery grey-green leaves, sparser canopy, bare lower branches, wet brown earth. Bottom right northern winter evergreen with delicate white snow caught on the upper surfaces of the leafy branches and around trunk.
+
+### Spring and winter vineyards
+
+References were `vineyard.webp`, `back-vineyard.webp`.
+
+[spring-vineyard](assets/spring-vineyard.webp) · [spring-back-vineyard](assets/spring-back-vineyard.webp) · [winter-vineyard](assets/winter-vineyard.webp) · [winter-back-vineyard](assets/winter-back-vineyard.webp)
+
+Two matching pairs of the same small Sicilian vineyard. In LEFT column match first reference exactly, three parallel diagonal rows of vines on stone terraces with white shed and cypresses at BACK RIGHT and small wooden press and two jars in FRONT. In RIGHT column match second reference, reversed angle with white shed and cypress at FRONT LEFT and little press behind vines at TOP. Keep the diamond base and shed in identical positions down each column. TOP row spring: lush fresh light green new vine foliage with small wildflowers, NO purple grapes. BOTTOM row winter: bare twisted brown pruned vines on wooden stakes in damp brown soil. Evergreen cypresses. No snow. Empty wine press in all four.
+
+### Winter in Cimmeria
+
+References were `firs.webp`, `cypress.webp`, `orchard.webp`, `back-orchard.webp`.
+
+[snow-firs](assets/snow-firs.webp) · [snow-cypress](assets/snow-cypress.webp) · [snow-orchard](assets/snow-orchard.webp) · [snow-back-orchard](assets/snow-back-orchard.webp)
+
+Cimmerian winter. Repeat one reference per cell in supplied order. Delicate bright white snow rests on evergreen boughs, low stone walls and rocks, patchy snow around the trunks, cool shadow blue in snow, dark green leaves still visible. TOP LEFT the cluster of four spreading firs. TOP RIGHT the narrow group of three upright columnar cypresses. BOTTOM LEFT exactly four olive trees inside a low stone diamond wall with an opening in front as in third reference. BOTTOM RIGHT same orchard rotated, four olive trees within continuous stone diamond wall with closed corner facing viewer as in fourth reference.
+
+### Olive orchards
+
+References were `orchard.webp`, `back-orchard.webp`.
+
+[spring-orchard](assets/spring-orchard.webp) · [spring-back-orchard](assets/spring-back-orchard.webp) · [autumn-orchard](assets/autumn-orchard.webp) · [autumn-back-orchard](assets/autumn-back-orchard.webp)
+
+All four cells show the SAME orchard of exactly FOUR olive trees, one at each compass point, inside a low stone diamond wall. LEFT column with opening in front wall like first reference. RIGHT column reverse view, continuous wall at front like second reference. Maintain positions of all four trunks. Top row spring, abundant small ivory blossom clusters on fresh light green foliage, grass with vivid scarlet poppies and white wildflowers beneath trees. Bottom row autumn, silvery sage green foliage with conspicuous clusters of dark purple ripe olives. A pair of full wicker baskets of olives near the trees on dry ochre grass. No buildings.
+
+### Autumn vines and spring lambs
+
+References were `vineyard.webp`, `back-vineyard.webp`, `sheepfold.webp`, `back-sheepfold.webp`.
+
+[autumn-vineyard](assets/autumn-vineyard.webp) · [autumn-back-vineyard](assets/autumn-back-vineyard.webp) · [spring-sheepfold](assets/spring-sheepfold.webp) · [spring-back-sheepfold](assets/spring-back-sheepfold.webp)
+
+One building per cell in exact order of references. TOP LEFT Sicilian vineyard as first reference, little white house at rear with press in front. TOP RIGHT same vineyard seen from behind, white house at front with press behind as second reference. In both vineyards paint late vintage season with red, copper and warm yellow foliage interspersed with green on three parallel rows of grapevines with bunches of deep purple grapes on low stone terraces. Evergreen cypresses stay green. BOTTOM LEFT spring sheepfold like third reference, tiled shed on left, low stone enclosure with gate at front, fresh meadow grass, tiny wildflowers and two little white lambs beside their mother, a goat and haystack. BOTTOM RIGHT reverse view of same spring sheepfold, shed wall at right facing viewer, pen at left with ewe and lambs like fourth reference.
+
+## Regional life illustrations
+
+Codex used the built-in image generator with council-meeting.webp and policy-merchants.webp as style references. Each region has one painting in the regional outlook. Select the date to see it. Each strip was cropped inside its edges and exported as a 900 × 300 WebP at quality 84.
+
+### Shared prompt
+
+Create a full-bleed sheet of original panoramic story illustrations for Polis, Greek colonies circa 650 BC. One wide painting per row, stacked vertically, each fills the entire width, hard straight horizontal cuts between paintings with NO margins, frames, lettering, captions or dividers. Each row is a separate unified cinematic scene. Match the supplied council and merchant paintings for their luminous naturalistic brushwork, warm sun, rich colour, strong silhouettes and atmosphere only. No copying their compositions. Eye-level narrative paintings, expressive fully clothed adult people in period clothing, plausible archaic architecture and everyday tools. Bold central subjects readable in a small wide banner, faces and important gestures well within the middle 70 percent of each strip vertically. No anachronisms, modern equipment, modern buildings, Roman arches, writing or logos.
+
+### The vintage, poetry, horse fair and fur market
+
+[sicily](assets/life-sicily.webp) · [ionia](assets/life-ionia.webp) · [cyrene](assets/life-cyrene.webp) · [cimmeria](assets/life-cimmeria.webp)
+
+Portrait canvas 3:4. Exactly FOUR equal horizontal strips, each panorama 3:1, cuts at 25%, 50%, 75% of height.
+TOP STRIP Sicily. Golden sunset grape harvest, on left a Greek woman in saffron linen lifting a wicker basket heaped with dark purple grapes with a bearded vintner in blue among green vines. Centre distance dramatic high Mount Etna with a narrow plume of smoke curling into pink sky, right a glimpse of sea beyond volcanic vineyards.
+SECOND STRIP Ionia. Under an airy seaside stone colonnade a dark curly haired poet in a white chiton with crimson mantle at centre left sings while plucking a small tortoiseshell lyre. A small group of men and women seated listening on right, looking at him. Bright blue Aegean and islands framed between sunlit columns.
+THIRD STRIP Cyrenaica. Libyan horse fair, majestic chestnut horse in profile centre, a dark skinned Libyan horse breeder in cream and indigo draped linen on left proudly holding its bridle, Greek buyers discussing on right. Second grey horse behind. Ochre stone buildings of a bustling agora, dry sunlit hills, pale blue sky.
+BOTTOM STRIP Cimmeria. Cold northern market, a bearded Scythian trader in pointed russet felt cap and patterned wool coat left unfurls a rich brown fur across a market stall to a Greek merchant in blue cloak opposite with oil amphorae. Snow-dusted wooden roofs, distant grey-blue Black Sea, pale winter sunlight.
+
+### The tuna run, tin road and silver trade
+
+[propontis](assets/life-propontis.webp) · [liguria](assets/life-liguria.webp) · [iberia](assets/life-iberia.webp)
+
+Square canvas 1:1. Exactly THREE equal horizontal strips, each panorama 3:1, cuts at one third and two thirds of height.
+TOP STRIP Propontis. Vigorous tuna run on the sparkling teal Bosporus. Two sturdy fishermen in indigo and ochre short belted tunics on a low wooden open boat at left and centre strain to haul a heavy knotted net bulging with big silvery bluefin tuna out of splashing water to the right. A timber lookout tower atop a rocky headland, gulls and small distant boats.
+MIDDLE STRIP Liguria. A red haired Celtic guide with moustache and green checked wool cloak leading a train of pack mules down a rocky pine-clad hillside above a winding river. Prominent bay mule seen side-on at centre, rough panniers with dull grey rectangular tin ingots visible, two more mules winding behind on left. Golden late afternoon light catching the distant blue mountains.
+BOTTOM STRIP Iberia. A Tartessian merchant wearing a deep red tunic and bronze neck ring and a Greek sailor in a cream tunic unloading a small open wooden chest of irregular gleaming silver ingots between them on the quay, in foreground at centre. Beside them painted amphorae. Behind, a high-prowed ancient wooden merchant ship moored under a furled square sail, sunlit amber hills and a sheltered blue estuary.
+
+## Campaign paintings
+
+Codex used the built-in image generator with council-meeting.webp and policy-merchants.webp as style references. The five strips were cropped inside their edges and exported as 960-pixel-wide WebPs at quality 85. The campaign card shows Syracuse under construction. The patron screen shows the landing. The campaign panel shows the departure when a colony is ready and the harbour celebration once all seven regions are settled. The expedition screen shows settlers raising their first house.
+
+### Shared prompt
+
+Original full-bleed panoramic illustrations for Polis, a historical Greek city builder beginning in 650 BC. Match the two style references for luminous hand-painted brushwork, expressive natural faces, strong silhouettes, saturated sea colours and warm sun only. Do not copy compositions. Each strip is one coherent edge-to-edge scene for a wide game banner. No dividing lines, frames, captions, writing, modern objects, Roman architecture, fantasy elements or flags. Use plausible early Greek timber boats, square sails, simple archaic Greek tunics, peploi and cloaks. All people are fully clothed adults. Foreground narrative, clear middle distance and atmospheric depth. Place faces and key gestures close to the middle of each strip so they survive a wide crop.
+
+### Syracuse and Ortygia
+
+[syracuse](assets/campaign-syracuse.webp) · [ortygia](assets/campaign-ortygia.webp)
+
+Square canvas divided exactly in half horizontally into TWO separate wide paintings, each aspect ratio 2:1. Hard cut at 50% height. Give both scenes the same two recurring settlers: woman with dark braided hair in saffron peplos and man with short black beard and indigo cloak over cream tunic.
+TOP HALF. The founding of Syracuse. From a hillside behind the two settlers, the woman at centre left points towards a busy little town of whitewashed mudbrick homes with terracotta roofs taking shape on low Ortygia surrounded by brilliant turquoise water. A half-finished timber roof with craftsmen lifting rafters in middle ground on right, olive tree at left, distant low hills, bright ochre afternoon light. This should read as the beginning of an ambitious city.
+BOTTOM HALF. The first landing at Ortygia at rose gold dawn. Low intimate viewpoint at the waterline. In the centre the same two Corinthian settlers seen from the front, stepping ashore from a small wooden vessel with high curved prow, one carries a large woven basket, one hauling a taut mooring rope onto pale limestone beach. Six other settlers unloading jars and bundles behind them, calm shallows reflecting pink light at left, wild uninhabited rocky shore with Mediterranean pines at right. No buildings anywhere in this lower scene.
+
+### Departure, settlement and completion
+
+[departure](assets/campaign-departure.webp) · [settlement](assets/campaign-settlement.webp) · [completion](assets/campaign-completion.webp)
+
+Square canvas. Exactly THREE separate panoramic paintings stacked vertically, each aspect ratio 3:1. Hard horizontal cuts at one third and two thirds height.
+TOP THIRD. A colonial expedition leaving Syracuse. From a busy quay, foreground left families in colourful woven cloaks wave farewell. A single large archaic Greek wooden ship with a billowing cream square sail and a painted eye on its bow sails toward the right across sparkling blue water. Men at oars, bustling old harbour of white and terracotta houses behind. Breezy clear morning.
+MIDDLE THIRD. Establishing a new colony on a distant green shore. In the foreground two Greek settlers, a bearded carpenter in red tunic and a woman with tied dark hair in a teal dress, work together to raise a timber upright for the first house. Nearby companions lay a rough stone foundation, bundles, amphorae, temporary canvas shelter, an anchored wooden ship and open blue sea seen through the timber frame. Warm bright midday sunlight, practical and hopeful.
+BOTTOM THIRD. A grand celebratory panorama of prosperous Syracuse after all seven regions have been settled. At sunset viewed from a high marble terrace framed by two dark stone columns, a small group of citizens in festival dress with olive wreaths, seen from behind at lower left, looks out over a vast gleaming city of terracotta roofs, hilltop Greek sanctuaries, twin harbours filled with many small ships and a golden path of sunlight across the sea. Dramatic deep violet mountains and glowing peach clouds. Architecture and ships dominate the image. No lettering.
+
+### Horse fair costume study
+
+[Alternative Cyrenaica banner](previews/cyrene-horse-fair.webp). Codex used the built-in image generator to edit life-cyrene.webp. This preview draws on earlier Egyptian representations of Libyan men discussed in [Libyan Family in Kawa](https://isac-assets.s3.amazonaws.com/isac-publications/sac3.pdf#page=161). The colours and pattern are artistic choices. The game still uses the original banner.
+
+Edit this original Polis regional horse fair banner, maintaining its very wide 3:1 panorama, full composition, painterly finish, warm light, the horse in the middle and Greek buyers on the right, ancient ochre town in Cyrenaica. Change only the horse breeder's costume and hair on the left. Keep his identity, expression, dark complexion, features, beard, build, hands and pose intact. Reimagine his clothing informed by older Egyptian depictions of Libyan men: replace the white and blue Greek drapery, circular gold clasp and gold headband with an earthy rust-red and dark ochre long patterned mantle with broad bands of small cream diamonds and deep indigo zigzags distributed over the cloth, tied simply at one shoulder, short leather fringe, a plain belted ochre tunic beneath. Short natural curls with one distinct thin plaited sidelock in front of the ear. No headdress, no Greek jewellery on him. A simple braided turquoise rope halter on the chestnut mare as in the game's walking sprite. Keep a clear visual distinction between the patterned mantle and the Greek buyers' existing white and blue folds. No text or frame.
+
+## Theatre construction
+
+Codex used the built-in image generator to paint two stages for each of the three existing theatre views. The source references were theatre.webp, side-theatre.webp and back-theatre.webp respectively. Each transparent painting was cropped and encoded at the width of its finished view at WebP quality 90. The fourth direction mirrors the side. [Integration notes](THEATRE-CONSTRUCTION.md) describe the proposed two-season pilot.
+
+### Shared prompt
+
+Create a transparent game sprite sheet, portrait canvas 2:3, exactly TWO isolated sprites stacked vertically in one column with a generous clear transparent gap and clear transparent margins. Both are construction phases of the single attached finished Polis Greek theatre, same camera, angle, footprint, orientation, width and perspective. Match the reference closely. Each sprite fills about 90% of canvas width. Preserve the exact curved perimeter, pale honey limestone block sizes, ancient Greek isometric painterly miniature style, warm sunlight upper left, finely painted texture, and restrained shadows. Housing-free, no people (workers will be added separately), no writing, no labels, no grid, no arrows, no cast shadows or scenery outside the footprint, no modern materials, no metal scaffolding, no cranes, no banners, no intact roof or completed ornament. Transparent background.
+UPPER SPRITE ONLY: first season, freshly excavated warm ochre earth inside the theatre outline, one or two courses of limestone footings along the curved outer retaining wall, concentric shallow arcs of unbuilt seating marked in soil, wooden survey stakes linked with taut rope, stacks of squared white stone and a few rough timber beams at edges. Very low, mostly bare earth.
+LOWER SPRITE ONLY: second season, unmistakably the same theatre now half built. Pale limestone seating tiers partially installed with gaps and visible earth and rough blocks. Outer wall rises to two thirds final height with unfinished ends. Authentic rough wooden pole scaffolding with rope lashings and timber planks, leaning wooden ladder, stone supplies, half-finished stage. Leave open floor for workers. No completed theatre in either sprite.
+
+### theatre
+
+[Foundations](assets/theatreFoundations.webp) · [Scaffolding](assets/theatreScaffold.webp)
+
+FRONT view. The broad seating bowl opens toward us, ceremonial gate footings in lower left foreground, main stage building being erected on the far upper right. Keep centre of front court open.
+
+### side-theatre
+
+[Foundations](assets/side-theatreFoundations.webp) · [Scaffolding](assets/side-theatreScaffold.webp)
+
+SIDE view. Keep the distinctive asymmetric diagonal silhouette. Low entrance plaza at LOWER LEFT, high curved exterior wall with partly built arches runs from near bottom centre along RIGHT edge to stage foundations at UPPER RIGHT. Seats visible on left behind wall.
+
+### back-theatre
+
+[Foundations](assets/back-theatreFoundations.webp) · [Scaffolding](assets/back-theatreScaffold.webp)
+
+REAR view. The continuous convex curving exterior wall faces the viewer across the whole foreground. No front entrance. As it rises in lower painting the outer wall hides most of the interior seating. Several projecting square buttresses along outside face with scaffolding at front right. Keep nearest base arc and very broad squat shape as reference.
+
+## Gymnasium, council house, harbour and shipyard construction
+
+Codex used the built-in image generator. Each column used its matching finished sprite as a reference. The two stages were cropped separately and encoded as transparent WebPs at quality 90. The widths are 360 pixels for the gymnasium, 412 for the council house, 380 for the harbour and 420 for the shipyard. See the [integration notes](BUILDING-CONSTRUCTION.md).
+
+### Shared prompt
+
+Original transparent game sprite sheet for Polis, a Greek city builder set in 650 BC. Match the supplied finished building references exactly in isometric camera, orientation, footprint, masonry, scale and proportions. Each column is ONE camera angle and both cells in a column show that angle unchanged. Exactly TWO rows. Upper row is season one, low foundations. Lower row is season two, half built with timber scaffolding. No finished buildings. Each sprite centred in its own invisible cell with generous clear margins on every side, wide TRANSPARENT gaps between cells and true transparent background. No scenery or ground beyond each footprint, no cast shadow outside, no labels, no writing, no grid or frame. No people as workers are added separately. Painterly miniature realism, warm upper left sunlight, pale limestone, rough warm wood, fine crisp textures. No modern tools, no metal scaffolds, no decorations, no foliage, no blue curtains or red banners. Timber scaffolds with rope lashings, leaning ladders and unfinished roof framing in second row only. Keep open spaces for workers.
+
+### Gymnasium construction
+
+[gymnasium](assets/gymnasium.webp) · [Foundations](assets/gymnasiumFoundations.webp) · [Scaffolding](assets/gymnasiumScaffold.webp)
+
+[side-gymnasium](assets/side-gymnasium.webp) · [Foundations](assets/side-gymnasiumFoundations.webp) · [Scaffolding](assets/side-gymnasiumScaffold.webp)
+
+[back-gymnasium](assets/back-gymnasium.webp) · [Foundations](assets/back-gymnasiumFoundations.webp) · [Scaffolding](assets/back-gymnasiumScaffold.webp)
+
+Landscape 3:2 sheet. SIX sprites in THREE columns by TWO rows. Greek gymnasium with open sandy exercise yard and L-shaped colonnade on two edges, low wall on other two. Column one as first reference, wide low diamond court, colonnade along both far edges, gate at lower LEFT. Column two as second reference, diamond court with colonnade along RIGHT foreground and far edge, court open on left. Column three as third reference, rear view with continuous blank outer walls meeting in the nearest bottom centre corner, concealing the colonnade, no front entrance. Top row: staked earth courts, limestone perimeter footings and round column bases, stacks of blocks, no standing columns. Bottom row: half-built limestone wall, columns of varying heights on the colonnade, scaffold and exposed rafters. Keep open yard clear.
+
+### Council house construction
+
+[council](assets/council.webp) · [Foundations](assets/councilFoundations.webp) · [Scaffolding](assets/councilScaffold.webp)
+
+[back-council](assets/back-council.webp) · [Foundations](assets/back-councilFoundations.webp) · [Scaffolding](assets/back-councilScaffold.webp)
+
+Square sheet. FOUR sprites, TWO columns by TWO rows. Council house, broad rectangular pale limestone civic hall on a stone plinth. Match the two supplied reference angles exactly. Left column: broad frontage facing lower RIGHT, short left wall. Central steps, four columns and wide doorway on long side. Right column: BACK view with long solid blank rear wall facing lower LEFT, narrow side wall on right. Small high window slots only, absolutely no door or stairs or columns in right column. Top row: excavation, stone platform with shallow foundations, one course of roughly cut limestone blocks around perimeter, short stakes and measuring strings, stacked masonry and loose lumber, four column footings and low steps on left sprite only. Bottom row: high unfinished walls with gaps, bare hipped roof skeleton of wooden beams, timber scaffold at one corner, partially erected columns and front steps only on left sprite. No tiles.
+
+### Harbour construction
+
+[harbour](assets/harbour.webp) · [Foundations](assets/harbourFoundations.webp) · [Scaffolding](assets/harbourScaffold.webp)
+
+[back-harbour](assets/back-harbour.webp) · [Foundations](assets/back-harbourFoundations.webp) · [Scaffolding](assets/back-harbourScaffold.webp)
+
+Square sheet. FOUR sprites in TWO columns by TWO rows. Greek harbour is a very slender diagonal timber jetty ending in a small stone shed at one end. EXACTLY match the two reference directions. In LEFT column small shed at UPPER RIGHT with pier reaching diagonally down to LOWER LEFT. RIGHT column is reverse, back of shed at LOWER LEFT with pier stretching up to UPPER RIGHT. Each jetty has the same length and width and angle in both rows. Absolutely NO WATER, land, beach, base, foam, boats or reflection, all individual timber legs end in transparency. Top row: one course of stone footings for the shed with a little timber stacked on top, rough wooden pile posts and bare long supporting beams outlining the whole narrow pier, only three deck planks laid at land end. Bottom row: partially built pale limestone shed with open wooden gable roof rafters, most of jetty deck planks fitted with a few gaps at seaward end, small coil of rope, short timber scaffold ONLY by the shed. No cargo.
+
+### Shipyard construction
+
+[shipyard](assets/shipyard.webp) · [Foundations](assets/shipyardFoundations.webp) · [Scaffolding](assets/shipyardScaffold.webp)
+
+[back-shipyard](assets/back-shipyard.webp) · [Foundations](assets/back-shipyardFoundations.webp) · [Scaffolding](assets/back-shipyardScaffold.webp)
+
+Square sheet, FOUR separate sprites in TWO columns by TWO rows. The construction of the Greek shipyard WORKSHOP itself. NO boat or hull anywhere, only timber and stone. Keep the same diamond shaped footprint in all four. LEFT column as first reference: elongated gabled workshop open towards lower RIGHT with four columns, open work court in front, little shed at right corner. RIGHT column as second reference: elongated solid exterior wall along lower RIGHT foreground, short shed on left, work court behind. Top row: only shallow stone footing trenches on packed earth, low perimeter masonry, stacks of long ship timbers laid flat on ground in empty work court, stakes and short survey ropes. Bottom row: partially raised workshop with high open triangular timber roof trusses and corner scaffold, stacks of raw timber and two sawhorses on court. Left sprite open colonnade facing us; right sprite solid limestone wall with three tiny window slots facing us. No ships, no sea, no tiles.
+
+## Large Barracks
+
+Codex used the built-in image generator with palaestra.webp, side-palaestra.webp and back-palaestra.webp as references. The original Militia Barracks keeps those paintings. Each new view was cropped and encoded as a transparent 404-pixel-wide WebP at quality 90.
+
+[largeBarracksFoundations](assets/largeBarracksFoundations.webp) · [largeBarracksScaffold](assets/largeBarracksScaffold.webp) · [largeBarracks](assets/largeBarracks.webp)
+
+[side-largeBarracksFoundations](assets/side-largeBarracksFoundations.webp) · [side-largeBarracksScaffold](assets/side-largeBarracksScaffold.webp) · [side-largeBarracks](assets/side-largeBarracks.webp)
+
+[back-largeBarracksFoundations](assets/back-largeBarracksFoundations.webp) · [back-largeBarracksScaffold](assets/back-largeBarracksScaffold.webp) · [back-largeBarracks](assets/back-largeBarracks.webp)
+
+Create an original transparent game sprite atlas for the LARGE BARRACKS in Polis, a painterly isometric Greek city builder set in 650 BC. The three supplied images are the smaller existing barracks in front, side and rear views. Match their exact camera angles by column, warm sunlight upper left, scale of individual limestone blocks, clear edges and Mediterranean colours. Design a substantially expanded version with a much wider empty sandy drill court, broader L-shaped terracotta tiled colonnades with two ranks of quarters behind, a raised central gabled armoury at their junction, deep blue woven banners with a simple gold chevron, racks of round bronze shields and upright spears under the eaves. A grand militia training compound, not a fortress, no towers or Roman architecture.
+ONE SQUARE transparent sheet. Strict THREE columns by THREE rows, NINE separate cutout sprites on transparent background. Each building fully visible in its own equal square cell. Absolutely clear transparent gutters around every sprite, no overlap. Each has the same single diamond ground footprint with bottom tip centred, 2:1 isometric ground plane, no cast shadow or terrain outside paved base. No people or animals, soldiers are added separately, no captions, no letters, no grid lines. Each column shows one consistent viewing direction throughout all stages.
+LEFT COLUMN like reference 1: symmetrical open sandy training yard at front, low posts near foreground, L-shaped colonnades along the far two sides. MIDDLE COLUMN like reference 2: three-quarter side, open training yard on LEFT, long colonnade running along RIGHT foreground and rear edge. RIGHT COLUMN like reference 3: view from BEHIND, long exterior walls meeting in closest corner at bottom centre conceal the drill yard.
+TOP ROW: three angles of the COMPLETED new large barracks, brilliant orange roof tiles, blue and gold banners, armoury, bronze shields, magnificent colonnades and open exercise yard.
+MIDDLE ROW: same angles of the FIRST construction stage only. Bare earth and low rectangular limestone foundations tracing the two L-shaped wings, stacks of stone, stakes, taut surveying ropes, column bases, piles of lumber. No roofs or upright columns or banners, no equipment.
+BOTTOM ROW: same angles of SECOND construction stage. Partly raised limestone walls, upright columns, exposed dark timber rafter skeletons, rope-lashed wooden scaffolds with ladders on outer edges. No roof tiles, no flags, no shields. Leave the court empty. Ensure all nine full diamond plots are separated, never cropped.

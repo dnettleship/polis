@@ -20,15 +20,14 @@ export function regionalOutlook(g,sim,scene,costMarkup){
   const {type,title,story}=sim.local,def=buildings[type]
   const site=g.buildings.find(b=>b.type===type)
   const guest=scene.locals.find(p=>p.visitor)
-  const picture=guest?.image||{ionia:'poet',sicily:'landscape-sicily',cyrene:'breeder',cimmeria:'scythian',propontis:'thracian',liguria:'celt',iberia:'tartessian'}[g.region]
   const host=hosts[g.region]
   const visit=guest?button('guest',{ionia:'Meet poet',cyrene:'Visit fair',cimmeria:'Meet trader',propontis:'Meet trader',liguria:'Meet trader',iberia:'Meet merchant'}[g.region]):
     g.region==='sicily'?button('etna','See Etna'):host?button('local-host',host[1]):''
   const working=g.buildings.filter(b=>b.type===type&&sim.live.has(b)).length
   const state=!site?costMarkup(def.cost):working?localYield(sim)+(working>1?' from '+working:''):site.burned?'Needs repairs':'Needs a road'
   return `<section class="local-life">
-    <div class="local-scene ${g.region}"><div class="portrait">${img(picture)}</div>
-      <div><h4>${title}</h4><p>${story}</p>${visit}</div></div>
+    <div class="local-scene local-story">${img('life-'+g.region)}
+      <div class="row"><h4>${title}</h4>${visit}</div><p>${story}</p></div>
     <div class="local-scene">${artFor(type)}
       <div><h4>${def.name}</h4><p>${def.info}</p>
         <div class="row"><small>${state}</small>${site?button('specialty','Find in city'):''}${button('specialty-build',site?'Build another':'Build',!site)}</div></div></div>

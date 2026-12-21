@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {openBrowser,url} from '../helpers/browser.mjs'
 import {createGame,bands,date,seasonLength,step,defence,recruit} from '../../src/game.js'
-import {nobleCity,addStables} from '../helpers/noble-city.mjs'
+import {nobleCity,addCavalryBuildings,addStables} from '../helpers/noble-city.mjs'
 import {regions} from '../../src/world.js'
 
 const browser=await openBrowser()
@@ -138,9 +138,31 @@ try{
   await page.click('[data-id=defence]')
   assert.ok(await page.locator('[data-recruit=cavalry]').isDisabled())
   assert.match(await page.innerText('.raid-muster'),/Connect stables/)
+  assert.ok(await page.locator('[data-action=largeBarracks]').isDisabled())
+  const militia=nobleCity()
+  addStables(militia)
+  militia.stock.horses=8
+  await load(militia)
+  await page.click('[data-id=defence]')
+  assert.ok(await page.locator('[data-recruit=cavalry]').isDisabled())
+  await page.click('[data-recruit=citizenRider]')
+  assert.equal((await city()).stock.horses,4)
+  await page.setViewportSize(phone)
+  await page.locator('[data-recruit=citizenRider]').scrollIntoViewIfNeeded()
+  await fits('citizen-riders')
+  await page.setViewportSize(desktop)
+  await click('largeBarracks')
+  assert.ok(!await page.locator('#modal').isVisible())
+  const site=nobleCity()
+  addCavalryBuildings(site)
+  site.buildings.find(b=>b.type==='largeBarracks').buildLeft=.5
+  await load(site)
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('polis.cities.1')).games[0].buildings.some(b=>b.type==='largeBarracks'&&b.buildLeft===0))
+  await page.click('[data-id=defence]')
+  assert.ok(await page.locator('[data-recruit=cavalry]').isEnabled())
   for(const region in regions){
     const cityWithVilla=nobleCity(region)
-    addStables(cityWithVilla)
+    addCavalryBuildings(cityWithVilla)
     for(const key of ['hoplite','hoplite','peltast'])assert.ok(recruit(cityWithVilla,key))
     const force=defence(cityWithVilla).power+13
     Object.assign(cityWithVilla.militia,{attacking:true,force,fortune:10,next:0})
