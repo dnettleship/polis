@@ -14,10 +14,17 @@ export async function openBrowser(){
     // a new process, that last save can land after a test has put a city in
     // storage, and the new page then opens the old city. So the old page saves
     // now, as it would have anyway, and makes no further writes.
-    const settle=()=>page.evaluate(()=>{
-      dispatchEvent(new Event('pagehide'))
-      Storage.prototype.setItem=Storage.prototype.removeItem=Storage.prototype.clear=()=>{}
-    }).catch(()=>{})
+    const settle=async()=>{
+      if(page.url()==='about:blank')return
+      await page.evaluate(()=>{
+        dispatchEvent(new Event('pagehide'))
+        Storage.prototype.setItem=Storage.prototype.removeItem=Storage.prototype.clear=()=>{}
+      })
+      // Storage writes reach Chrome's browser process asynchronously. Give
+      // both the save and any sessionStorage fixture time to reach it before
+      // a replacement renderer opens the same file.
+      await page.waitForTimeout(250)
+    }
     for(const name of ['reload','goto']){
       const navigate=page[name].bind(page)
       page[name]=async (...args)=>{await settle();return navigate(...args)}
