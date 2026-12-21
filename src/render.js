@@ -91,7 +91,8 @@ export function spriteList(b,s,view){
   const {i,j}=center(b),{x,y}=point(i,j)
   const item=(name,w,dx=0,dy=0,base=.22,flip=false)=>{
     const angle=facing(name,view.turn,flip)
-    return {name,image:angle.name,w,...view.project({x:x+dx,y:y+dy}),base,flip:angle.flip,b}
+    const image=name===b.type&&b.buildLeft>0?angle.name+constructionStage(b):angle.name
+    return {name,image,w,...view.project({x:x+dx,y:y+dy}),base,flip:angle.flip,b}
   }
   if(b.burned)return [item('ruin',size(b)*30)]
   if(wonders[b.type]){
@@ -120,21 +121,13 @@ export function spriteList(b,s,view){
       if(s.local.fair)square.push(item('fair',37,-31,5,.22))
       return square
     }
-    case 'largeBarracks':{
-      const plot=item('largeBarracks',160,0,0,.268)
-      plot.image+=constructionStage(b)
-      return [plot]
-    }
+    case 'largeBarracks':return [item('largeBarracks',160,0,0,.268)]
     case 'barracks':return [item('palaestra',96,0,0,.268)]
     case 'gymnasium':return [item('gymnasium',99,0,0,.26)]
     case 'physician':return [item('physician',96,0,0,.26)]
     case 'fishery':return [item('fishery',118,-25,13,.30)]
     // A 4 × 4 theatre keeps its original width. Larger ones fill their plot.
-    case 'theatre':{
-      const plot=item('theatre',size(b)===4?129:size(b)*2*DX)
-      plot.image+=constructionStage(b)
-      return [plot]
-    }
+    case 'theatre':return [item('theatre',size(b)===4?129:size(b)*2*DX)]
     case 'market':return [item('market',99)]
     case 'yard':case 'warehouse':{
       const plot=item(b.type,size(b)*2*DX,0,0,DY/(2*DX))
@@ -345,7 +338,7 @@ const voyage=96,castOff=.4,offing=.58,sighted=.72,docked=.9
 export function galleys(g,s,view,t){
   const ships=[]
   for(const b of g.buildings){
-    if(b.type!=='harbour'||b.burned)continue
+    if(b.type!=='harbour'||b.burned||b.buildLeft>0)continue
     const {i,j}=center(b),c=point(i,j),rear=view.turn===1||view.turn===2
     const berth={x:c.x+(rear?-54:-50),y:c.y+(rear?106:100)}
     const seed=random(b.i*83492791^b.j*29765723)
@@ -575,6 +568,21 @@ const workplaces={
   'back-orchard':[[olivePicker,.66,.61],[oliveGatherer,.33,.64]],
   vineyard:[[vintner,.78,.60],[grapePicker,.18,.64]],
   'back-vineyard':[[grapePicker,.18,.48],[vintner,.74,.53]],
+  gymnasiumFoundations:[[mason,.4,.63],[carpenter,.61,.52]],
+  gymnasiumScaffold:[[mason,.4,.7],[carpenter,.61,.6]],
+  'side-gymnasiumFoundations':[[carpenter,.39,.6]],
+  'side-gymnasiumScaffold':[[mason,.34,.61]],
+  'back-gymnasiumFoundations':[[mason,.49,.46]],
+  councilFoundations:[[mason,.42,.65],[carpenter,.65,.53]],
+  councilScaffold:[[mason,.52,.87]],
+  'back-councilFoundations':[[carpenter,.42,.52]],
+  harbourFoundations:[[carpenter,.66,.33]],
+  harbourScaffold:[[carpenter,.46,.52]],
+  'back-harbourFoundations':[[carpenter,.66,.64]],
+  'back-harbourScaffold':[[carpenter,.4,.36]],
+  shipyardFoundations:[[carpenter,.49,.57],[mason,.66,.68]],
+  shipyardScaffold:[[carpenter,.52,.7],[mason,.69,.59]],
+  'back-shipyardFoundations':[[carpenter,.5,.43]],
   theatreFoundations:[[mason,.37,.76],[carpenter,.52,.7]],
   theatreScaffold:[[mason,.37,.76],[carpenter,.52,.7]],
   'side-theatreFoundations':[[mason,.345,.655],[carpenter,.475,.56]],
@@ -974,10 +982,10 @@ export class Scene {
       if(o.b&&(s.staff>0||o.b.buildLeft>0)&&s.connected(o.b)){
         const picking=o.name==='vineyard'||o.name==='orchard'
         if(workplaces[o.image]&&(!picking||season===1||season===2))drawWorkers(c,o,t)
-        if((o.name==='harbour'&&s.portProfit>0)||(o.name==='fishery'&&s.catchSize>0))waterfront(c,o,t)
+        if((o.name==='harbour'&&!o.b.buildLeft&&s.portProfit>0)||(o.name==='fishery'&&s.catchSize>0))waterfront(c,o,t)
       }
-      if(o.b?.type==='theatre'){
-        if(show?.sites.includes(o.b))audience(c,o,show,t)
+      if(o.b?.type==='theatre'&&show?.sites.includes(o.b))audience(c,o,show,t)
+      if(this.openings.has(o.b)){
         const age=t-this.openings.get(o.b)
         if(age>=0&&age<1){
           c.save()

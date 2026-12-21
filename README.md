@@ -36,6 +36,12 @@ Population, production, construction and raid countdowns pause in cities you lea
 5. Select **Industry** for a quarry on a hillside or a lumber yard beside trees. **Find site** cycles between highlighted areas. For iron and copper, choose the matching mine to see the deposits on the outer hills.
 6. Select a home to check its services. Zoom in and select a person on a road to learn about their work and their opinion of the ruler.
 
+## Two-season construction
+
+The Gymnasium, Council House, Harbour, Shipyard, Theatre and Large Barracks take two full seasons to build. You pay when you place the building. Select the site to see the work move from foundations to scaffolding. At normal speed each stage lasts 18 seconds. Work pauses when you leave the city, lose road access to the Agora or need to repair damage.
+
+Only finished, connected buildings provide jobs and services. Wait for the Gymnasium to open before sending athletes and for the Council House to open before choosing a policy. You can reserve only one council site. A Harbour counts towards your goals, earns income and opens trade when it finishes. Shipbuilding takes another four staffed seasons after you commission a vessel at a completed Shipyard.
+
 ## City ledger
 
 Press **L**, choose **Ledger** on the resource bar or select the Agora and choose **Ledger**. The ledger shows the active city's drachmas, food, timber, marble, pottery, olives, ores, metals, imported supplies and luxury goods. It also lists deliveries already set aside for the current stage of a wonder. They have been deducted from available stores.

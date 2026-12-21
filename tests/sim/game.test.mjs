@@ -70,6 +70,7 @@ test('each hazard interrupts the associated income for exactly two seasons',()=>
       assert.equal(analyse(g).delta.coins,38)
     }
     else place('farm',4,3)
+    advanceConstruction(analyse(g),constructionDuration)
     const normal=analyse(g).delta[resource]
     assert.equal(normal,{ionia:44,sicily:27,cyrene:18,cimmeria:0,propontis:18,liguria:18,iberia:34}[region],region)
     const start=regions[region].firstEvent??12

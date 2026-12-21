@@ -34,6 +34,7 @@ export function gamesPanel(g,s,costMarkup){
   const advice=sent?'Training at Olympia. Your team will compete automatically when the Games begin.':
     ready?'Send one team every four years. Choose one or both athletes. Eight seasons at Olympia give them the best chance to win.':
     !gym?'Build a gymnasium and connect it to the Agora to enter the Games.':
+    gym.buildLeft>0&&s.connected(gym)?'Your gymnasium is under construction. You can send a team when it opens.':
     gym.burned?'Repair your gymnasium to send a team.':'Connect your gymnasium to the Agora by road to send a team.'
   return `${eventBanner('olympia',date({turn})+' · '+seasons(turn-g.turn)+' to go')}
     ${cityHeading(g)}

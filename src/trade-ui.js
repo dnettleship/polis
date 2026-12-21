@@ -46,7 +46,7 @@ function terms(data,fleet,view){
   const {id,buy}=view,home=data.games[data.current],local=fleet.lookup(home.id),city=fleet.lookup(id)
   const issue=portIssue(local,city)
   const build=k=>`<button class="action" data-outfit="${k}">Build ${buildings[k].name.toLowerCase()}</button>`
-  const portHelp=local.sim.n('harbour')?'':build('harbour')
+  const portHelp=local.sim.n('harbour')||local.sim.constructionSites.some(b=>b.type==='harbour')?'':build('harbour')
   function offer(good,buying,desc){
     const order=buying?{from:id,to:home.id,good}:{from:home.id,to:id,good}
     const {price,error,blocked}=fleet.quote(order),auto=routeFor(data,order)

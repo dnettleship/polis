@@ -94,11 +94,19 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
   const hero=t==='road'?design:facing(design.name,scene.view.turn,design.flip)
   if(b.buildLeft>0){
     const stage=constructionStage(b)
+    const opening={
+      theatre:'After opening, the theatre can join the next annual play.',
+      largeBarracks:'Recruitment opens when work finishes.',
+      gymnasium:'When the gymnasium opens, you can send athletes to Olympia.',
+      council:'You can choose a policy once the council house opens.',
+      harbour:'Trade and harbour income begin when the jetty is ready.',
+      shipyard:'When the shipyard opens, you can commission a vessel.'
+    }
     hero.name+=stage
     text=(on?'':'Work paused. Connect a road to the Agora.<br>')+
       (stage==='Foundations'?'Foundations · Season 1 of 2':'Scaffolding · Season 2 of 2')+
       `<br><progress id="construction-progress" aria-label="Construction" max="${constructionDuration}" value="${constructionDuration-b.buildLeft}"></progress><br><small id="construction-time">${Math.ceil(b.buildLeft)}s remaining at normal speed</small><br>`+
-      (t==='theatre'?'After opening, the theatre can join the next annual play.':'Recruitment opens when work finishes.')
+      opening[t]
   }
   const picture=img(hero.name).replace('<img ',hero.flip?'<img class="hero flipped" ':'<img class="hero" ')
   return `${closeButton('deselect')}<div>${picture}</div><h3>${name}</h3>
@@ -107,10 +115,10 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
     <p>${text}</p>${def.jobs&&!b.buildLeft?`<small>${def.jobs} jobs · ${on?Math.round(sim.staff*100):0}% staffed</small>`:''}
     ${t==='smelter'?smelterControls(b,sim):''}
     ${t==='kiln'?craftControls(b,sim):''}
-    ${tradeDetails(b,g,sim)}
+    ${b.buildLeft>0?'':tradeDetails(b,g,sim)}
     ${!on&&t!=='road'&&!isDecor(t)&&!['park','garden'].includes(t)?'<div class="actions">'+button('connect-road','Connect road',true)+'</div>':''}
     ${sim.festival&&(t==='hall'||t===sim.festival.id)?`<h4>Festival of ${gods[sim.festival.id].name}</h4><div class="actions">${button('festival','View festival')}${button('next-guest','Meet a guest',true)}</div>`:''}
     ${mines.includes(t)||['smelter','yard'].includes(t)?'<div class="actions">'+button('metals','Metals & mining')+'</div>':''}
     ${locals.map(local=>`<button class="meet" data-action="meet" data-walker="${local.k}">${img(local.image)}<span>Meet ${local.name}<small>${esc(local.job)}</small></span>${icon('target')}</button>`).join('')}
-    <div class="actions">${t==='hall'?button('colonies',cityMenu,true):t==='gymnasium'?button('olympics','Olympic Games',true):(t==='barracks'||t==='largeBarracks'&&!b.buildLeft)?button('defence','Recruit',true):gods[t]?button('temples','Festivals',true):t==='market'?button('stock','Trade',true):t==='council'?button('council','Policies',true):t==='stables'?button('defence','Recruit riders',true):['warehouse','harbour','kiln','orchard'].includes(t)||home&&home.level>=2?button('routes','Trade routes',true):''}${t==='hall'?button('ledger','Ledger')+button('goals','Goals'):button('destroy','Demolish')}</div>`
+    <div class="actions">${b.buildLeft>0?'':t==='hall'?button('colonies',cityMenu,true):t==='gymnasium'?button('olympics','Olympic Games',true):(t==='barracks'||t==='largeBarracks')?button('defence','Recruit',true):gods[t]?button('temples','Festivals',true):t==='market'?button('stock','Trade',true):t==='council'?button('council','Policies',true):t==='stables'?button('defence','Recruit riders',true):['warehouse','harbour','kiln','orchard'].includes(t)||home&&home.level>=2?button('routes','Trade routes',true):''}${t==='hall'?button('ledger','Ledger')+button('goals','Goals'):button('destroy','Demolish')}</div>`
 }

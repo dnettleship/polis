@@ -27,7 +27,10 @@ export const goods={...resourceNames,...materials,purple:'Purple cloth',glass:'F
 
 // Both saved worlds and individual Classic snapshots can contain the old port.
 function initCityTrade(city){
-  for(const b of city.buildings)if(b.type==='tradeHarbour')b.type='harbour'
+  for(const b of city.buildings){
+    if(b.type==='tradeHarbour')b.type='harbour'
+    if(b.type==='harbour')b.buildLeft??=0
+  }
   city.luxuries??={}
   initStock(city)
   initCrafts(city)
@@ -91,6 +94,7 @@ export function routeFor(data,order){
 export function portIssue(a,b){
   const colonies=[a,b].filter(c=>c.buildings)
   const closed=colonies.find(c=>!c.sim.n('harbour'))
+  if(closed?.sim.constructionSites.some(b=>b.type==='harbour'))return 'The harbour at '+closed.name+' is under construction.'
   if(closed)return closed.name+' needs a harbour connected to the Agora.'
   const storm=colonies.find(c=>c.region==='ionia'&&c.sim.danger)
   if(storm)return 'Sea storm at '+storm.name+'. A lighthouse keeps trade open.'

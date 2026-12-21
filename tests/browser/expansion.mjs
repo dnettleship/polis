@@ -3,7 +3,8 @@
 // layout and the frame rate of a dense fortified city.
 import assert from 'node:assert/strict'
 import {openBrowser,url} from '../helpers/browser.mjs'
-import {expansionCity,save} from '../helpers/expansion-city.mjs'
+import {center,constructionDuration} from '../../src/game.js'
+import {constructionCity,expansionCity,save} from '../helpers/expansion-city.mjs'
 import {projection} from '../../src/view.js'
 import {point} from '../../src/world.js'
 
@@ -158,6 +159,24 @@ try{
     await open(expansionCity({wallPhase:phase,progress:.5}))
     await snap('wall-stage-'+(phase+1))
   }
+
+  // The site panel shows progress in place of services until opening.
+  const works=constructionCity()
+  for(const b of works.buildings)if(b.buildLeft)b.buildLeft=constructionDuration/2
+  await open(works)
+  for(const [type,control] of [['council','council'],['shipyard','commission']]){
+    const {i,j}=center(works.buildings.find(b=>b.type===type))
+    await page.mouse.click(...position(i,j))
+    assert.match(await page.innerText('#inspect'),/Scaffolding/)
+    assert.equal(await page.locator('#inspect [data-action='+control+']').count(),0)
+    assert.ok(await page.locator('#inspect .hero').evaluate((im,key)=>im.src===ART[key],type+'Scaffold'))
+    if(type==='council')await action('deselect')
+  }
+  await page.setViewportSize({width:390,height:844})
+  await press('3')
+  await page.waitForSelector('#inspect [data-action=commission]',{timeout:18000})
+  await press('Space')
+  assert.ok(await page.locator('#inspect [data-action=commission]').isEnabled())
 
   // Phone layouts.
   await open(expansionCity(),{width:390,height:844})

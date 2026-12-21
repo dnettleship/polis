@@ -22,7 +22,9 @@ export function regionalOutlook(g,sim,scene,costMarkup){
   const guest=scene.locals.find(p=>p.visitor)
   const host=hosts[g.region]
   const visit=guest?button('guest',{ionia:'Meet poet',cyrene:'Visit fair',cimmeria:'Meet trader',propontis:'Meet trader',liguria:'Meet trader',iberia:'Meet merchant'}[g.region]):
-    g.region==='sicily'?button('etna','See Etna'):host?button('local-host',host[1]):''
+    g.region==='sicily'?button('etna','See Etna'):
+    host&&sim.constructionSites.some(b=>b.type===host[0])?'<small>Harbour under construction</small>':
+    host?button('local-host',host[1]):''
   const working=g.buildings.filter(b=>b.type===type&&sim.live.has(b)).length
   const state=!site?costMarkup(def.cost):working?localYield(sim)+(working>1?' from '+working:''):site.burned?'Needs repairs':'Needs a road'
   return `<section class="local-life">
