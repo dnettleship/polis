@@ -133,7 +133,7 @@ export function defencePanel(g,s,costMarkup,note){
       <div class="row subrow">${img('palaestra')}<div class="summary"><b>Barracks · ${s.n('barracks')} connected</b><br>${costMarkup(buildings.barracks.cost)}</div>${button('barracks','Build barracks')}</div>
       ${Object.entries(units).map(([k,base])=>{const cost=k==='cavalry'?cavalryCost(g,s):base;return `<div class="row subrow">
         ${unitIcon(k)}<div class="summary"><b>${unitNames[k]} · ${m[k]||0}${k==='cavalry'?'/'+d.cavalryLimit:''}</b>
-        <small>+${unitPower(band,k)} defence each${k==='cavalry'?' · One per noble villa, '+riderPlaces+' per stables':''}</small></div>
+        <small>+${unitPower(band,k)} defence each${k==='cavalry'?(s.n('stables')?' · One per noble villa, '+riderPlaces+' per stables':' · Connect stables to recruit riders'):''}</small></div>
         ${costMarkup(cost)}<button class="action" data-recruit="${k}" aria-label="Recruit ${unitNames[k].toLowerCase()}" ${canRecruit(g,d,k,s)?'':'disabled'}>Recruit</button></div>`}).join('')}
       <div class="row subrow">${img('stables')}<div class="summary"><b>Stables · ${s.n('stables')} connected</b><br>${costMarkup(buildings.stables.cost)}</div>${button('stables','Build stables')}</div>
       <div class="row raid-stock"><small>In reserve</small>${costMarkup({coins:g.stock.coins,wood:g.stock.wood,iron:g.stock.iron})}</div>

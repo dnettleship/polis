@@ -13,7 +13,9 @@ export function councilPanel(g,s){
     <p><b>Current policy · ${policies[current].name}</b>${g.policy?' · adopted '+date({turn:g.policy.since}):''}<br>
     ${left?`<span class="note">The council can vote again in ${left} season${left===1?'':'s'}, in ${date({turn:g.turn+left})}.</span>`:'<span class="good">The council can vote now.</span>'}</p>
     <div class="policies">${Object.entries(policies).map(([id,p])=>`<button class="policy ${id===current?'active':''}" data-action="policy-${id}" aria-pressed="${id===current}" ${!open||left||id===current?'disabled':''}>
-      <b>${p.name}</b><small class="good">${p.benefit}</small><small class="bad">${p.drawback}</small></button>`).join('')}</div>
+      ${img('policy-'+id)}
+      <b>${p.name}</b><small class="good">${p.benefit}</small><small class="bad">${p.drawback}</small></button>`).join('')}
+      ${img('council-meeting')}</div>
     <div class="actions">${button('close','Continue',true)}</div>`
 }
 
