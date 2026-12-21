@@ -133,7 +133,7 @@ export function spriteList(b,s,view){
     case 'fountain':return [item('fountain',53,0,1,.21)]
     case 'beacon':return [item('beacon',70)]
     case 'orchard':return [item('orchard',105,0,0,.28)]
-    case 'stoa':case 'vineyard':case 'silphium':case 'outpost':
+    case 'stoa':case 'vineyard':case 'silphium':case 'outpost':case 'lookout':case 'depot':case 'ropewalk':
       return [item(b.type,99,0,0,.265)]
     // The new trades fill their plots like the pottery workshop.
     case 'sheepfold':case 'olivePress':case 'blacksmith':case 'winery':case 'stables':
@@ -191,11 +191,12 @@ function sprite(c,o,shadow=true){
       const [cx,cy]=spots[i],ratio=Math.min((yard?20:14)/cargo.width,(yard?17:13)/cargo.height)
       const width=cargo.width*ratio,height=cargo.height*ratio
       // Draw the back row first so the front object rests against it.
-      const spread=width*.24
-      ellipse(c,cx,cy-1,width*(count>1?.72:.56),2,'#45260f66')
+      const spread=count>1?width*.24:0
+      if(count>=2)ellipse(c,cx-spread,cy-height*.30,width*.5,2,'#45260f66')
+      ellipse(c,cx+spread,cy-height*.07,width*.5,2,'#45260f66')
       if(count===3)c.drawImage(cargo,cx-width/2,cy-height*1.65,width,height)
       if(count>=2)c.drawImage(cargo,cx-width/2-spread,cy-height*1.23,width,height)
-      c.drawImage(cargo,cx-width/2+(count>=2?spread:0),cy-height,width,height)
+      c.drawImage(cargo,cx-width/2+spread,cy-height,width,height)
     })
   }
   c.restore()
@@ -695,15 +696,18 @@ function obscures(o,walker){
 }
 function weather(c,region,t,w,h){
   c.save();c.setTransform(1,0,0,1,0,0)
-  const snow=region==='cimmeria',rain=region==='ionia',dust=region==='cyrene'
-  c.fillStyle=snow?'#b8dcf846':rain?'#2a446246':dust?'#f0a24c30':'#4a354343'
+  // Fever and blockade have no weather of their own. The mistral drives
+  // pale dust and leaves across the city.
+  if(region==='propontis'||region==='iberia'){c.restore();return}
+  const snow=region==='cimmeria',rain=region==='ionia',dust=region==='cyrene'||region==='liguria'
+  c.fillStyle=snow?'#b8dcf846':rain?'#2a446246':region==='liguria'?'#dfe4d02a':dust?'#f0a24c30':'#4a354343'
   c.fillRect(0,0,w,h)
   c.strokeStyle='#bcdcf599';c.lineWidth=1.1
   for(let k=1;k<360;k++){
     const x=((k*.6374+Math.sin(k*123)+2+t*(rain?.19:dust?.115:.021))%1)*w
     const y=((k*.5182+Math.sin(k*98)+2+t*(rain?.52:dust?.004:.052))%1)*h
     if(rain){c.beginPath();c.moveTo(x,y);c.lineTo(x+4,y+12);c.stroke()}
-    else ellipse(c,x,y,dust?9:1+k%3*.55,dust?.85:1+k%3*.55,snow?'#ffffffbb':dust?'#fcde9588':'#68524baa')
+    else ellipse(c,x,y,dust?9:1+k%3*.55,dust?.85:1+k%3*.55,snow?'#ffffffbb':region==='liguria'?'#eef0dc88':dust?'#fcde9588':'#68524baa')
   }
   c.restore()
 }

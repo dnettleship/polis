@@ -6,7 +6,10 @@ export const modes={campaign:'Campaign',freeplay:'Freeplay',classic:'Classic'}
 export const expansion=[
   {region:'ionia',population:150},
   {region:'cyrene',population:250},
-  {region:'cimmeria',population:400}
+  {region:'cimmeria',population:400},
+  {region:'propontis',population:500},
+  {region:'liguria',population:600},
+  {region:'iberia',population:700}
 ]
 
 // Old saves retain their original, independently dated cities. Only the

@@ -1,7 +1,7 @@
 // Panels for the Great City Wall: the survey bar, the project plans and the
 // gallery card beside the wonders.
 import {img,esc,button} from './icons.js'
-import {wallSides,sideNames,wallProtection,wallUnlock,wallBills,approachText,approaches,wallPrestige,wallHappiness} from './walls.js'
+import {wallSides,sideNames,wallProtection,wallUnlock,wallBills,approachText,knownApproaches,wallPrestige,wallHappiness} from './walls.js'
 import {resourceNames,date} from './game.js'
 import {materials} from './metals.js'
 
@@ -82,7 +82,7 @@ export function wallPanel(g,s){
       return `<div class="${st.shortage.includes(k)?'bad':''}">${img(k)}<span>${label(k)}<small>${got} delivered · ${Math.max(0,n-got)} to go · ${g.stock[k]||0} in store</small></span></div>`}).join('')}</div>
       <p class="note">Supplies arrive a share at a time each season. Prioritise deliveries to send as much as possible now.</p></section>`}
     <section><h4>Approaches</h4>
-      <p>${approachText[g.region]}. They usually strike the ${approaches[g.region].map(id=>sideNames[id].toLowerCase()).join(' or ')} side.</p>
+      <p>${approachText[g.region]??'Raiders scout the walls'}. They usually strike the ${knownApproaches(g.region).map(id=>sideNames[id].toLowerCase()).join(' or ')} side.</p>
       ${weakest.length?`<p class="note">Vulnerable · ${weakest.map(x=>x.name+' '+x.protection+'%').join(' · ')}</p>`:''}
       ${g.militia.repelled?`<p class="good">${date({turn:g.militia.repelled.turn})} · The walls turned back the ${esc(g.militia.repelled.band)} at the ${sideNames[g.militia.repelled.approach].toLowerCase()} approach.</p>`:''}
       ${g.militia.breach&&g.militia.breach.turn>(g.militia.repelled?.turn??-1)?`<p class="bad">${date({turn:g.militia.breach.turn})} · Raiders broke through the ${sideNames[g.militia.breach.approach].toLowerCase()} approach (${g.militia.breach.protection}% protection).</p>`:''}

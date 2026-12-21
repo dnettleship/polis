@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {existsSync} from 'node:fs'
 import {advanceVolleys,createGame,defence,raidResult,raidFortune,fortuneLimit,recruit,seasonLength,step,tribute} from '../../src/game.js'
 import {battleFrame} from '../../src/battle.js'
 import {advanceSeason,prepareWorld,selectCity} from '../../src/campaign.js'
@@ -27,7 +28,7 @@ for(const region of Object.keys(regions)){
     const ranged=enemies.filter(a=>a.ranged),melee=enemies.filter(a=>!a.ranged)
     assert.ok(ranged.length&&melee.length)
     assert.ok(ranged.every(a=>a.kit===(region==='cimmeria'?'bow':'dart')))
-    assert.ok(melee.every(a=>a.kit===(region==='sicily'?'axe':'sabre')))
+    assert.ok(melee.every(a=>a.kit===(region==='sicily'||region==='liguria'?'axe':'sabre')))
     assert.ok(new Set(enemies.map(a=>a.unit)).size===2)
     assert.equal(allies.filter(a=>a.kit==='dart').length,2)
     assert.equal(early.shots.filter(a=>a.local).length,2)
@@ -45,7 +46,7 @@ for(const region of Object.keys(regions)){
   })
 }
 
-test('eight raider models have independent artwork and keep their costume across all four poses',()=>{
+test('fourteen raider models have independent artwork and keep their costume across all four poses',()=>{
   const models=new Set(),art=new Set()
   for(const region in regions){
     const city=start(region,3,1,12)
@@ -56,6 +57,7 @@ test('eight raider models have independent artwork and keep their costume across
         if(a.local)continue
         const {sheet,left,top,w,h,anchor,foot}=spriteFor(a,t)
         assert.ok(anchor>=left&&anchor<left+w&&foot>=top&&foot<top+h)
+        assert.ok(existsSync(new URL('../../assets/'+sheet+'.webp',import.meta.url)),sheet)
         const row=sheet+'/'+top
         if(!rows.has(a.ranged)){
           assert.ok(!models.has(row),region+' shares a sprite row')
@@ -68,8 +70,8 @@ test('eight raider models have independent artwork and keep their costume across
     }
     assert.equal(rows.size,2)
   }
-  assert.equal(models.size,8)
-  assert.equal(art.size,32)
+  assert.equal(models.size,14)
+  assert.equal(art.size,56)
 })
 
 test('both volleys visibly remove casualties before contact, including across a reload',()=>{

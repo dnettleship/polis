@@ -22,6 +22,21 @@ export const specialties={
     type:'outpost',name:'Steppe trading post',category:'trade',n:3,cost:{coins:115,wood:25,stone:8},jobs:4,
     flavour:'Scythian traders visit the markets.',
     info:'Caravans bring furs from the steppe. Earns 8 drachmas a season plus 8 for each of the first three connected markets. Every post earns the same.'
+  },
+  propontis:{
+    type:'lookout',name:'Tuna lookout',category:'food',n:3,cost:{coins:105,wood:22,stone:10},jobs:4,
+    flavour:'Lookouts watch for tuna in the straits.',
+    info:'A watcher on the tower calls the boats when the shoals pass. Earns 10 drachmas a season plus 6 for each of the first three connected fishing wharves. The autumn run adds 16 food. Every lookout yields the same.'
+  },
+  liguria:{
+    type:'depot',name:'Tin road depot',category:'trade',n:3,cost:{coins:125,wood:20,stone:12},jobs:4,
+    flavour:'Celtic traders bring tin down the Rhône.',
+    info:'Mule trains bring tin overland from the far north. Each depot delivers 3 tin and earns 8 drachmas a season. Store the tin in a trade warehouse.'
+  },
+  iberia:{
+    type:'ropewalk',name:'Esparto ropewalk',category:'trade',n:3,cost:{coins:110,wood:16,stone:10},jobs:5,
+    flavour:'Rope makers twist esparto grass by the shore.',
+    info:'Workers twist wild esparto grass into rope for ships. Earns 12 drachmas a season plus 10 for each of the first two connected harbours. Every ropewalk earns the same.'
   }
 }
 
@@ -68,6 +83,31 @@ export function localLife(g,n,weather,until){
       life.story=n('market')?weather?'Traders unroll thick pelts in the snow beside the market stalls.':
         'A caravan has reached the market with bundles of furs to barter for oil and wine.':'Connect a market to the Agora to welcome traders from the steppe.'
       if(n('market'))life.host='market'
+      break
+    case 'propontis':
+      if(active){
+        life.coins=(10+6*Math.min(3,n('fishery')))*count
+        if(season===2)life.food=16*count
+      }
+      life.title='The tuna run'
+      life.story=weather?'Fever has reached the quays. Half the crews are ashore and sick.':
+        season===2?'The shoals are running through the Bosporus. Every boat is out at sea.':
+        'The lookouts watch the straits. The great shoals come south each autumn.'
+      if(n('fishery'))life.host='fishery'
+      break
+    case 'liguria':
+      if(active){life.coins=8*count;life.tin=3*count}
+      life.title='Celtic traders'
+      life.story=weather?'The mistral howls down the valley. The mule trains wait for it to drop.':
+        active?'A mule train has come down the Rhône with ingots of tin for the depot.':'Build a tin road depot to trade with the Celts of the Rhône.'
+      if(n('market'))life.host='market'
+      break
+    case 'iberia':
+      if(active)life.coins=(12+10*Math.min(2,n('harbour')))*count
+      life.title='Tartessian merchants'
+      life.story=weather?'Punic galleys wait outside the bay. No merchant will risk the crossing.':
+        'Merchants from Tartessos bring silver from the far west to trade for oil and painted jars.'
+      if(n('harbour'))life.host='harbour'
       break
   }
   return life

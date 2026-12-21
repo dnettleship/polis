@@ -10,23 +10,23 @@ import {perimeter,wallState,buildWall,fortified,raidApproach,wallRoll,sideNames,
 import {connection,roadPrice} from './roads.js'
 
 export const buildings = {
-  ironMine:{name:'Iron mine',n:3,jobs:8,cost:{coins:105,wood:25,stone:10},info:'Only on the marked iron deposits in the outer hills. Produces 12 iron ore per season, or 16 in Cimmeria.'},
-  copperMine:{name:'Copper mine',n:3,jobs:8,cost:{coins:105,wood:25,stone:10},info:'Only on the marked copper deposits in the outer hills. Produces 12 copper ore per season, or 16 in Sicily.'},
+  ironMine:{name:'Iron mine',n:3,jobs:8,cost:{coins:105,wood:25,stone:10},info:'Only on the marked iron deposits in the outer hills. Produces 12 iron ore per season, or 16 in Cimmeria. In Iberia it also earns 12 drachmas in silver.'},
+  copperMine:{name:'Copper mine',n:3,jobs:8,cost:{coins:105,wood:25,stone:10},info:'Only on the marked copper deposits in the outer hills. Produces 12 copper ore per season, or 16 in Sicily. In Iberia it also earns 12 drachmas in silver.'},
   smelter:{name:'Smelter',n:3,jobs:6,cost:{coins:120,wood:18,stone:20},info:'Choose iron, copper or bronze after building. Each batch uses timber. Import tin to make bronze.'},
   hall: {name:'Agora', icon:'agora', n:5, info:'The public square holds the city treasury. Roads that reach it distribute goods and services. The Agora cannot burn down.'},
-  fishery: {name:'Fishing wharf', n:2, cost:{coins:70,wood:20}, jobs:4, info:'A coastal fishing fleet brings in 16 food per season. Poseidon’s blessing improves the catch.'},
-  barracks: {name:'Barracks', icon:'palaestra', n:3, cost:{coins:100,wood:20,stone:15}, info:'A palaestra for the citizen militia. Each connected barracks provides six recruitment places. Recruits remain on duty if their barracks is damaged.'},
+  fishery: {name:'Fishing wharf', n:2, cost:{coins:70,wood:20}, jobs:4, info:'A coastal fishing fleet brings in 16 food per season. In the Propontis it lands 32 and sells 10 drachmas of salt fish. Poseidon’s blessing improves the catch.'},
+  barracks: {name:'Barracks', icon:'palaestra', n:3, cost:{coins:100,wood:20,stone:15}, info:'A palaestra for the citizen militia. Each connected barracks provides six recruitment places. Recruits remain on duty if their barracks is damaged. Two crew guard ships against a Punic blockade in Iberia.'},
   road: {name:'Road', n:1, cost:{coins:2}, info:'Connect buildings to the Agora. Drag to lay a continuous road.'},
   house: {name:'Housing', n:2, cost:{coins:35,wood:10}, info:'Starts as a shanty for 4. Connect a shrine or temple and supply water to upgrade. Villas and noble villas also need luxuries, and use them up. A noble villa holds 18.'},
   fountain: {name:'Fountain', n:2, cost:{coins:50,stone:12}, info:'Provides fresh water to homes within 9 tiles. Shanties also need a connected shrine or temple to grow.'},
-  physician: {name:'Physician', n:3, cost:{coins:115,wood:20,stone:20}, jobs:4, info:'The iatreion is a Greek physician’s office. Provides healthcare within 9 tiles and helps villas reach the highest level.'},
+  physician: {name:'Physician', n:3, cost:{coins:115,wood:20,stone:20}, jobs:4, info:'The iatreion is a Greek physician’s office. Provides healthcare within 9 tiles and helps villas reach the highest level. Two guard the Propontis against ship fever.'},
   park: {name:'Garden', n:2, cost:{coins:40,wood:5,stone:4}, info:'Plant directly against the side of a home to unlock noble villas. A shared corner does not count. Needs no road.'},
   farm: {name:'Wheat farm', n:4, cost:{coins:65,wood:18}, jobs:6, info:'Grows 18 food per season before regional effects. Each unit feeds four citizens.'},
-  orchard: {name:'Olive grove', n:3, cost:{coins:65,wood:8}, jobs:4, info:'Produces 5 olives for trade and 6 food each season. Local oil sales earn 8 drachmas.'},
+  orchard: {name:'Olive grove', n:3, cost:{coins:65,wood:8}, jobs:4, info:'Produces 5 olives for trade and 6 food each season. Local oil sales earn 8 drachmas, or 16 in Liguria.'},
   granary: {name:'Granary', n:2, cost:{coins:85,wood:24,stone:10}, jobs:2, info:'Stores another 300 food. One protects Sicilian harvests against ash. Two guard against hard winters in Cimmeria.'},
   timber: {name:'Lumber yard', n:3, cost:{coins:70,stone:5}, jobs:5, info:'Build beside mature trees. Supplies 12 timber each season while a nearby tree or planted grove remains.'},
   quarry: {name:'Quarry', n:3, cost:{coins:90,wood:18}, jobs:6, info:'Requires a rocky hillside. Supplies 8 marble each season, doubled in Cyrenaica.'},
-  kiln: {name:'Pottery workshop', n:3, cost:{coins:85,wood:15,stone:8}, jobs:4, info:'Makes 5 units of pottery for trade each season. Local sales earn 8 drachmas, or 16 with a connected market. Select a workshop to make fine cups, oil flasks or glazed beads for villas instead.'},
+  kiln: {name:'Pottery workshop', n:3, cost:{coins:85,wood:15,stone:8}, jobs:4, info:'Makes 5 units of pottery for trade each season. Local sales earn 8 drachmas, or 16 with a connected market. Liguria doubles both. Select a workshop to make fine cups, oil flasks or glazed beads for villas instead.'},
   yard: {name:'Storage yard', n:3, cost:{coins:75,wood:18,stone:6}, info:'Stores an extra 200 each of timber and marble, plus 100 each of pottery, olives, ores and metals.'},
   warehouse: {name:'Trade warehouse', n:4, cost:{coins:110,wood:20,stone:12}, info:'Holds four kinds of luxury and 100 of each imported project material. Two guards protect the building and stock during raids. Connect it to the Agora to supply villas.'},
   market: {name:'Market', n:3, cost:{coins:95,wood:18,stone:10}, jobs:4, info:'Earns 12 drachmas per season, or 24 in Cimmeria. Serves homes within 10 tiles and unlocks resource exchange.'},
@@ -34,7 +34,7 @@ export const buildings = {
   theatre: {name:'Theatre', n:6, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Boosts happiness. Stages a play each year while the city has 36 citizens for every theatre. Plays add 4 happiness, and each theatre costs 8 drachmas a season to run them. With imported luxuries, townhouses become villas.'},
   gymnasium: {name:'Gymnasium', n:3, cost:{coins:140,wood:20,stone:30}, jobs:4, info:'Send athletes to Olympia every four years. Victories earn prestige, happiness and divine favour.'},
   beacon: {name:'Lighthouse', n:2, cost:{coins:150,wood:20,stone:40}, jobs:2, info:'Keeps trade and fishing open in sea storms. Each harbour earns 8 extra drachmas with a lit beacon.'},
-  garden: {name:'Sacred grove', icon:'cypress', n:2, cost:{coins:35,wood:5}, info:'A peaceful grove of cypresses. Each of the first five adds 2 happiness.'},
+  garden: {name:'Sacred grove', icon:'cypress', n:2, cost:{coins:35,wood:5}, info:'A peaceful grove of cypresses. Each of the first five adds 2 happiness. Three shelter Liguria from the mistral.'},
   remove: {name:'Demolish', n:1, info:'Remove a building or road and recover half its construction cost. The founding Agora is permanent.'}
 }
 for(const [region,def] of Object.entries(specialties))buildings[def.type]={...def,region}
@@ -150,7 +150,7 @@ export const disasterDuration=2
 export const quakeInterval=80
 // Zeus shields stores and spirits, but never below zero: a disaster stays a loss.
 export function disasterImpact(g,safe,shield=0){
-  const resource=g.region==='ionia'?'coins':'food'
+  const resource=regions[g.region].loss??(g.region==='ionia'?'coins':'food')
   return {resource,percent:clamp((safe?10:30)-amount(10,shield),0,100),happiness:clamp((safe?5:20)-amount(5,shield),0,100)}
 }
 export const levels=['Shanty','House','Townhouse','Villa','Noble villa']
@@ -398,7 +398,8 @@ export function analyse(g) {
   const weather=weatherLeft>0
   const danger=weather&&!safe
   const local=localLife(g,n,weather,until)
-  const staff=Math.min(1,g.pop/Math.max(1,jobs))
+  // Ship fever keeps half the workers at home.
+  const staff=Math.min(1,g.pop/Math.max(1,jobs))*(danger&&g.region==='propontis'?.5:1)
   // The council's policy applies only while its house is connected.
   const policy=n('council')&&policies[g.policy?.id]?g.policy.id:'none'
   // Forges work from the iron already in store, so their tools never depend
@@ -420,13 +421,14 @@ export function analyse(g) {
   const tools=toolDemand?1+toolBoost*toolsUsed/toolDemand:1
   const crafted=productivity*tools
   const farmYield=g.region==='sicily'&&danger?0:(g.region==='sicily'?27:18)+bless('demeter',5)
-  const foodFactor=danger&&g.region==='cyrene'?.25:1
+  const foodFactor=danger&&g.region==='cyrene'?.25:danger&&g.region==='liguria'?.5:1
   const storm=danger&&g.region==='ionia'
+  const blockade=danger&&g.region==='iberia'
   const maritime=wonder==='pharos'?1.5:wonder==='colossus'?1.3:1
   const fleet=Math.min(vessel.limit,g.fleet||0)
   const privilege=policy==='merchants'?1.2:1
-  const portProfit=storm?0:Math.round(maritime*privilege*(1+vessel.income*fleet)*((g.region==='ionia'?30:20)+(n('beacon')?8:0)+bless('poseidon',10)))
-  const catchSize=storm?0:16+bless('poseidon',6)
+  const portProfit=storm||blockade?0:Math.round(maritime*privilege*(1+vessel.income*fleet)*((g.region==='ionia'?30:20)+(n('beacon')?8:0)+bless('poseidon',10)))
+  const catchSize=storm?0:(g.region==='propontis'?32:16)+bless('poseidon',6)
   const fishing=catchSize*n('fishery')
   // Flocks graze on any ground. Drought and ash leave them untouched.
   let foldWool=0
@@ -436,16 +438,20 @@ export function analyse(g) {
   const yieldFood=Math.floor(farming*staff*((farmYield*n('farm')*tools+6*n('orchard'))*foodFactor+fishing+local.food+foldFood))
   const meals=Math.ceil(Math.ceil(g.pop/4)*(danger&&g.region==='cimmeria'?3:1)*(policy==='settlement'?1.15:1))
   const marketProfit=Math.round((g.region==='cimmeria'?24:12)*privilege)
-  const potteryProfit=n('market')?16:8
+  // Celtic buyers in Liguria pay double for jars and oil.
+  const celtic=g.region==='liguria'?2:1
+  const potteryProfit=(n('market')?16:8)*celtic
   // A workshop making luxuries gives up its ordinary pottery and sales.
   const potters=n('kiln')-[...live].filter(b=>b.type==='kiln'&&crafts[b.craft]).length
+  const silver=g.region==='iberia'?12*(n('ironMine')+n('copperMine')):0
+  const saltFish=g.region==='propontis'?10*n('fishery'):0
   const plays=playsStaged(g.pop,n('theatre')),playCost=plays?playUpkeep*n('theatre'):0
   const stalls=Math.min(decorLimits.stalls,n('decorFruitStall'))
   const soldiers=militiaSize(g.militia)
   const policyCost={military:3*soldiers,agriculture:25,culture:40}[policy]||0
   const horsesBred=n('stables')?Math.floor(staff*((g.region==='cyrene'?4:2)*n('stables')+(g.region==='cimmeria'?Math.min(2,n('outpost')):0))):0
   const delta={
-    coins:-playCost-policyCost+12+Math.floor(g.pop/6)+decorLimits.stallCoins*stalls+Math.floor(staff*(portProfit*n('harbour')+marketProfit*n('market')+8*n('orchard')*foodFactor+potteryProfit*potters*tools+local.coins+(n('harbour')?tavernSailors*n('tavern'):0))),
+    coins:-playCost-policyCost+12+Math.floor(g.pop/6)+decorLimits.stallCoins*stalls+Math.floor(staff*(portProfit*n('harbour')+marketProfit*n('market')+8*celtic*n('orchard')*foodFactor+potteryProfit*potters*tools+silver+saltFish+local.coins+(n('harbour')?tavernSailors*n('tavern'):0))),
     food:4+yieldFood-meals-tavernFood*n('tavern')-2*n('stables'),
     wood:Math.max(0,3+Math.floor(staff*12*n("timber")*crafted)+bless('athena',4)),
     stone:Math.max(0,2+Math.floor(staff*(g.region==='cyrene'?16:8)*n("quarry")*crafted)+bless('athena',3)),
@@ -465,7 +471,7 @@ export function analyse(g) {
     else if(g.stock.olives+delta.olives<6)forges.set(b,'Needs 6 olives')
     else{delta.olives-=6;delta.oliveOil+=amount;forges.set(b,'Pressing 6 olives into '+amount+' oil a season')}
   }
-  const workshops=industry(g,{n,staff,delta,live,ore:bless("hades",4)},crafted)
+  const workshops=industry(g,{n,staff,delta,live,ore:bless('hades',4),tin:local.tin},crafted)
   delta.iron-=ironUsed
   // Taverns pour first, then the wealthy households. Lamps burn oil in every home.
   const wineHeld=g.stock.vintage+delta.vintage
@@ -808,7 +814,10 @@ export const bands={
   ionia:{name:'Maeander Reavers',image:'raider0',target:'coins',hoplite:6,peltast:3,melee:'sabre',ranged:'dart',share:.33},
   sicily:{name:'Etna Hill Clans',image:'raider1',target:'stone',hoplite:5,peltast:4,melee:'axe',ranged:'dart',share:.25},
   cyrene:{name:'Red Dune Raiders',image:'raider2',target:'food',hoplite:4,peltast:5,melee:'sabre',ranged:'dart',share:.5},
-  cimmeria:{name:'Steppe Riders',image:'raider3',target:'wood',hoplite:4,peltast:6,melee:'sabre',ranged:'bow',share:.45}
+  cimmeria:{name:'Steppe Riders',image:'raider3',target:'wood',hoplite:4,peltast:6,melee:'sabre',ranged:'bow',share:.45},
+  propontis:{name:'Thracian War Bands',image:'raider4',target:'food',hoplite:3,peltast:7,melee:'sabre',ranged:'dart',share:.4},
+  liguria:{name:'Salyan Hill Tribes',image:'raider5',target:'coins',hoplite:5,peltast:5,melee:'axe',ranged:'dart',share:.3},
+  iberia:{name:'Iberian Warriors',image:'raider6',target:'stone',hoplite:5,peltast:4,melee:'sabre',ranged:'dart',share:.35}
 }
 export const units={hoplite:{coins:65,wood:6,iron:5},peltast:{coins:45,wood:8},cavalry:{coins:400,iron:10}}
 const unitKeys=Object.keys(units)

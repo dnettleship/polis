@@ -36,7 +36,22 @@ export const regions = {
     coast:[[0,143],[88,218],[67,267],[152,355],[198,406],[190,451],[276,490],[326,553],[357,615],[454,659],[561,707],[620,765],[729,790],[823,812],[962,881],[1100,965],[1290,1024]],
     hills:[[-15,-25],[-3,-31],[3,-33],[14,-33],[25,-32],[36,-22],[43,3],[34,8]],
     ports:[[239,306],[466,500],[551,586],[658,911]]
+  },
+  // Later colonies. Each new terrain painting keeps the shoreline, hills and
+  // beaches of the region named in `like`, so they share its land outline.
+  propontis: {
+    name:'Propontis', sea:'Sea of Marmara', city:'Byzantion', like:'ionia', names:['Byzantion','Chalcedon','Cyzicus','Selymbria','Perinthus','Astacus','Parium','Lampsacus','Proconnesus','Abydos','Sestos','Cardia','Bisanthe'], bonus:'Tuna shoals double the catch. Each fishing wharf also sells 10 drachmas of salt fish.', risk:'Ship fever halves the workforce for two seasons.', event:'Ship fever', shield:'Two physicians keep the sick from spreading it.', guard:'physician', needed:2, loss:'coins', firstEvent:13
+  },
+  liguria: {
+    name:'Liguria', sea:'Ligurian Sea', city:'Massalia', like:'sicily', names:['Massalia','Antipolis','Nikaia','Olbia','Agathe','Tauroeis','Kitharista','Monoikos','Athenopolis','Theline','Rhodanousia','Heraclea'], bonus:'Celtic buyers double pottery and olive oil sales.', risk:'The mistral halves wheat and olive yields for two seasons.', event:'Mistral', shield:'Three sacred groves of cypress break the wind.', guard:'garden', needed:3, firstEvent:14
+  },
+  iberia: {
+    name:'Iberia', sea:'Iberian Sea', city:'Emporion', like:'cyrene', names:['Emporion','Rhode','Hemeroskopeion','Mainake','Alonis','Akra Leuke','Kypsela','Pyrene','Lebedontia'], bonus:'Tartessian silver: every staffed mine earns 12 drachmas.', risk:'A Punic blockade closes the harbours for two seasons.', event:'Punic blockade', shield:'Two barracks crew guard ships for the traders.', guard:'barracks', needed:2, loss:'coins', firstEvent:12
   }
+}
+for(const r of Object.values(regions))if(r.like){
+  const {land,coast,hills,ports}=regions[r.like]
+  Object.assign(r,{land,coast,hills,ports})
 }
 export function shore(region, x) {
   let c = regions[region].coast

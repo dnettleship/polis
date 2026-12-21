@@ -15,13 +15,18 @@ export const wallImages=[null,'wallTrench','wallFoundations','wallMasonry','wall
 const outer=new Set(['road','ironMine','copperMine','quarry','timber','harbour','fishery','shipyard','beacon'])
 const limits={i:[-44,65],j:[-54,36]}
 // Each region's raiders favour the approaches they know.
-export const approaches={ionia:['se','sw'],sicily:['ne','nw'],cyrene:['sw','nw'],cimmeria:['nw','ne']}
+export const approaches={ionia:['se','sw'],sicily:['ne','nw'],cyrene:['sw','nw'],cimmeria:['nw','ne'],propontis:['nw','ne'],liguria:['ne','nw'],iberia:['sw','nw']}
 export const approachText={
   ionia:'Red-sailed ships beach beside the city',
   sicily:'The clans come down from the slopes of Etna',
   cyrene:'Riders cross the dunes from the desert',
-  cimmeria:'Horsemen ride in from the open steppe'
+  cimmeria:'Horsemen ride in from the open steppe',
+  propontis:'Thracian war bands march down from the hills of Thrace',
+  liguria:'The Salyan tribes come down from the limestone hills',
+  iberia:'Iberian warriors cross the plain from the interior'
 }
+// A region without its own entry may strike from any side.
+export const knownApproaches=region=>approaches[region]??wallSides
 
 // The outward direction of each side, in tile steps.
 export const outward={nw:[-1,0],ne:[0,-1],se:[1,0],sw:[0,1]}
@@ -182,7 +187,7 @@ export const fortified=g=>(g.wall?.phase??0)>=5
 // arrival agree and reloading cannot change it.
 export function raidApproach(g,state){
   const sides=state?.active.length?state.active.map(s=>s.id):wallSides
-  const known=approaches[g.region].filter(id=>sides.includes(id))
+  const known=knownApproaches(g.region).filter(id=>sides.includes(id))
   const pool=known.length?known:sides
   const draw=random((g.militia.wave+1)*7349+Object.keys(regions).indexOf(g.region)*131+(g.wall?.started??0)*17)
   draw()
