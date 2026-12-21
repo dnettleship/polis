@@ -736,10 +736,6 @@ A square transparent sprite atlas with four isolated images arranged in a precis
 
 Use the pottery workshop and Poets’ stoa as references. Each decoration has one view. The keys in sheet order share the prefix `decor` followed by `Altar`, `Well`, `FruitStall`, `OliveBench`, `Amphorae`, `FruitBaskets`, `Logs`, `Haystack`, `Cypress`, `Pergola`, `Flowers`, `Pool`, `Brazier`, `Helmet`, `Trough` and `Banner`.
 
-Generated images are saved to /Users/davidnettleship/.codex/generated_images/01a29499-a1d5-7503-b320-50ed222dc9b5 as /Users/davidnettleship/.codex/generated_images/01a29499-a1d5-7503-b320-50ed222dc9b5/exec-96973e0b-503c-4d7d-b8cf-619ad494f735.png by default.
-If you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.
-The generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.
-
 ## Storage courtyards
 
 Built-in image generation using yard and warehouse as references. The six empty courtyard sprites use the prefix `empty-`. The renderer adds the existing goods illustrations from city stock.
