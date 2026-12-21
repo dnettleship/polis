@@ -79,5 +79,6 @@ export const guide=()=>`<details open><summary>Found a colony</summary>
       <p>When you watch a raid, you hear the ranks march, javelins and arrows strike shields, and bronze clash in close combat. A horn sounds when raiders attack.</p>
       <p>To keep only the short effects and voices, open the game menu and choose City sounds.</p></details>
       <details><summary>Controls</summary><p>Drag or use <kbd>WASD</kbd> or arrow keys to pan. Scroll or pinch to zoom. Use the curved arrows or <kbd>Q</kbd> and <kbd>E</kbd> to rotate the map a quarter turn. The red compass tip points north. Hold Shift to pan while drawing roads. Click the minimap to travel.</p>
+      <p>If the city moves slowly, open the game menu and set Graphics to Fast. The map draws fewer pixels on high-resolution screens and leaves out the sparkles on the sea and the gulls.</p>
       <p><kbd>Space</kbd> Pause · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Speed · <kbd>G</kbd> Grid · <kbd>O</kbd> Coverage overlay · <kbd>B</kbd> Hide buildings for road planning · <kbd>H</kbd> Centre · <kbd>R</kbd> Road · <kbd>⌘/Ctrl Z</kbd> Undo construction</p></details>
       <div class="actions">${button('new','New game')}${button('close','Continue',true)}</div>`
