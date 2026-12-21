@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {createGame,analyse,seasonLength,apply,plan} from '../../src/game.js'
+import {advanceConstruction,constructionDuration,createGame,analyse,seasonLength,apply,plan} from '../../src/game.js'
 import {point,regions,portSites,shore} from '../../src/world.js'
 import {projection} from '../../src/view.js'
 import {trading,initTrade,addColony,removeColony,toggleRoute,sail,tradingPartners,visitingPorts} from '../../src/trade.js'
@@ -47,6 +47,8 @@ test('only completed trades invite ships, without extra charges or route credit'
 test('a berth stays reserved during a visit, survives reload and rotates between harbours and trade partners',()=>{
   const {g,data,call}=city()
   apply(g,plan(g,analyse(g),'harbour',{i:-1,j:12}))
+  assert.equal(analyse(g).n('harbour'),1)
+  advanceConstruction(analyse(g),constructionDuration)
   assert.equal(analyse(g).n('harbour'),2)
   g.progress=3.25
   trading(data).ship({from:'carthage',to:g.id,good:'glass'})

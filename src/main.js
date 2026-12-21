@@ -371,7 +371,6 @@ function construct(p){
   undoStack.push(snapshot);if(undoStack.length>20)undoStack.shift()
   select(null);refresh(true)
   if(needsConstruction(p.type))select(g.buildings.find(b=>b.type===p.type&&b.i===p.i&&b.j===p.j))
-  if(p.type==='gymnasium')select(g.buildings.at(-1))
   if(wonders[p.type]){
     undoStack=[]
     select(project(g))
@@ -988,10 +987,9 @@ function frame(now){
           refresh(true)
           if(finished.length){
             notify(finished.map(b=>nameOf(b)+' completed.').join(' '))
-            if(finished.some(b=>b.type==='theatre')){
-              for(const b of finished)if(b.type==='theatre')scene.openings.set(b,scene.anim)
-              fx('build')
-            }else chime([392,523,659])
+            for(const b of finished)scene.openings.set(b,scene.anim)
+            if(finished.every(b=>b.type==='largeBarracks'))chime([392,523,659])
+            else fx('build')
           }
         }
         if(selected?.buildLeft>0){

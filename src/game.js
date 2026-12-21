@@ -31,9 +31,9 @@ export const buildings = {
   yard: {name:'Storage yard', n:3, cost:{coins:75,wood:18,stone:6}, info:'Stores an extra 200 each of timber and marble, plus 100 each of pottery, olives, ores and metals.'},
   warehouse: {name:'Trade warehouse', n:4, cost:{coins:110,wood:20,stone:12}, info:'Holds four kinds of luxury and 100 of each imported project material. Two guards protect the building and stock during raids. Connect it to the Agora to supply villas.'},
   market: {name:'Market', n:3, cost:{coins:95,wood:18,stone:10}, jobs:4, info:'Earns 12 drachmas per season, or 24 in Cimmeria. Serves homes within 10 tiles and unlocks resource exchange.'},
-  harbour: {name:'Harbour', n:2, cost:{coins:120,wood:35,stone:16}, jobs:8, info:'Connect to the Agora to trade with other cities. Coastal traffic earns 20 drachmas per season before bonuses.'},
+  harbour: {name:'Harbour', n:2, cost:{coins:120,wood:35,stone:16}, jobs:8, info:'Takes two seasons with road access. Connect to the Agora to trade with other cities. Coastal traffic earns 20 drachmas per season before bonuses.'},
   theatre: {name:'Theatre', n:6, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Takes two seasons with road access. Boosts happiness. Stages a play each year while the city has 36 citizens for every theatre. Plays add 4 happiness, and each theatre costs 8 drachmas a season to run them. With imported luxuries, townhouses become villas.'},
-  gymnasium: {name:'Gymnasium', n:3, cost:{coins:140,wood:20,stone:30}, jobs:4, info:'Send athletes to Olympia every four years. Victories earn prestige, happiness and divine favour.'},
+  gymnasium: {name:'Gymnasium', n:3, cost:{coins:140,wood:20,stone:30}, jobs:4, info:'Takes two seasons with road access. Send athletes to Olympia every four years. Victories earn prestige, happiness and divine favour.'},
   beacon: {name:'Lighthouse', n:2, cost:{coins:150,wood:20,stone:40}, jobs:2, info:'Keeps trade and fishing open in sea storms. Each harbour earns 8 extra drachmas with a lit beacon.'},
   garden: {name:'Sacred grove', icon:'cypress', n:2, cost:{coins:35,wood:5}, info:'A peaceful grove of cypresses. Each of the first five adds 2 happiness. Three shelter Liguria from the mistral.'},
   remove: {name:'Demolish', n:1, info:'Remove a building or road and recover half its construction cost. The founding Agora is permanent.'}
@@ -145,7 +145,8 @@ export const shares=n=>Math.round(n*100)/100
 export const cargo = Object.keys(prices)
 export const stocks = ['coins',...cargo]
 export const seasonLength=18
-export const needsConstruction=type=>type==='theatre'||type==='largeBarracks'
+const constructionTypes=new Set(['theatre','largeBarracks','gymnasium','council','harbour','shipyard'])
+export const needsConstruction=type=>constructionTypes.has(type)
 export const constructionDuration=2*seasonLength
 export function constructionStage(b){
   return b.buildLeft>seasonLength?'Foundations':b.buildLeft>0?'Scaffold':''

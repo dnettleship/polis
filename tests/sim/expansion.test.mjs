@@ -2,13 +2,15 @@
 import {test} from 'node:test'
 import {existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {createGame,analyse,plan,apply,step,buildings,size,recruit,canRecruit,defence,riderCost,
+import {advanceConstruction,constructionDuration,createGame,analyse,plan,apply,step,buildings,size,recruit,canRecruit,defence,riderCost,
   commissionVessel,setPolicy,roadless,unlocked,resourceNames,prices,sites} from '../../src/game.js'
 import {trades,newGoods,policies,policyCooldown,vessel,tavernCap,wineRates,etnaGrapes,shipyardStatus} from '../../src/economy.js'
 import {decorations,isDecor,decorLimits} from '../../src/decor.js'
 import {merchants} from '../../src/trade.js'
 import {prepareWorld} from '../../src/campaign.js'
-import {expansionCity,placeNear,newBuildings} from '../helpers/expansion-city.mjs'
+import {galleys,spriteList} from '../../src/render.js'
+import {projection} from '../../src/view.js'
+import {constructionCity,expansionCity,placeNear,newBuildings} from '../helpers/expansion-city.mjs'
 
 const count=(g,type)=>g.buildings.filter(b=>b.type===type).length
 const find=(g,type)=>g.buildings.find(b=>b.type===type)
@@ -233,6 +235,8 @@ test('the shipyard needs the shore and launches a merchant vessel after four sea
     apply(g,p);yard=g.buildings.at(-1).type==='shipyard'?g.buildings.at(-1):find(g,'shipyard');break
   }
   assert.ok(yard,'a shipyard was built')
+  assert.equal(commissionVessel(g,analyse(g),yard),false)
+  advanceConstruction(analyse(g),constructionDuration)
   s=analyse(g)
   assert.ok(s.live.has(yard))
   assert.match(shipyardStatus(g,yard,s.live,s.staff),/Ready|commission/i)
@@ -350,4 +354,42 @@ test('a dense city with every new building analyses quickly',()=>{
   for(let k=0;k<20;k++)analyse(g)
   const each=(performance.now()-start)/20
   assert.ok(each<60,'analyse took '+each.toFixed(1)+' ms')
+})
+
+test('four large sites reserve their plots and services wait two connected seasons',()=>{
+  const g=constructionCity()
+  const types=['harbour','gymnasium','council','shipyard']
+  const sites=types.map(type=>find(g,type))
+  assert.match(plan(g,analyse(g),'council',{i:-14,j:14}).error,/one council/i)
+  for(const stage of ['Foundations','Scaffold']){
+    const s=analyse(g)
+    assert.equal(s.constructionSites.length,4)
+    assert.equal(setPolicy(g,s,'culture'),false)
+    assert.equal(commissionVessel(g,s,sites[3]),false)
+    assert.equal(galleys(g,s,projection(0),0).length,0)
+    for(const site of sites){
+      assert.equal(s.occ.get(site.i+','+site.j),site)
+      assert.equal(s.n(site.type),0)
+      assert.ok(s.connected(site)&&!s.live.has(site))
+      for(let turn=0;turn<4;turn++){
+        const view=projection(turn)
+        const plot=spriteList(site,s,view)[0]
+        const ready=spriteList({...site,buildLeft:0},s,view)[0]
+        assert.equal(plot.image,ready.image+stage)
+        assert.deepEqual([plot.flip,plot.w,plot.base,plot.x,plot.y],[ready.flip,ready.w,ready.base,ready.x,ready.y])
+        assert.ok(existsSync(new URL('../../assets/'+plot.image+'.webp',import.meta.url)))
+      }
+    }
+    advanceConstruction(s,constructionDuration/2)
+  }
+  const s=analyse(g)
+  for(const type of types)assert.equal(s.n(type),1)
+  assert.ok(setPolicy(g,s,'culture'))
+  assert.ok(commissionVessel(g,s,sites[3]))
+  sites[3].order=2
+  for(const site of sites)delete site.buildLeft
+  const loaded=prepareWorld(JSON.parse(JSON.stringify({current:0,games:[g]}))).games[0]
+  for(const type of types)assert.equal(analyse(loaded).n(type),1)
+  assert.equal(find(loaded,'shipyard').order,2)
+  assert.equal(analyse(loaded).policy,'culture')
 })

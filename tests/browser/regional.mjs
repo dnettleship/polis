@@ -73,6 +73,12 @@ try{
         const roads=(await saved()).buildings.filter(b=>b.type==='road')
         assert.ok(path.every(p=>roads.some(b=>b.i===p.i&&b.j===p.j)),region+' road')
       }
+      if(type==='harbour'){
+        assert.ok((await saved()).buildings.find(b=>b.type===type).buildLeft>0)
+        await press('3')
+        await page.waitForFunction(()=>JSON.parse(localStorage.getItem('polis.cities.1')).games[0].buildings.some(b=>b.type==='harbour'&&b.buildLeft===0),null,{timeout:30000})
+        await press('Space')
+      }
       await click('#date')
       assert.ok((await read('#modal')).includes(def.name))
       guestPlace[region]=place

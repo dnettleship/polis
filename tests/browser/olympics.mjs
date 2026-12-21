@@ -36,6 +36,13 @@ try{
   await page.mouse.click(720+(x-514)*900/602,450+(y-483)*900/602)
   assert.match(await text('#inspect'),/Gymnasium/)
   await snap('gymnasium')
+  assert.match(await text('#inspect'),/Foundations/)
+  assert.equal(await page.locator('#inspect [data-action=olympics]').count(),0)
+  await press('3')
+  await page.waitForSelector('#inspect:has-text("Scaffolding")',{timeout:18000})
+  await page.waitForSelector('#inspect [data-action=olympics]',{timeout:18000})
+  await press('Space')
+  const stock=(await world()).games[0].stock
   await click('#inspect [data-action=olympics]')
   assert.match(await text('#modal'),/Spring, 646 BC/)
   await snap('team')
@@ -46,7 +53,7 @@ try{
   await action('send-athletes')
   let data=await world(),city=data.games[0]
   assert.equal(city.delegation.team.length,2)
-  assert.deepEqual([city.stock.coins,city.stock.food],[830,130])
+  assert.deepEqual([city.stock.coins,city.stock.food],[stock.coins-80,stock.food-20])
   await snap('sent')
   await press('Escape')
   await click('[data-id=culture]');await snap('phone-menu')

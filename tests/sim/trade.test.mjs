@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {createGame,analyse,step,apply,plan,exchange,crafts,size} from '../../src/game.js'
+import {advanceConstruction,constructionDuration,createGame,analyse,step,apply,plan,exchange,crafts,size} from '../../src/game.js'
 import {addColony,initTrade,removeColony,trading,merchants,toggleRoute,sail} from '../../src/trade.js'
 import {residents,walk} from '../../src/people.js'
 
@@ -11,9 +11,10 @@ function empire(){
   initTrade(data)
   return {data,a,b}
 }
-function openPort(b){
+function openPort(b,finished=true){
   for(let j=4;j<=7;j++)build(b,'road',-3,j)
   build(b,'harbour',-3,8)
+  if(finished)advanceConstruction(analyse(b),constructionDuration)
 }
 function build(g,type,i,j){
   const p=plan(g,analyse(g),type,{i,j})
@@ -30,7 +31,11 @@ test('a connected harbour earns income and opens trade without producing food',(
   blocked()
   toggleRoute(data,order);assert.equal(data.routes.length,0)
   const before=analyse(b)
-  openPort(b)
+  openPort(b,false)
+  assert.match(trading(data).ship(order).error,/under construction/)
+  assert.equal(analyse(b).jobs,before.jobs)
+  assert.equal(analyse(b).delta.coins,before.delta.coins)
+  advanceConstruction(analyse(b),constructionDuration)
   const after=analyse(b)
   assert.deepEqual([b.stock.coins,b.stock.wood,b.stock.stone],[1050-8-120,150-35,90-16])
   assert.equal(after.n('harbour'),1)
@@ -60,7 +65,7 @@ test('old ports convert in place in saved worlds and individual city copies',()=
   sail(saved)
   assert.equal(saved.routes[0].deliveries,2)
   addColony(saved,copy)
-  assert.deepEqual(copy.buildings.find(b=>b.type==='harbour'),{type:'harbour',i:-3,j:8,burned:4})
+  assert.deepEqual(copy.buildings.find(b=>b.type==='harbour'),{type:'harbour',i:-3,j:8,burned:4,buildLeft:0})
   assert.equal(analyse(copy).n('harbour'),0)
 })
 

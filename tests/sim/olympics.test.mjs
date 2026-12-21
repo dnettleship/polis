@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {createGame,analyse,apply,plan,step,gods,repair,date,sendAthletes,olympicTeam,nextGames} from '../../src/game.js'
+import {advanceConstruction,constructionDuration,createGame,analyse,apply,plan,step,gods,repair,date,sendAthletes,olympicTeam,nextGames} from '../../src/game.js'
 import {newWorld,advanceSeason,settle,selectCity,prepareWorld,snapshot,restoreSave} from '../../src/campaign.js'
 import {regions} from '../../src/world.js'
 import {residents,thoughts} from '../../src/people.js'
@@ -10,6 +10,7 @@ function build(city,type='gymnasium',i=4,j=2){
   const p=plan(city,analyse(city),type,{i,j})
   assert.ok(!p.error,p.error)
   apply(city,p)
+  if(type==='gymnasium')advanceConstruction(analyse(city),constructionDuration)
   return city.buildings.at(-1)
 }
 const enter=(city,team=both)=>sendAthletes(city,analyse(city),team)
@@ -29,6 +30,8 @@ test('one delegation per city requires a working gymnasium, an event and supplie
   const gym=build(g,'gymnasium',5,3)
   assert.equal(enter(g),false)
   build(g,'road',4,3)
+  assert.equal(enter(g),false)
+  advanceConstruction(analyse(g),constructionDuration)
   assert.equal(analyse(g).n('gymnasium'),1)
   gym.burned=1
   assert.equal(enter(g),false)

@@ -19,13 +19,13 @@ export const trades={
   blacksmith:{name:'Blacksmith',category:'industry',n:3,jobs:3,unlock:100,cost:{coins:110,wood:15,stone:15},
     info:'Forges 3 iron into 3 tools each season, or into arms for the militia. Select the forge to choose. Supplied tools make farms, lumber yards, quarries, mines, smelters and potters 15% more productive.'},
   shipyard:{name:'Shipyard',category:'trade',n:4,jobs:6,unlock:150,coast:true,cost:{coins:180,wood:50,stone:20},
-    info:'Build beside the sea. Select it to commission merchant vessels. Each vessel adds 8% to harbour income, up to six vessels. In Ionia the fleet also defends against raiders from the sea.'},
+    info:'Build beside the sea. Takes two seasons with road access. Select it to commission merchant vessels. Each vessel adds 8% to harbour income, up to six vessels. In Ionia the fleet also defends against raiders from the sea.'},
   tavern:{name:'Tavern',category:'culture',n:2,jobs:2,unlock:40,cost:{coins:70,wood:12,stone:6},
     info:'Serves food and wine to citizens, sailors and merchants. Each tavern adds 2 happiness, or 4 with wine, up to 8 in all. Uses 2 food a season, and 2 wine when it has some. With a harbour, visiting sailors spend 4 drachmas.'},
   square:{name:'Public square',category:'culture',n:3,unlock:60,cost:{coins:60,stone:14},
     info:'A paved square with a statue and benches. Homes within 6 tiles hold 2 more citizens and their streets lift happiness by up to 6. Needs no workers.'},
   council:{name:'Council house',category:'services',n:4,jobs:4,unlock:200,cost:{coins:220,wood:30,stone:50},
-    info:'The boule meets here to set the city’s policy. Select it to choose a policy. One council house per city.'},
+    info:'Takes two seasons with road access. The boule meets here to set the city’s policy. Select it to choose a policy. One council house per city.'},
   stables:{name:'Stables',category:'defence',n:3,jobs:3,unlock:150,cost:{coins:130,wood:25,stone:10},
     info:'Breeds 2 horses a season, or 4 in Cyrenaica, for 2 food. In Cimmeria each steppe trading post brings 1 more. Each stables trains 2 citizen riders and gives every rider 5% more strength.'}
 }
