@@ -1,6 +1,6 @@
 import {point,tile,land,key,dirs,clamp,shore,random,regions,W,H,DX,DY} from './world.js'
 import {projection,facing} from './view.js'
-import {coast,vent} from './coast.js'
+import {coast,drawCliffs,landscape,vent} from './coast.js'
 import {wonders,currentPhase,requiredWorkers} from './wonders.js'
 import {mines,materials,yardGoods,capacity as materialCapacity} from './metals.js'
 import {residents,walk} from './people.js'
@@ -844,7 +844,8 @@ export class Scene {
     const c=bed.getContext('2d')
     c.setTransform(width/view.width,0,0,height/view.height,0,0)
     c.imageSmoothingQuality='high'
-    coast(c,art,g.region,view)
+    this.groundSeason=g.turn%4
+    this.cliffs=coast(c,art,g.region,view,this.groundSeason)
     c.transform(...view.matrix)
     ground(c,g,s)
   }
@@ -877,11 +878,23 @@ export class Scene {
     const c=this.ctx,t=this.anim,g=this.g,s=this.s,q=this.scale*this.dpr
     // Keep the original footprints, hit areas and mirrored views in every season.
     const season=g.turn%4
+    if(this.groundSeason!==season)this.paintGround()
     const paintings=[seasonalArt.spring,null,seasonalArt.autumn,
       g.region==='cimmeria'?seasonalArt.snow:seasonalArt.winter][season]
     const {view}=this,{point}=view
     c.setTransform(q,0,0,q,this.canvas.width/2-this.x*q,this.canvas.height/2-this.y*q)
     c.drawImage(this.bed,0,0,view.width,view.height)
+    // Beyond the ground cache's resolution, resolve fine brushwork at screen scale.
+    if(q>2){
+      c.save()
+      c.scale(.16,.16)
+      c.globalAlpha=Math.min(.55,(q-2)*.17)
+      c.globalCompositeOperation='overlay'
+      c.fillStyle=this.detail??=c.createPattern(art.terrainDetail,'repeat')
+      c.fillRect(0,0,view.width/.16,view.height/.16)
+      c.restore()
+      drawCliffs(c,this.cliffs)
+    }
     if(g.region==='sicily')etna(c,t,s,view.project(vent))
     const ship=this.ship=this.plan?null:visitFrame(g,this.visit,view)
     sea(c,t,this.sparks,view)
@@ -1085,7 +1098,7 @@ export class Scene {
     const c=this.mini.getContext('2d'),g=this.g,n=this.mini.width
     c.setTransform(n/this.view.width,0,0,n/this.view.height,0,0)
     c.save();c.transform(...this.view.matrix)
-    c.drawImage(art[g.region],0,0,W,H)
+    c.drawImage(landscape(art,g.region,g.turn%4),0,0,W,H)
     c.fillStyle='#07274033';c.fillRect(0,0,W,H)
     for(const b of g.buildings){
       const {i,j}=center(b),{x,y}=point(i,j)

@@ -14,7 +14,7 @@ const scenery={
   sicily:{
     cypress:[[1,100,26],[158,19,30],[241,15,24],[416,57,35],[676,120,28],[755,162,31],[158,193,25],[405,375,25],[650,441,37],[761,478,25]],
     pine:[[52,41,75],[115,182,63],[137,216,61],[442,390,65],[561,19,69],[732,196,54],[735,309,55],[717,387,60],[575,497,62]],
-    basalt:[[98,207,104],[123,232,87],[360,1,146],[496,19,131],[581,39,143],[632,72,144],[752,106,146],[415,410,143],[745,335,127],[703,422,109],[756,468,128],[645,490,134],[554,511,91]],
+    basalt:[[71,222,116],[104,242,115],[122,247,94],[360,1,146],[496,19,131],[581,39,143],[632,72,144],[752,106,146],[415,410,143],[745,335,127],[703,422,109],[756,468,128],[645,490,134],[554,511,91]],
     etna:[[721,24.5,275]]
   },
   cyrene:{
@@ -52,29 +52,68 @@ function meadow(img){
   return patch
 }
 
-export function coast(c,art,region,view){
+// Colour sunlit grass and scrub, leaving blue water and neutral rock alone.
+// Keep just the current painting, shared with the minimap.
+let current
+export function landscape(art,region,season){
+  const image=art[region]
+  if(current?.image===image&&current.season===season)return current.canvas
+  const canvas=document.createElement('canvas')
+  canvas.width=W;canvas.height=H
+  const c=canvas.getContext('2d')
+  c.drawImage(image,0,0,W,H)
+  const pixels=c.getImageData(0,0,W,H),p=pixels.data
+  const snow=region==='cimmeria'&&season===3
+  const [dr,dg,db]=[[-23,9,7],[12,-4,-6],[32,-18,-5],[-12,-9,28]][season]
+  for(let i=0;i<p.length;i+=4){
+    const r=p[i],g=p[i+1],b=p[i+2]
+    const cover=Math.max(0,Math.min(1,(g-b-12)/65,(g-35)/80))
+    const light=(r+g-290)*.32
+    p[i]+=cover*(snow?217+light-r:dr)
+    p[i+1]+=cover*(snow?227+light-g:dg)
+    p[i+2]+=cover*(snow?241+light-b:db)
+  }
+  c.putImageData(pixels,0,0)
+  current={image,season,canvas}
+  return canvas
+}
+
+export function coast(c,art,region,view,season){
   c.save();c.transform(...view.matrix)
-  c.drawImage(art[region],0,0,W,H)
-  if(!view.turn){c.restore();return}
-  const patch=meadow(art[region]),items=[]
+  const base=landscape(art,region,season)
+  c.drawImage(base,0,0,W,H)
+  const patch=view.turn&&meadow(base),items=[]
   for(const [name,locations] of Object.entries(scenery[region])){
-    const img=art[name]
+    if(!view.turn&&name==='etna')continue
+    const img=region==='cimmeria'&&season===3?art['snow-'+name]||art[name]:art[name]
     for(const [u,v,w] of locations){
       const x=u*2,y=v*2,h=w*img.height/img.width
       const trees=['palms','cypress','pine','firs'].includes(name)
       const r=trees?Math.max(40,w):w*.68
-      c.drawImage(patch,x-r,y-r*.9,2*r,1.8*r)
+      if(patch)c.drawImage(patch,x-r,y-r*.9,2*r,1.8*r)
       const p=view.project({x,y})
       // The location of Etna is its crater. Other features use the base.
       items.push({img,w,h,x:p.x,y:p.y+h*(name==='etna'?.92:trees?.21:.28),flip:u%2===0})
     }
   }
+  c.scale(.5,.5)
+  c.globalCompositeOperation='overlay'
+  c.globalAlpha=.52
+  c.fillStyle=c.createPattern(art.terrainDetail,'repeat')
+  c.fillRect(0,0,W*2,H*2)
   c.restore()
   items.sort((a,b)=>a.y-b.y)
+  drawCliffs(c,items,true)
+  return items
+}
+
+export function drawCliffs(c,items,shadow=false){
   for(const {x,y,w,h,img,flip} of items){
     c.save();c.translate(x,y)
     if(flip)c.scale(-1,1)
-    c.shadowColor='#2b301e88';c.shadowBlur=6;c.shadowOffsetX=5;c.shadowOffsetY=3
+    if(shadow){
+      c.shadowColor='#2b301e88';c.shadowBlur=6;c.shadowOffsetX=5;c.shadowOffsetY=3
+    }
     c.drawImage(img,-w/2,-h,w,h)
     c.restore()
   }
