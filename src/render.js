@@ -159,22 +159,41 @@ export function spriteList(b,s,view){
 const groundHeights={trench:.59,footings:.68}
 const spriteHeight=o=>o.h??o.w*(groundHeights[o.name]??art[o.image||o.name].height/art[o.image||o.name].width)
 const spriteBottom=(o,x)=>o.y+o.w*o.base+(o.slope||0)*(o.flip?-1:1)*(x-o.x)
+// A building's shadow follows its painting's silhouette. Blurring it on every
+// frame is slow, so each painting is drawn once with its shadow into a canvas
+// at the painting's own resolution, and that canvas is drawn from then on.
+// The shadow falls down and to the right of the screen, so a mirrored
+// building has its shadow baked on the other side.
+const shadowed=new WeakMap()
+function withShadow(img,w,h,flip){
+  let sizes=shadowed.get(img)
+  if(!sizes)shadowed.set(img,sizes=new Map())
+  const id=(flip?'f':'')+Math.round(w*4)+'x'+Math.round(h*4)
+  let baked=sizes.get(id)
+  if(baked)return baked
+  const k=Math.min(img.width,1024)/w,pad=Math.ceil(9*k)
+  const canvas=document.createElement('canvas')
+  canvas.width=Math.round(w*k)+2*pad;canvas.height=Math.round(h*k)+2*pad
+  const c=canvas.getContext('2d')
+  c.imageSmoothingQuality='high'
+  c.shadowBlur=4*k;c.shadowColor='#2c241a99'
+  c.shadowOffsetX=(flip?-2:2)*k;c.shadowOffsetY=k
+  c.drawImage(img,pad,pad,canvas.width-2*pad,canvas.height-2*pad)
+  baked={canvas,pad:pad/k}
+  sizes.set(id,baked)
+  return baked
+}
 function sprite(c,o,shadow=true,paintings){
   const {name,x,y,w,base,flip}=o,key=o.image||name
   const img=paintings?.[key]??art[key]
   const h=spriteHeight(o)
+  let baked=null
   c.save()
   if(shadow){
     const tree=['pine','olive','cypress','pots'].includes(name)
     if(o.b&&!coastal(name)&&!tree&&name!=='wheat'&&name!=='plot'){
-      // Follow each painting's silhouette. A selection glow takes precedence.
-      if(!c.shadowBlur){
-        const scale=c.getTransform().a
-        c.shadowBlur=4*scale
-        c.shadowColor='#2c241a99'
-        c.shadowOffsetX=2*scale
-        c.shadowOffsetY=scale
-      }
+      // A selection glow takes precedence over the shadow.
+      if(!c.shadowBlur)baked=withShadow(img,w,h,flip)
     }else if(!coastal(name)){
       glow(c,x+w*.15,y+w*.07,w*.57,h*.29,'rgba(25,22,13,.58)',.08)
       if(tree)glow(c,x+h*.27,y+h*.085,h*.61,h*.21,'rgba(26,34,22,.58)',.24)
@@ -183,7 +202,10 @@ function sprite(c,o,shadow=true,paintings){
   c.translate(x,y+w*base);if(flip)c.scale(-1,1)
   if(wonders[o.b?.type])c.imageSmoothingQuality='high'
   if(o.slope)c.transform(1,o.slope,0,1,0,0)
-  c.drawImage(img,-w/2,-h,w,h)
+  if(baked){
+    const {canvas,pad}=baked
+    c.drawImage(canvas,-w/2-pad,-h-pad,w+2*pad,h+2*pad)
+  }else c.drawImage(img,-w/2,-h,w,h)
   if(o.loads?.length){
     // Anchor each pile to the paving in the painted view, including mirrored sides.
     c.shadowBlur=0;c.shadowOffsetX=c.shadowOffsetY=0
@@ -262,14 +284,30 @@ function ground(c,g,s){
     }
   }
 }
-function sea(c,t,sparks,view){
+// Sparkles on the water. Only those on screen are drawn, and sparkles of
+// similar brightness share one path, so the sea takes a few fills a frame
+// instead of one for every sparkle.
+const sparkleLevels=8
+function sea(c,t,sparks,view,{x:cx,y:cy,rx,ry}){
+  const glints=Array.from({length:sparkleLevels},()=>new Path2D())
+  const stars=Array.from({length:sparkleLevels},()=>new Path2D())
+  const used=new Set()
   for(const p of sparks){
     const k=Math.sin(t*1.9+p.a)
     if(k<.36)continue
     const {x,y}=view.project({x:p.x+Math.sin(t*.7+p.y)*3,y:p.y+Math.cos(p.a+t)*1.4})
-    c.globalAlpha=(k-.36)*1.3
-    ellipse(c,x,y,p.w,.54,'#edffff',-.12)
-    if(k>.93&&p.w>3.5)ellipse(c,x,y,.53,2.1,'#fff')
+    if(Math.abs(x-cx)>rx||Math.abs(y-cy)>ry)continue
+    const level=Math.min(sparkleLevels-1,Math.floor((k-.36)/.64*sparkleLevels))
+    used.add(level)
+    glints[level].moveTo(x+p.w*Math.cos(-.12),y+p.w*Math.sin(-.12))
+    glints[level].ellipse(x,y,p.w,.54,-.12,0,Math.PI*2)
+    if(k>.93&&p.w>3.5){stars[level].moveTo(x+.53,y);stars[level].ellipse(x,y,.53,2.1,0,0,Math.PI*2)}
+  }
+  for(const level of used){
+    // The middle brightness of each band, as (k-.36)*1.3 gave before.
+    c.globalAlpha=Math.min(1,((level+.5)/sparkleLevels*.64)*1.3)
+    c.fillStyle='#edffff';c.fill(glints[level])
+    c.fillStyle='#fff';c.fill(stars[level])
   }
   c.globalAlpha=1
 }
@@ -854,8 +892,30 @@ export class Scene {
     c.imageSmoothingQuality='high'
     this.groundSeason=g.turn%4
     this.cliffs=coast(c,art,g.region,view,this.groundSeason)
+    this.groundVersion=(this.groundVersion||0)+1
     c.transform(...view.matrix)
     ground(c,g,s)
+  }
+  paintScreenGround(c,q){
+    const {view}=this
+    c.setTransform(q,0,0,q,this.canvas.width/2-this.x*q,this.canvas.height/2-this.y*q)
+    // As before the ground was cached, the bed keeps the previous frame's low smoothing.
+    c.imageSmoothingQuality='low'
+    c.drawImage(this.bed,0,0,view.width,view.height)
+    // Beyond the ground cache's resolution, resolve fine brushwork at screen scale.
+    if(q>2){
+      const left=this.x-this.w/(2*this.scale),top=this.y-this.h/(2*this.scale)
+      const right=left+this.w/this.scale,bottom=top+this.h/this.scale
+      c.save()
+      c.scale(.16,.16)
+      c.globalAlpha=Math.min(.55,(q-2)*.17)
+      c.globalCompositeOperation='overlay'
+      c.fillStyle=c.createPattern(art.terrainDetail,'repeat')
+      c.fillRect(left/.16,top/.16,(right-left)/.16,(bottom-top)/.16)
+      c.restore()
+      // Draw only the cliffs and trees that reach the screen.
+      drawCliffs(c,this.cliffs.filter(o=>o.x+o.w/2>left&&o.x-o.w/2<right&&o.y>top&&o.y-o.h<bottom))
+    }
   }
   updateStorage(){
     const displays=storageDisplays(this.g,this.s)
@@ -863,6 +923,7 @@ export class Scene {
   }
   layout(){
     const {g,s,view}=this,{point}=view
+    this.miniId=null
     this.paintGround()
     this.updatePeople(g,s)
     this.shapes=s.scenery.map(o=>({...o,...view.project(o),name:g.region==='cimmeria'&&o.name==='pine'?'firs':o.name}))
@@ -882,7 +943,16 @@ export class Scene {
       if(land(g.region,i,j))this.groundTiles.push({i,j,...point(i,j)})
     }
   }
-  draw({tool,preview,selected,hover,choices,survey}){
+  // Time each frame so ?fps and the performance check can report the cost of drawing.
+  draw(options){
+    const start=globalThis.performance.now()
+    this.paint(options)
+    const times=this.drawTimes??=[]
+    times.push(globalThis.performance.now()-start)
+    if(times.length>120)times.shift()
+    this.drawCount=(this.drawCount||0)+1
+  }
+  paint({tool,preview,selected,hover,choices,survey}){
     const c=this.ctx,t=this.anim,g=this.g,s=this.s,q=this.scale*this.dpr
     // Keep the original footprints, hit areas and mirrored views in every season.
     const season=g.turn%4
@@ -890,22 +960,23 @@ export class Scene {
     const paintings=[seasonalArt.spring,null,seasonalArt.autumn,
       g.region==='cimmeria'?seasonalArt.snow:seasonalArt.winter][season]
     const {view}=this,{point}=view
-    c.setTransform(q,0,0,q,this.canvas.width/2-this.x*q,this.canvas.height/2-this.y*q)
-    c.drawImage(this.bed,0,0,view.width,view.height)
-    // Beyond the ground cache's resolution, resolve fine brushwork at screen scale.
-    if(q>2){
-      c.save()
-      c.scale(.16,.16)
-      c.globalAlpha=Math.min(.55,(q-2)*.17)
-      c.globalCompositeOperation='overlay'
-      c.fillStyle=this.detail??=c.createPattern(art.terrainDetail,'repeat')
-      c.fillRect(0,0,view.width/.16,view.height/.16)
-      c.restore()
-      drawCliffs(c,this.cliffs)
+    // The ground only changes when the camera moves or the city is laid out
+    // again, so it is kept at screen size and copied on the other frames.
+    const ground=this.screenGround??=document.createElement('canvas')
+    const id=[this.x,this.y,q,this.canvas.width,this.canvas.height,this.groundVersion].join()
+    if(this.groundId!==id){
+      if(ground.width!==this.canvas.width||ground.height!==this.canvas.height){
+        ground.width=this.canvas.width;ground.height=this.canvas.height
+      }
+      this.paintScreenGround(ground.getContext('2d',{alpha:false}),q)
+      this.groundId=id
     }
+    c.setTransform(1,0,0,1,0,0)
+    c.drawImage(ground,0,0)
+    c.setTransform(q,0,0,q,this.canvas.width/2-this.x*q,this.canvas.height/2-this.y*q)
     if(g.region==='sicily')etna(c,t,s,view.project(vent))
     const ship=this.ship=this.plan?null:visitFrame(g,this.visit,view)
-    sea(c,t,this.sparks,view)
+    sea(c,t,this.sparks,view,{x:this.x,y:this.y,rx:this.w/(2*this.scale)+8,ry:this.h/(2*this.scale)+8})
     if(this.plan||this.grid||tool&&tool!=='remove'){
       c.beginPath()
       for(const {x,y} of this.groundTiles){
@@ -1102,8 +1173,27 @@ export class Scene {
       c.font='bold 8px sans-serif';c.fillStyle='white';c.textAlign='center';c.fillText(ok?'✓':'✕',x,markerY+2.8)
     }
   }
+  // The minimap's landscape and buildings change only when the city, season
+  // or bearing does, so they are kept in a canvas and only the view's
+  // rectangle is drawn on every frame.
   drawMini(){
     const c=this.mini.getContext('2d'),g=this.g,n=this.mini.width
+    const id=[g.region,g.turn%4,this.view.turn,g.buildings.length,n].join()
+    if(!this.miniBase||this.miniId!==id){
+      this.miniBase??=document.createElement('canvas')
+      this.miniBase.width=this.miniBase.height=n
+      this.paintMini(this.miniBase.getContext('2d'))
+      this.miniId=id
+    }
+    c.setTransform(1,0,0,1,0,0)
+    c.drawImage(this.miniBase,0,0)
+    c.setTransform(n/this.view.width,0,0,n/this.view.height,0,0)
+    const w=this.w/this.scale,h=this.h/this.scale
+    c.lineWidth=13;c.strokeStyle='#312c2377';c.strokeRect(this.x-w/2,this.y-h/2,w,h)
+    c.lineWidth=8;c.strokeStyle='#fff4c9';c.strokeRect(this.x-w/2,this.y-h/2,w,h)
+  }
+  paintMini(c){
+    const g=this.g,n=c.canvas.width
     c.setTransform(n/this.view.width,0,0,n/this.view.height,0,0)
     c.save();c.transform(...this.view.matrix)
     c.drawImage(landscape(art,g.region,g.turn%4),0,0,W,H)
@@ -1115,8 +1205,5 @@ export class Scene {
       c.fillRect(x-w,y-w*.72,w*2,w*1.44)
     }
     c.restore()
-    const w=this.w/this.scale,h=this.h/this.scale
-    c.lineWidth=13;c.strokeStyle='#312c2377';c.strokeRect(this.x-w/2,this.y-h/2,w,h)
-    c.lineWidth=8;c.strokeStyle='#fff4c9';c.strokeRect(this.x-w/2,this.y-h/2,w,h)
   }
 }
