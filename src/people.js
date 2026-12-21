@@ -37,6 +37,15 @@ const work={
   vineyard:['person3','Vintner','Taking a sample of the vintage to a buyer','Heading back to the press below Etna','A little ash turns my vines grey. The grapes underneath are sweet as honey.'],
   silphium:['gardener','Silphium gatherer','Taking sealed jars of resin to the merchants','Checking the wild plants for fresh sap','The archon keeps the flocks off this field. A single jar earns more than a cart of grain.'],
   outpost:['broker','Caravan broker','Weighing furs for the next caravan','Returning to the trading post to settle accounts','My guests have come a long way. Each market the archon opens gives them another buyer.'],
+  sheepfold:['person2','Shepherd','Driving the flock out to graze','Bringing the sheep back to the fold','The archon lets us graze the rough ground. My wool fetches a fair price at the harbour.'],
+  winery:['person3','Winemaker','Carrying a jar of new wine to the tavern','Going back to tread the next basket of grapes','Every tavern in the city wants my wine. I hope the archon tastes it at the next festival.'],
+  olivePress:['porter','Oil presser','Carrying a jar of fresh oil to the stores','Fetching another basket of olives for the press','The archon keeps my press busy. Our oil lights every lamp in the city.'],
+  blacksmith:['labourer','Blacksmith','Delivering new sickles to the farms','Heading back to stoke the forge','Give me iron and I’ll give the archon ploughs, picks and spearheads.'],
+  shipyard:['logger','Shipwright','Fetching seasoned planks for the hull','Returning to fit the next rib of the keel','Each ship we launch carries the archon’s name to a new harbour.'],
+  tavern:['merchant','Tavern keeper','Inviting sailors in for a cup of wine','Going back to fill the mixing bowl','Sailors, potters and poets all drink here. They say the archon is generous, after the second cup.'],
+  square:['person4','Citizen','Meeting friends by the statue in the square','Strolling home across the square','The archon gave us a square to talk in. Half the city’s news starts on these benches.'],
+  council:['person0','Councillor','Carrying the council’s decree to the Agora','Returning to the council house for the vote','The council argues all morning, but the archon listens in the end.'],
+  stables:['breeder','Stable master','Leading a young horse out to exercise','Bringing the horses back to their stalls','Good horses win battles. The archon’s riders will have the best in the land.'],
   lookout:['fisher','Tuna spotter','Climbing the tower to watch the straits','Running down to call the boats out','When the water turns dark and silver, I shout. The archon’s boats are out before I finish.'],
   depot:['broker','Depot keeper','Weighing an ingot of tin from the north','Returning to count the mule train’s load','The Celts trust our scales. The archon keeps them honest.'],
   ropewalk:['labourer','Rope maker','Walking backwards down the ropewalk with a new cable','Fetching another bundle of esparto','Every ship in the bay carries our rope. The archon should be proud of it.'],
@@ -201,7 +210,7 @@ export function residents(s){
     const guard=site.type==='warehouse'
     const {i,j}=center(site),{x,y}=point(i,j)
     const side=second?1:-1
-    const path=guard?[{x:x+side*10,y:y+17},{x:x+side*27,y:y+9}]:route(door,s,seed,home?2:3+seed%2,site,traffic)
+    const path=guard?[{x:x+side*4*size(site),y:y+6*size(site)},{x:x+side*9*size(site),y:y+3.5*size(site)}]:route(door,s,seed,home?2:3+seed%2,site,traffic)
     locals.push({k,name,image,job,site,place:home?levels[home.level]:nameOf(site),
       activity,returning,opinion,path,guard,visitor,horse:visitor&&s.local.fair,priority:visitor?-2:guard?-1:priority,offset:(seed%997)/997})
   }

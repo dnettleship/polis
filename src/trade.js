@@ -4,16 +4,16 @@ import {materials,targetStock,capacity} from './metals.js'
 
 // Offers last four seasons. Supplies are permanent ten-unit lots.
 export const merchants={
-  kition:{name:'Kition',region:'Cyprus',wants:['wood','pottery'],offers:{},supplies:{copper:40,panes:65}},
-  sardis:{name:'Sardis',region:'Lydia',wants:['food','olives'],offers:{},supplies:{gold:140,silver:80}},
-  carthage:{supplies:{tin:85,ivory:100},name:'Carthage',region:'Carthaginian coast',wants:['wood','pottery','olives'],offers:{purple:80,glass:65}},
-  memphis:{supplies:{limestone:35,papyrus:60},name:'Memphis',region:'Egypt',wants:['stone','olives'],offers:{linen:55,perfume:85}},
-  tyre:{supplies:{cedarwood:55},name:'Tyre',region:'Phoenicia',wants:['food','pottery'],offers:{cedar:65,jewels:90}},
+  kition:{name:'Kition',region:'Cyprus',wants:['wood','pottery','tools'],offers:{},supplies:{copper:40,panes:65}},
+  sardis:{name:'Sardis',region:'Lydia',wants:['food','olives','vintage'],offers:{},supplies:{gold:140,silver:80}},
+  carthage:{supplies:{tin:85,ivory:100},name:'Carthage',region:'Carthaginian coast',wants:['wood','pottery','olives','vintage','oliveOil'],offers:{purple:80,glass:65}},
+  memphis:{supplies:{limestone:35,papyrus:60},name:'Memphis',region:'Egypt',wants:['stone','olives','vintage','oliveOil'],offers:{linen:55,perfume:85}},
+  tyre:{supplies:{cedarwood:55},name:'Tyre',region:'Phoenicia',wants:['food','pottery','wool','oliveOil'],offers:{cedar:65,jewels:90}},
   caere:{supplies:{tin:75},name:'Caere',region:'Etruria',wants:['food','olives'],offers:{mirror:75,bucchero:55}},
-  athens:{name:'Athens',region:'Attica',wants:['food','olives'],offers:{vases:60,wine:50}},
-  sparta:{name:'Sparta',region:'Laconia',wants:['wood','pottery'],offers:{cloak:70,goblet:85}},
-  thebes:{name:'Thebes',region:'Boeotia',wants:['stone','pottery'],offers:{figurine:65,honey:50}},
-  corinth:{name:'Corinth',region:'Corinthia',wants:['wood','olives'],offers:{cauldron:75,oil:60}}
+  athens:{name:'Athens',region:'Attica',wants:['food','olives','horses'],offers:{vases:60,wine:50}},
+  sparta:{name:'Sparta',region:'Laconia',wants:['wood','pottery','wool'],offers:{cloak:70,goblet:85}},
+  thebes:{name:'Thebes',region:'Boeotia',wants:['stone','pottery','horses'],offers:{figurine:65,honey:50}},
+  corinth:{name:'Corinth',region:'Corinthia',wants:['wood','olives','wool','tools'],offers:{cauldron:75,oil:60}}
 }
 // Each craft is made in one city and wanted in another, four shares a lot.
 for(const [k,c] of Object.entries(crafts)){

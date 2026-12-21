@@ -1,5 +1,11 @@
 import {DY,tile,regions,clamp} from './world.js'
-import {buildings,toolFor,nameOf,resourceNames,createGame,analyse,apply,plan,complete,exchange,date,sites,seasonLength,center,depositIndex,gods,record,festival,coastal,defence,tribute,recruit,repair,sendAthletes,advanceVolleys,reconcileCavalry,playHappiness,crafts} from './game.js'
+import {buildings,toolFor,nameOf,resourceNames,createGame,analyse,apply,plan,complete,exchange,date,sites,seasonLength,center,depositIndex,gods,record,festival,coastal,defence,tribute,recruit,repair,sendAthletes,advanceVolleys,reconcileCavalry,playHappiness,crafts,unlocked,unlockOf,commissionVessel,setPolicy,size} from './game.js'
+import {decorations,isDecor} from './decor.js'
+import {survey,bestMargin,commitWall,wallSides} from './walls.js'
+import {wallPanel,wallPlans,surveyBar} from './walls-ui.js'
+import {councilPanel} from './civic-ui.js'
+import {forgeModes} from './economy.js'
+import {roadPrice,connection} from './roads.js'
 import {Scene,loadArt,overlays,art} from './render.js'
 import {icon,img,esc,button,closeButton} from './icons.js'
 import {tradingPartners} from './trade.js'
@@ -33,18 +39,22 @@ const watching=()=>modal.open&&modal.classList.contains('battle-dialog')
 const fmt=n=>n.toLocaleString('en-US')
 const sign=n=>n>0?'+'+n:String(n)
 const categories=[
-  ['road','Road','road'],['house','Housing','house'],['food','Food','farm',['farm','fishery','orchard','granary']],
-  ['services','Services','fountain',['fountain','park','physician']],['industry','Industry','quarry',['timber','quarry','yard','kiln','ironMine','copperMine','smelter']],
-  ['trade','Trade','market',['market','harbour','warehouse']],['temples','Temples','hall'],['culture','Culture','theatre',['theatre','gymnasium','garden','beacon']],['defence','Defence','defence'],['remove','Clear','remove']
+  ['road','Road','road'],['house','Housing','house'],['food','Food','farm',['farm','fishery','orchard','granary','sheepfold','winery']],
+  ['services','Services','fountain',['fountain','park','physician','council']],['industry','Industry','quarry',['timber','quarry','yard','kiln','olivePress','blacksmith','ironMine','copperMine','smelter']],
+  ['trade','Trade','market',['market','harbour','warehouse','beacon','shipyard']],['temples','Temples','hall'],['culture','Culture','theatre',['theatre','gymnasium','garden','tavern','square']],
+  ['decor','Decor','decorFlowers',Object.keys(decorations)],['defence','Defence','defence'],['remove','Clear','remove']
 ]
 const resources=['coins','food','wood','stone','people','happiness']
 let scene,sim,tool,menu,selected,preview,hover,pointer,drag,chosenRegion,chosenPatron='athena'
 let speed=1,lastSpeed=1,collapsed=false,sound=false,cityAmbience=true,listened=0,toastTimer,win=false
 let dirty=true,saved=true,undoStack=[]
+// The wall survey being previewed, and the player's road preference.
+let wallSurvey=null,autoRoad=true
+try{autoRoad=localStorage.getItem('polis.autoroad')!=='off'}catch{}
 let inMenu=true,pendingGames
 let choices=[],siteIndex=0
 const restricted={fishery:'beach',harbour:'beach',timber:'woodland edge',quarry:'hillside',
-  ironMine:'iron deposit',copperMine:'copper deposit',colossus:'coastal site',pharos:'coastal site'}
+  ironMine:'iron deposit',copperMine:'copper deposit',colossus:'coastal site',pharos:'coastal site',shipyard:'coastal site'}
 let stored,keepSaving=true,notice
 try{stored=localStorage.getItem(storage)}catch{}
 let {data,problem}=readSaves(stored)
@@ -214,6 +224,7 @@ function refresh(layout=false) {
   if(layout||previous?.luxuries.length!==sim.luxuries.length||previous.local.fair!==sim.local.fair)scene.update(g,sim)
   else{
     scene.s=sim
+    scene.updateStorage()
     if(previous.festival?.guests!==sim.festival?.guests)scene.updatePeople(g,sim)
   }
   if(selected?.festival&&!sim.festival)select(null)
@@ -282,20 +293,22 @@ function chooseTool(id){
   if(group&&name===id){
     menu=id
     const el=$('#submenu')
+    el.classList.toggle('decor-menu',id==='decor')
     el.innerHTML=group.map(k=>{
-      const def=buildings[k]
-      return `<button data-build="${k}" ${def.region?'class="local-build"':''}>
-        ${artFor(k)}<strong>${def.name}</strong>${costMarkup(def.cost)}</button>`
+      const def=buildings[k],open=unlocked(g,k)
+      return `<button data-build="${k}" class="${def.region?'local-build':''} ${open?'':'locked'}">
+        ${artFor(k)}<strong>${def.name}</strong>${open?costMarkup(def.cost):'<small>'+unlockOf(k)+' citizens</small>'}</button>`
     }).join('')
     if(id==='industry')el.insertAdjacentHTML('beforeend','<button data-action="metals">'+img('bronze')+'<strong>Metals & mining</strong><small>Stocks & recipes</small></button>')
-    if(id==='culture')el.insertAdjacentHTML('beforeend','<button data-action="olympics">'+img('runner')+'<strong>Olympic Games</strong><small>Every four years</small></button><button data-action="wonders">'+img('wreath')+'<strong>Wonders</strong><small>Chapter VI · M</small></button>')
+    if(id==='culture')el.insertAdjacentHTML('beforeend','<button data-action="olympics">'+img('runner')+'<strong>Olympic Games</strong><small>Every four years</small></button><button data-action="wonders">'+img('wreath')+'<strong>Wonders</strong><small>Chapter VI · M</small></button><button data-action="wall">'+img('gatehouse')+'<strong>City wall</strong><small>'+(g.wall?'Manage project':'Late-game project')+'</small></button>')
     if(id==='trade')el.insertAdjacentHTML('beforeend','<button data-action="routes" data-tip="Trade with other cities · T">'+img('vessel')+'<strong>Trade routes</strong><small>World map · T</small></button>')
     el.hidden=false
   }else{
     tool=id;map.className='placing'
     const el=$('#chosen')
     const chosen=toolFor(g,id)
-    el.innerHTML=`<strong>${chosen.name}</strong>${costMarkup(chosen.cost)}<button aria-label="Cancel tool" data-action="cancel">${icon('close')}</button>`
+    const roads=id!=='road'&&id!=='remove'&&!isDecor(id)&&id!=='park'&&id!=='garden'
+    el.innerHTML=`<strong>${chosen.name}</strong>${costMarkup(chosen.cost)}${roads?`<button class="find auto-road ${autoRoad?'on':''}" data-action="autoroad" aria-pressed="${autoRoad}" data-tip="Add a connecting road at ${roadPrice} drachmas a tile">${autoRoad?'☑':'☐'} Auto road</button>`:''}<button aria-label="Cancel tool" data-action="cancel">${icon('close')}</button>`
     el.hidden=false
     if(restricted[id]){
       el.insertAdjacentHTML('beforeend','<button class="find" data-action="find">'+icon('target')+' Find site</button>')
@@ -334,10 +347,17 @@ function aim(p){
     return
   }
   const end=placement(p)
-  preview=plan(g,sim,tool,drag?.start||end,end)
-  const msg=preview.error||(preview.detached?'Needs a road to operate':tool==='road'?preview.tiles.length+' tiles · '+preview.cost.coins+' drachmas':tool==='remove'?'Remove '+nameOf(preview.target):'')
-  if(msg){
-    el.textContent=msg;el.className=preview.error?'bad':'';el.hidden=false
+  preview=plan(g,sim,tool,drag?.start||end,end,{autoRoad})
+  let msg=preview.error||(preview.noRoute?'No road route · Builds without a road':preview.detached?'Needs a road to operate':tool==='road'?preview.tiles.length+' tiles · '+preview.cost.coins+' drachmas':tool==='remove'?'Remove '+nameOf(preview.target):'')
+  // Show the building, its road and the total before the player pays.
+  let html=''
+  if(preview.route){
+    const base=preview.buildCost.coins||0,road=roadPrice*preview.route.length
+    html=`<table class="cost-table"><tr><td>${esc(toolFor(g,tool).name)}</td><td>${base} drachmas</td></tr><tr><td>Connecting road · ${preview.route.length} ${preview.route.length===1?'tile':'tiles'}</td><td>${road} drachmas</td></tr><tr><th>Total</th><th>${base+road} drachmas</th></tr></table>${preview.error?'<b>'+esc(preview.error)+'</b>':''}`
+  }
+  if(msg||html){
+    if(html)el.innerHTML=html;else el.textContent=msg
+    el.className=preview.error?'bad':'';el.hidden=false
     el.style.left=clamp(p.x+14,8,innerWidth-el.offsetWidth-8)+'px'
     el.style.top=clamp(p.y+19,8,innerHeight-el.offsetHeight-8)+'px'
   }
@@ -355,9 +375,11 @@ function construct(p){
     undoStack=[]
     select(project(g))
   }
-  if(p.detached)notify('Add a road to the Agora to put this building to work.')
+  if(p.noRoute)notify('No road route could be found. Draw a road to the Agora to put this building to work.')
+  else if(p.detached)notify('Add a road to the Agora to put this building to work.')
   fx(p.type==='remove'?'demolish':p.type==='road'?'road':'build')
-  if(p.type!=='road'&&p.type!=='remove')resetChoice()
+  // Decorations stay selected so the player can place several in a row.
+  if(p.type!=='road'&&p.type!=='remove'&&!isDecor(p.type))resetChoice()
   else {preview=null;$('#warning').hidden=true}
 }
 function undo(){
@@ -369,7 +391,10 @@ function undo(){
   for(const r in prev.diff)g.stock[r]+=prev.diff[r]
   undoStack.pop();resetChoice();select(null);refresh(true);notify('Construction undone.',1600)
 }
-function cancel(){resetChoice();select(null);drag=null;pointer=null}
+function cancel(){
+  if(wallSurvey){wallSurvey=null;$('#chosen').classList.remove('survey')}
+  resetChoice();select(null);drag=null;pointer=null
+}
 function mapEvents(){
   bindPointer(map,mini,{
     cancel,
@@ -422,16 +447,17 @@ function tooltipText(el){
   const {resource:r,tip,id,build}=el.dataset
   if(tip)return tip
   if(id==='temples')return 'Dedicate temples and hold festivals'
-  if(id==='defence')return 'Recruit militia, pay tribute and repair ruins'
+  if(id==='defence')return 'Recruit militia, build stables, pay tribute and repair ruins'
+  if(id==='decor')return 'Wells, altars, trees, stalls and other single-tile decorations'
   if(r){
     const m=r==='happiness'?'Connected fountains, markets, theatres and sacred groves lift morale.'+(sim.plays?'<br>Yearly plays · +'+playHappiness+' happiness':'')+(sim.olympicBonus?'<br>Olympic victory · +'+sim.olympicBonus+' happiness':''):r==='people'?`${g.pop} of ${sim.capacity} places occupied · ${sign(sim.growth)} next season`:
       `${sign(sim.storedDelta[r])} next season${sim.capacityByResource[r]?'<br>Storage · '+g.stock[r]+' / '+sim.capacityByResource[r]:''}${g.stock[r]>=sim.capacityByResource[r]?'<br>Full · Build a '+(r==='food'?'granary':'storage yard'):''}`
     return `<b>${resourceNames[r]}</b><br>${m}<br><small>Click for the city ledger · L</small>`
   }
   const k=build||id,def=buildings[k]
-  if(def)return `<b>${def.name}</b><br>${def.region?regions[def.region].name+' · One per colony<br>':''}${def.info}${costMarkup(def.cost)}`
+  if(def)return `<b>${def.name}</b><br>${def.region?regions[def.region].name+' only<br>':''}${unlocked(g,k)?'':'<span class="bad">Reach '+unlockOf(k)+' citizens to build</span><br>'}${def.info}${costMarkup(def.cost)}`
   const group=buildGroup(id)
-  if(group)return group.map(t=>buildings[t].name).join(' · ')+(id==='trade'?' · Trade routes (T)':id==='culture'?' · Olympic Games · Wonders (M)':id==='industry'?' · Metals & mining':'')
+  if(group)return group.map(t=>buildings[t].name).join(' · ')+(id==='trade'?' · Trade routes (T)':id==='culture'?' · Olympic Games · Wonders (M) · City wall':id==='industry'?' · Metals & mining':'')
 }
 document.addEventListener('pointerover',e=>{
   const btn=e.target.closest('button'),el=$('#tooltip')
@@ -542,6 +568,20 @@ function act(action,walkerKey){
     cancel();held.clear()
     return openTrade(data,modal,refresh,chime,action.slice(7))
   }
+  if(action.startsWith('policy-')){
+    if(setPolicy(g,sim,action.slice(7))){undoStack=[];refresh();chime([392,523,659])}
+    return councilDialog()
+  }
+  if(action.startsWith('forge-')&&selected?.type==='blacksmith'){
+    const mode=action.slice(6)
+    if(forgeModes[mode]){selected.mode=mode;refresh();chime()}
+    return
+  }
+  if(action.startsWith('wall-priority-')&&g.wall){
+    const id=action.slice(14)
+    if(wallSides.includes(id))g.wall.priority=g.wall.priority===id?null:id
+    refresh();return wallDialog()
+  }
   if(action.startsWith('furnace-'))return visitBuilding(g.buildings.filter(o=>o.type==='smelter'&&!o.burned)[Number(action.slice(8))])
   // A new craft takes effect next season. Finished stock stays in store.
   if(action.startsWith('craft-')&&selected?.type==='kiln'){
@@ -558,6 +598,59 @@ function act(action,walkerKey){
   }
   switch(action){
     case 'olympics':showGames();break
+    case 'wall':wallDialog();break
+    case 'survey-wall':startSurvey();break
+    case 'wall-narrow':
+    case 'wall-widen':
+      if(wallSurvey){
+        const margin=Math.max(1,Math.min(12,wallSurvey.margin+(action==='wall-widen'?1:-1)))
+        wallSurvey=survey(g,sim.occ,size,margin);surveyUI()
+      }
+      break
+    case 'wall-commit':
+      if(wallSurvey&&commitWall(g,sim.occ,size,wallSurvey.margin)){
+        record(g,'Surveyors marked out the Great City Wall. The excavation has begun.')
+        undoStack=[];cancel();refresh(true);chime([262,330,392,523],.5);wallDialog()
+      }
+      break
+    case 'wall-rush':
+    case 'wall-pause':
+      if(g.wall&&g.wall.phase<5){const k=action==='wall-rush'?'rush':'paused';g.wall[k]=!g.wall[k];refresh();wallDialog()}
+      break
+    case 'wall-view':
+    case 'wall-overlay':{
+      modal.close();cancel()
+      scene.overlay='walls'
+      $('[data-action="overlay"]')?.classList.add('on')
+      if(action==='wall-view'&&g.wall){
+        const a=scene.view.point(g.wall.i0,g.wall.j0),z=scene.view.point(g.wall.i1,g.wall.j1)
+        scene.zoomTo(Math.max(1,scene.zoom*.6));scene.pan((a.x+z.x)/2,(a.y+z.y)/2-20)
+      }
+      notify('Wall defences · Green sides stop most raids, red sides are open · press O to continue')
+      break
+    }
+    case 'wall-abandon':
+      if(g.wall&&g.wall.phase<5)dialog('Abandon the wall?',`<p>Work on the Great City Wall will stop and the route will be cleared. You lose all delivered goods and progress.</p>
+        <div class="actions">${button('wall-abandon-yes','Abandon the wall')}${button('wall','Keep building',true)}</div>`)
+      break
+    case 'wall-abandon-yes':
+      if(g.wall&&g.wall.phase<5){delete g.wall;record(g,'Work on the city wall was abandoned.');undoStack=[];refresh(true);modal.close()}
+      break
+    case 'council':councilDialog();break
+    case 'commission':
+      if(commissionVessel(g,sim,selected)){undoStack=[];refresh();chime([392,523]);notify('The shipwrights have laid a new keel.')}
+      else notify('The shipyard cannot start a vessel now.')
+      break
+    case 'connect-road':connectRoad(selected);break
+    case 'autoroad':{
+      autoRoad=!autoRoad
+      try{localStorage.setItem('polis.autoroad',autoRoad?'on':'off')}catch{}
+      const b=$('[data-action="autoroad"]')
+      if(b){b.classList.toggle('on',autoRoad);b.setAttribute('aria-pressed',String(autoRoad));b.textContent=(autoRoad?'☑':'☐')+' Auto road'}
+      if(pointer)aim(pointer)
+      break
+    }
+    case 'stables':modal.close();chooseTool('stables');break
     case 'visit-gym':visitBuilding(g.buildings.find(site=>site.type==='gymnasium'));break
     case 'last-games':showGames([g]);break
     case 'send-athletes':
@@ -641,12 +734,15 @@ function act(action,walkerKey){
       break
     }
     case 'overlay':{
-      const order=[null,...Object.keys(overlays)],next=order[(order.indexOf(scene.overlay)+1)%order.length]
+      // Squares and walls join the cycle once the city has one.
+      const shown=Object.keys(overlays).filter(k=>k==='walls'?g.wall:k==='square'?sim.n('square'):true)
+      const order=[null,...shown],next=order[(order.indexOf(scene.overlay)+1)%order.length]
       scene.overlay=next
       $('[data-action="overlay"]').classList.toggle('on',!!next)
       if(next){
         const homes=[...sim.homes.values()],o=overlays[next]
-        notify(o.label+' coverage · '+homes.filter(h=>h[o.flag]).length+' of '+homes.length+' homes served · press O to continue')
+        if(o.walls)notify('Wall defences · Each side shows the share of raids it stops · press O to continue')
+        else notify(o.label+' coverage · '+homes.filter(h=>h[o.flag]).length+' of '+homes.length+' homes served · press O to continue')
       }else notify('Coverage overlay off')
       break
     }
@@ -913,7 +1009,7 @@ function frame(now){
       else{
         if(nextVisitDue(g))scene.visit=scheduleVisit(data,sim)
         const before=scene.ship
-        scene.draw({tool,preview,selected,hover,choices})
+        scene.draw({tool,preview,selected,hover,choices,survey:wallSurvey})
         if(selected?.type==='harbour'&&before?.stage!==scene.ship?.stage)inspect()
         festivalConversation()
       }
@@ -1008,6 +1104,47 @@ function defenceDialog(note=''){
   raidDialog(title,defencePanel(g,sim,costMarkup,note))
 }
 
+function wallDialog(){
+  cancel()
+  dialog('Great City Wall',g.wall?wallPanel(g,sim):wallPlans(g,sim),true)
+  modal.classList.add('wonder-dialog','wall-dialog')
+}
+function councilDialog(){
+  dialog('Council house',councilPanel(g,sim))
+  modal.classList.add('council-dialog')
+}
+// Preview the route before any supplies are committed.
+function surveyUI(){
+  const el=$('#chosen')
+  el.innerHTML=surveyBar(wallSurvey,true)
+  el.classList.add('survey');el.hidden=false
+  const blocked=wallSurvey.blocked.length
+  notify(blocked?blocked+' tiles are blocked by buildings. Narrow or widen the route, or clear them before the last stage.':'The route is clear. Gold tiles become gatehouses where roads cross.',3600)
+  dirty=true
+}
+function startSurvey(){
+  modal.close();resetChoice();select(null)
+  if(g.wall)return wallDialog()
+  wallSurvey=survey(g,sim.occ,size,bestMargin(g,sim.occ,size))
+  const a=scene.view.point(wallSurvey.i0,wallSurvey.j0),z=scene.view.point(wallSurvey.i1,wallSurvey.j1)
+  const span=Math.max(...[a,z,scene.view.point(wallSurvey.i0,wallSurvey.j1),scene.view.point(wallSurvey.i1,wallSurvey.j0)].map(p=>Math.abs(p.x-(a.x+z.x)/2)))*2+120
+  scene.zoomTo(Math.min(scene.zoom,scene.w/span/scene.base))
+  scene.pan((a.x+z.x)/2,(a.y+z.y)/2)
+  surveyUI()
+}
+// Lay the cheapest road from a disconnected building to the network.
+function connectRoad(b){
+  if(!b?.type||!buildings[b.type])return
+  const route=connection(g,sim,{i:b.i,j:b.j,n:size(b)})
+  if(!route)return notify('No road route can reach this building. Draw one by hand.')
+  if(!route.length)return notify('This building already has road access.')
+  const cost=route.length*roadPrice
+  if(g.stock.coins<cost)return notify('A road of '+route.length+' tiles costs '+cost+' drachmas. You need '+(cost-g.stock.coins)+' more.')
+  undoStack.push({buildings:g.buildings.slice(),stage:g.stage,diff:{coins:cost}})
+  g.stock.coins-=cost
+  g.buildings.push(...route.map(({i,j})=>({type:'road',i,j})))
+  refresh(true);fx('road');notify('Built '+route.length+' road tiles for '+cost+' drachmas.')
+}
 function templesDialog(){
   dialog('Temples & festivals',templesPanel(g,sim,costMarkup))
   modal.classList.add('temples-dialog')

@@ -32,7 +32,7 @@ const facesRight=new Set([
   'townhouseGallery','nobleGarden','fountain','vineyard','orchard','hoist'
 ])
 // These are individual trees and patches of crops in a multi-part plot.
-const details=new Set(['cypress','olive','pots','wheat','plot'])
+const details=new Set(['cypress','olive','pots','wheat','plot','decorAltar','decorWell','decorFruitStall','decorOliveBench','decorAmphorae','decorFruitBaskets','decorLogs','decorHaystack','decorCypress','decorPergola','decorFlowers','decorPool','decorBrazier','decorHelmet','decorTrough','decorBanner'])
 export function facing(name,turn,flip=false){
   // A mirrored home starts with the opposite handedness.
   const angle=flip?(4-turn)%4:turn

@@ -1113,3 +1113,55 @@ kbd{border:1px solid #b7955b80;border-radius:4px;padding:1px 5px;background:#102
 @media(max-width:385px){
   .patrons{grid-template-columns:repeat(2,1fr)}
 }
+/* Building expansion: long menus scroll, decorations use a compact grid. */
+#submenu{overflow-x:auto;scrollbar-width:thin}
+#submenu button{flex:0 0 auto}
+#submenu.decor-menu{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(96vw,780px);overflow:visible}
+#submenu.decor-menu button{width:auto;padding:5px 2px 6px;font-size:12px}
+#submenu.decor-menu button>img{height:38px;width:auto;object-fit:contain}
+#submenu.decor-menu button+button{border-left:none}
+#submenu.decor-menu strong{font-size:12px;line-height:1.15}
+#submenu button.locked{opacity:.55}
+#submenu button.locked small{color:#ffb39b}
+#chosen .auto-road{font-size:14px;white-space:nowrap}
+#chosen .auto-road.on{color:var(--gold)}
+#chosen.survey{flex-wrap:wrap;justify-content:center;max-width:96vw}
+#chosen .survey-facts{font-size:14px}
+#chosen .primary{color:var(--gold);font-weight:600}
+#chosen button[disabled]{opacity:.45}
+.cost-table{border-collapse:collapse;font-size:13px;margin:0 0 2px}
+.cost-table td,.cost-table th{padding:1px 8px 1px 0;text-align:left;font-weight:normal;white-space:nowrap}
+.cost-table th{font-weight:700;border-top:1px solid #bea06666;padding-top:3px}
+.cost-table td+td,.cost-table th+th{text-align:right;padding-right:0}
+.wall-hero{display:flex;justify-content:center;align-items:flex-end;gap:16px}
+.wall-hero img{height:120px;width:auto}
+.wall-table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.wall-table th,.wall-table td{text-align:left;padding:5px 6px;border-bottom:1px solid #bea06633;vertical-align:middle}
+.wall-table td small{display:block;opacity:.8}
+.wall-table tr.chosen td{background:#cfac5e1c}
+.wall-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;margin:10px 0;font-size:14px}
+.wall-facts span{display:flex;align-items:center;gap:6px}
+.wall-facts img{width:22px;height:22px;object-fit:contain}
+.wall-bill{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px}
+.wall-bill>div{display:flex;gap:6px;align-items:center}
+.wall-bill img{width:26px;height:26px;object-fit:contain}
+.wall-bill small{display:block;opacity:.8}
+.wall-plans .lot{display:inline-flex;align-items:center;gap:3px;margin-right:8px;white-space:nowrap}
+.wall-plans .lot img,.lot img{width:18px;height:18px;object-fit:contain}
+.wall-card .monument-art img{object-fit:contain}
+.wall-defence img{width:44px;height:36px;object-fit:contain}
+.policies{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0}
+.policy{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:9px 11px;text-align:left;border:var(--line);border-radius:6px}
+.policy.active{border-color:var(--gold);background:#cfac5e22}
+.policy[disabled]:not(.active){opacity:.6}
+@media (max-width:560px){
+  #submenu.decor-menu{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .wall-table{font-size:12px}.wall-table th,.wall-table td{padding:4px 3px}
+  .wall-hero img{height:80px}
+}
+@media(max-width:560px){
+  #submenu.decor-menu:has(button){grid-template-columns:repeat(4,minmax(0,1fr));width:96vw;max-height:52dvh;overflow-y:auto}
+  #submenu.decor-menu:has(button) button{width:auto;gap:2px;padding:4px 1px}
+  #submenu.decor-menu:has(button) button>img{height:30px}
+  #submenu.decor-menu strong{font-size:11px}
+}

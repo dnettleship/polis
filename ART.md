@@ -653,6 +653,101 @@ A close staggered pair of sealed slender pear-shaped ceramic olive oil flasks, o
 
 A short strand of chunky round glazed faience beads loosely coiled in two overlapping loops. Brilliant turquoise blue with a few deep cobalt and warm amber spacer beads, glossy white glints, small drilled holes and a short knotted ochre linen cord. Two loose beads in front. No metal, pendant or gemstones.
 
+## Theatre audience, mason and carpenter
+
+### assets/citizens-at-work.webp
+
+Original game sprite atlas, square transparent PNG, precise FOUR columns by FOUR rows, exactly 16 evenly spaced isolated full-body miniature people. Each figure centred in its own equal square with clear transparent gutters. No text, grid lines, furniture, scenery, ground or shadows. Painterly realistic isometric strategy game, viewed 32 degrees down, sun upper left, warm skin, dark curls, deep cool shadows, readable silhouettes, natural anatomy and folds of ancient Greek linen, 650 BC, leather sandals.
+Top row four different seated Greek spectators facing diagonally towards viewer's RIGHT, sitting on invisible stone steps, knees bent, hands in lap, both feet visible. Left to right: bearded man ivory tunic with ochre wrap, woman teal dress, young adult man brick red tunic, woman ivory dress with blue shawl.
+Second row SAME four spectators same order but seen from BEHIND seated facing away towards upper right, backs visible.
+Third row four successive animation frames of the same Greek mason in blue tunic facing screen right in profile, kneeling to carve a small white marble block with a wooden mallet and chisel. Same pose with mallet low, halfway up, high, returning to the stone. Bottom row four successive animation frames of the same Greek carpenter in terracotta tunic facing screen right in profile leaning forward hand sawing a horizontal log on a low trestle. Same pose with saw gradually sliding from left to right. Include each workpiece in full, feet and tools entirely inside each cell.
+
+### assets/farm-and-market.webp
+
+A transparent square sprite sheet of ancient Greek civilians for a painterly isometric city building game set in 650 BC. EXACT 4 by 4 grid of SIXTEEN separate miniature full body cutouts. Four equal columns, four equal rows. One animation cycle per row, 4 key frames from left to right. Keep the same adult person, clothes, feet position, scale and props in each row, varying the pose. Centre each person in their own square with clear empty margins all around. No grid lines, lettering, background, ground, cast shadows or scenery. No cut off feet. Realistic anatomy, viewed from above at 30 degrees, sun upper left, warm natural colours, crisp silhouettes, dark curls, leather sandals, convincing folds in linen, precise hand painted detail.
+Row 1: Greek farmer in wide straw hat and short cream tunic facing screen right, tending seedlings with a long wooden hoe. 1 standing holding hoe diagonally, 2 reaching hoe forward, 3 bending to hoe soil, 4 drawing hoe back towards his feet. No soil or crops.
+Row 2: bearded potter in short dark teal tunic seated on a low stool facing screen right in profile. Include small low wooden pottery wheel with a terracotta jug on it in front of his knees throughout. 1 hands cupping base of jug, 2 shaping belly of jug, 3 raising neck, 4 shaping rim, sitting up straighter.
+Row 3: market seller, woman in ochre dress with ivory shawl facing right carrying a basket of green figs at waist. 1 looks down, 2 picks up a fig, 3 raises fig, 4 holds it out at arm's length to right.
+Row 4: customer, man in blue draped chiton facing LEFT seen from back three quarter view. 1 standing, 2 nodding and opening coin purse, 3 raising left hand, 4 holding out a coin to left. No stalls or tables.
+
+### assets/waterfront.webp
+
+Original square transparent sprite atlas for a painterly isometric city building game set in a Greek port in 650 BC. Exactly FOUR columns and FOUR rows, 16 separate miniature full body animation frames. Equal square cells, no visible grid. Every cell has one complete person with props surrounded by a clear gutter. Same scale, same feet baseline, no cropping. Viewed from 30 degrees above, warm sunlight from upper left, deep cool shadows, vivid natural colours, dark curly hair, realistic anatomy, bare lower legs and leather sandals, precise hand painted folds and details. No lettering, ground, shadows, boats, water, buildings or scenery.
+Top row: four sequential keyframes of the SAME bearded Greek dockworker in short ochre belted tunic facing screen RIGHT in profile lifting a small rectangular slatted wooden crate with both hands. From left to right: squatting with hands on crate at feet, crouching lifting crate to knees, half standing, upright holding crate at waist.
+Second row: SAME man in ochre tunic walking right in profile carrying the same wooden crate in both hands at waist level. Four different walking poses in place: left leg forward, passing, right leg forward, passing. Keep the crate level.
+Third row: SAME man in ochre tunic walking right in profile EMPTY HANDED, arms swinging, four frames of a walk cycle: left foot forward, passing, right foot forward, passing.
+Bottom row: a Greek fisherman in short sea blue belted tunic facing RIGHT in profile hauling a heavy tan knotted mesh fishing net with little cork floats and silver fish in it, with both hands. His feet stay braced, the net hangs down diagonally to bottom right corner of each cell. 1 bending down reaching low into net, 2 gripping, 3 pulling up to waist, 4 leaning back hauling to chest, mesh gathered up with visible fish. Complete net in each frame. No fishing rod.
+
+### assets/training.webp
+
+Original transparent square animation atlas of ancient Greek drill and athletics for a painterly isometric city building game. EXACTLY 16 separate full-body miniature people in a strict FOUR column by FOUR row grid of equal square cells. Each row is four successive animation poses of ONE identical adult man from left to right. All face screen RIGHT in three-quarter profile from slightly above. Sun upper left. Realistic natural athletic proportions, detailed warm bronze, dark curls, deep cool shadows, rich linen, crisp painterly detail and silhouettes. All clothed in short belted tunics above knee, sandals. Same size, same feet baseline, centred with clear margins in each cell. Entire body and all equipment fit each cell, no cropping or overlap. No lettering or grid lines, no scenery, floor or cast shadows.
+Top row: same Greek citizen soldier in bronze crested helmet, red short tunic, bronze cuirass, large round bronze shield with red rim. Four stages of a ceremonial shield drill, no weapons. 1 upright shield at hip, 2 raise shield to chest, 3 step forward on right leg, 4 bend knees in wide braced stance holding shield forward at shoulder height.
+Second row: same uniform but deep blue tunic and blue rim round bronze shield. Marching in place with shield by side, four successive walking animation frames: high left knee, plant foot, high right knee, plant foot.
+Third row: athlete in short ivory belted tunic with red headband, rehearsing the discus technique with a small bronze disc. 1 relaxed disc down, 2 torso twisted back, 3 leaning forward with arm extended far back holding disc, 4 swinging disc forward at shoulder height. Always keeps hold of disc.
+Bottom row: athlete in short teal belted tunic with white headband, practising standing long jump preparation with small stone jumping weights in both hands. 1 upright arms down, 2 bend knees and swing arms behind, 3 deep squat arms far back, 4 stand tall on toes arms swinging forward to shoulder level. Both feet always on ground.
+
+### assets/harvest.webp
+
+Square transparent sprite sheet, exactly FOUR rows by FOUR columns of sixteen separate full body game animation frames in equal square cells, generous transparent gutters. Painterly realistic isometric city builder set in Greek Sicily 650 BC, 30 degree elevated view, warm sunlight upper left, crisp readable natural anatomy, dark curls, linen folds, sandals, strong rich shadows within garments. No floor, scenery, plants, trees, vines, ground shadows, lettering or visible grid. Centre each person in a cell, same scale throughout. Keep heads, hands, baskets and feet entirely within each cell. Each row shows the SAME fully clothed adult in four successive poses from left to right with fixed feet position.
+First row: man in cream short belted tunic, red sash, looking up facing RIGHT in profile, olive picker carrying wicker pouch on hip. Frame 1 ready, 2 raising arm, 3 stretching one arm high above his head to the right to pick dark olives from an unseen branch, 4 bringing handful down to pouch.
+Second row: woman in long ochre linen dress and ivory headscarf facing LEFT, holding a shallow wicker basket at waist gathering green olives. Frame 1 resting, 2 reaching up to left, 3 arm extended high overhead plucking olives from invisible branch, 4 dropping olives into basket.
+Third row: young adult woman in long teal dress with cream headband facing RIGHT picking purple grapes. Basket in crook of arm, 1 reach right at shoulder height, 2 pluck a large purple grape bunch, 3 lower hanging purple grapes, 4 place in basket.
+Fourth row: bearded man in short rust red tunic with straw hat facing LEFT harvesting grapes. Frame 1 standing holding empty wicker basket at waist, 2 leaning left reaching to pick, 3 lifting a big bunch of purple grapes at chest height, 4 lowering the grape bunch into his basket. No other props.
+
+## Buildings, city wall and single-tile decorations
+
+[Review the artwork](previews/polis-additions.png). The game bundles these sprites, but placement and raid protection still need implementation. Each building has a second view with the `back-` prefix. These are hand-painted-style views, so small details and angles can vary. The first four wall stages use a single view each.
+
+### City wall proposal for Claude
+
+Build one major project along the city edge. Show the proposed line and gatehouse before you commit. Use the existing five-stage wonder system for deliveries and progress. Show the stage of each stretch along the boundary. Use `wallTrench`, `wallFoundations`, `wallMasonry`, `wallParapet` and finally `wall` or `back-wall`. Place `gatehouse` at the road crossing. Mirror the wall for the other diagonal and align the ends on the ground, allowing for the extra width of scaffolding.
+
+Each completed stretch stops attacks from the approach it covers. Leave other approaches vulnerable until you finish them. Once the whole perimeter is secure, prevent raids and tribute demands. Show protected approaches in the plan. The current raid system will need an approach assigned before it can check coverage. Verify staged protection, full protection, rotation and saved progress before enabling the project.
+
+### Building prompts
+
+Use the pottery workshop and Poets’ stoa as visual references. Start each sheet with this prompt.
+
+Create ONE landscape 2:1 transparent PNG sprite sheet of exactly TWO separate full isometric views of the SAME new building for Polis. Use the reference sprites for art style only. LEFT half front three-quarter view, RIGHT half the corresponding rear three-quarter view after rotating the entire model exactly 180 degrees around vertical. Identical size, roof, footprint, materials and details. Each fully visible, centred in its own half with a clear gutter of transparent space, never touching. No text, borders, labels, horizon, background, drop shadow or people. Rich miniature painterly realism of a Greek colony 650 BC, very crisp fine brushwork, warm upper-left sun, deep cool recesses, honey limestone, ivory plaster, burnt orange pan tiles, warm timber, cobalt blue accents. Orthographic isometric camera 30 degrees above ground, verticals vertical, square plot forming a 2:1 diamond. Clean silhouette, no thick base or surrounding landscape.
+
+* `shipyard` — Greek shipyard on dry land. A large half-built slender ancient Greek galley hull with graceful high curling prow, exposed curved ribs on timber slipway pointing lower left, no mast. A small red roofed open carpenter shed alongside, blue cloth, neatly stacked planks and coils of rope. No water.
+* `tavern` — Lively compact Greek tavern, white two-storey house with wooden balcony, terracotta roof and distinctive broad red and ivory striped cloth awning shading two rustic outdoor tables with wine cups and stools. Large wine amphorae, grapevine climbing the side, cobalt shutters. Rear has blue service door.
+* `gatehouse` — Greek city gatehouse, two stout square limestone towers with shallow red tiled hip roofs joined by a horizontal stone lintel over an open passage, studded wooden doors swung open, blue vertical banners with a bronze round shield on each tower facing lower left. Rear shows steps to parapet. No walls extending beyond the towers.
+* `sheepfold` — Rustic shepherd’s fold. Low dry stone enclosure with timber gate around golden grass, small terracotta tiled open lean-to along one edge, haystack, three clearly recognisable little cream woolly sheep and a brown goat in the pen. No raised slab.
+* `olivePress` — Ancient olive oil workshop. Open sided timber and white stucco shed with red tiled roof. Prominent wooden lever beam press with stone weights and woven pressing mats, broad round limestone crushing basin with upright round stone wheel in front, baskets of green olives and ochre storage jars. One silvery olive tree.
+* `blacksmith` — Greek blacksmith's open-front workshop, tiled timber lean-to, substantial soot-dark stone chimney, orange glowing forge in a masonry hearth, dark small iron anvil on a stump in foreground, hammer, bronze round shield and iron tools on rack, charcoal basket. No smoke.
+* `square` — Small public square, open flat diamond of ivory flagstones with blue Greek key mosaic border, one elegant verdigris bronze statue of a robed Greek orator lifting an arm on a limestone plinth in centre, a pair of low stone benches, two slender dark green cypresses at rear corners. No building or roof.
+* `winery` — Rustic winery, white plaster red tile farmhouse, lush grape pergola heavy with violet grape bunches over a broad shallow open stone treading vat stained red with crushed grapes, baskets overflowing purple grapes, rows of tall terracotta wine amphorae. No barrels.
+* `council` — Archaic Greek council house. Stately broad rectangular civic hall, terracotta hipped roof with bronze finials, ivory limestone walls, central recessed entrance with four sturdy Doric columns, large double bronze doors, blue and ochre patterned frieze and broad low steps, stone benches, narrow high windows along sides and back. No temple pediment.
+* `stables` — Greek cavalry stables, long low terracotta tiled roof above three open wooden stalls with half doors, a chestnut horse and a grey horse leaning their heads out, fenced sandy yard with stone water trough, hay and blue saddle blanket. Rear white stucco with timber framing and small high windows. Cut out against perfectly clear alpha, absolutely no checkered pattern, no white haze.
+* `wall` — A single straight freestanding length of ancient Greek city curtain wall, running from lower left to upper right. Honey ivory rough cut limestone block masonry, regular square crenellations, narrow parapet walkway along top behind them. Broad flat vertical ends for joining identical segments seamlessly. No towers, roof, doors, vegetation, ground or base. Rear shows inner walkway.
+
+For `back-olivePress`, use the olive press sheet and rear pottery workshop as references.
+
+Draw just ONE matching rear view of this ancient olive press shed on a transparent background. Turn the left workshop around so we see the long solid plaster BACK WALL running from bottom left to upper right with three narrow barred windows and a blue Greek key band. The olive tree peeks out on the LEFT. The millstone, press and front opening are concealed behind the building. Gabled short wall on the right. Red tiled roof. Match the sample rear view of the pottery shed, painterly isometric game sprite. No ground beyond the walls, no text, shadows or people.
+
+### Wall construction prompt
+
+Use the finished wall sheet as reference.
+
+A square transparent sprite atlas with four isolated images arranged in a precise two by two grid. Four construction phases of the same long straight ancient Greek defensive city wall as in the left reference, leading up to the finished reference. Match its exact diagonal direction from lower left to upper right, identical length and scale in each quadrant. Thin long strip, 8 times longer than wide. Warm sun upper left. True 2:1 isometric game art with highly detailed realistic stone and wood. Clear transparent gutters between all four scenes. Top left: freshly dug narrow linear foundation trench with stakes and rope. Top right: continuous low foundation two courses high of large rough limestone blocks. Bottom left: half-height honey limestone wall, a small stack of blocks, scaffolding and ladder. Bottom right: full height limestone wall with a blue Greek key frieze and wooden scaffolding building the parapet, a few incomplete crenellations. No towers or buildings. No text, labels, people, background or borders.
+
+### Single-tile decoration prompt
+
+Use the pottery workshop and Poets’ stoa as references. Each decoration has one view. The keys in sheet order share the prefix `decor` followed by `Altar`, `Well`, `FruitStall`, `OliveBench`, `Amphorae`, `FruitBaskets`, `Logs`, `Haystack`, `Cypress`, `Pergola`, `Flowers`, `Pool`, `Brazier`, `Helmet`, `Trough` and `Banner`.
+
+Generated images are saved to /Users/davidnettleship/.codex/generated_images/01a29499-a1d5-7503-b320-50ed222dc9b5 as /Users/davidnettleship/.codex/generated_images/01a29499-a1d5-7503-b320-50ed222dc9b5/exec-96973e0b-503c-4d7d-b8cf-619ad494f735.png by default.
+If you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.
+The generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.
+
+## Storage courtyards
+
+Built-in image generation using yard and warehouse as references. The six empty courtyard sprites use the prefix `empty-`. The renderer adds the existing goods illustrations from city stock.
+
+A game sprite atlas. Landscape 3:2 canvas, precisely THREE columns and TWO rows of isolated buildings on transparent background. Match these reference buildings' detailed painterly ancient Greek art. Each occupies its own equal cell with transparent gaps. Each base is a complete isometric diamond, edges sloping 1:2. IMPORTANT remove ALL cargo, pots, goods, crates, logs, marble blocks, people from every view. The game places these separately. Leave the entire FRONT HALF of each diamond completely EMPTY sunlit warm paving for goods. Reduce building depth to make room.
+Top row: three views of the first reference, an EMPTY open timber storage shed with small blue awning, red tiled roof at far end of low limestone walled sandy yard, very low front curb. LEFT front view, MIDDLE side view with shed on right, RIGHT rear showing wooden plank back wall of shed and small blue canopy, always leave foreground empty yard.
+Bottom row: three views of the second reference, stately trade warehouse with terracotta roof gold ornaments and purple gold amphora banners. Large empty raised ivory paved courtyard in foreground extending generously on all sides. LEFT front view with bronze doors, MIDDLE side view with doors on left, RIGHT rear with small slits and purple banners but no doors. No text, borders, or extra objects.
+
 ## Propontis, Liguria and Iberia
 
 Built-in image generation. The terrain edits use the original WebP paintings decoded to PNG. The chart uses the old painting with 512 pixels of blank space on the left. The old chart is in `unused-art/mediterranean-east.webp`. The selection, battlefield and event sheets were cut into individual WebP files. The building and portrait cut-outs retain their alpha. The two battle rank sheets use separate cells for each pose. See [the integration notes](NEW-REGIONS.md) for dimensions.
