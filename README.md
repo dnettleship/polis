@@ -102,7 +102,9 @@ Walkers represent the neighbourhood. Your full population is shown in the top ba
 
 ### Plays at the theatre
 
-A new theatre occupies 6 × 6 tiles. Theatres built in older saves keep their 4 × 4 plots. Both kinds stage the same plays.
+Choose **Culture → Theatre** and reserve 6 × 6 tiles. You pay 200 drachmas, 25 timber and 55 marble when you place it. Builders lay the foundations in the first season and raise the seating under scaffolding in the second. Select the site to see the time left. Two full seasons take 36 seconds at normal speed. Work pauses if you cut the road to the Agora, leave the city or the site falls into ruin. Reconnect the road, return to the city or repair the site to resume.
+
+A finished, connected theatre provides six jobs, raises happiness and lets townhouses with luxuries grow into villas. It joins the next annual play if you have enough citizens. Until then it has no play upkeep. Existing theatres stay open and older 4 × 4 theatres keep their plots.
 
 Once a year, each connected theatre puts on a play. A third of your citizens attend, up to 60 at each theatre, so a play needs at least 36 citizens per theatre. For about ten seconds, theatregoers walk in from the nearby streets and the rows fill. The actors and a lyre player then perform for about 24 seconds while the audience laughs at the jokes. Applause marks the end, and everyone walks home. Click a theatregoer to read their thoughts. The schedule follows the game calendar, so a play pauses with the game. While your theatres stage plays, happiness rises by 4, however many theatres you have. Each theatre that stages plays costs 8 drachmas a season, taken from the season’s income and shown in the ledger. A theatre without enough citizens for a play costs nothing to run. The schedule is in `src/theatre.js`, and the happiness and upkeep are in `src/game.js`.
 
@@ -218,7 +220,9 @@ Choose **Hold festival** to spend 300 drachmas and 100 food. The Great Temple of
 
 Each god has a [festival painting](ART.md#festivals-of-the-gods). Choose **Visit the Agora** to meet the crowd. Select guests or their speech bubbles to hear Greek greetings with translations and read their stories. Reopen the event from the objectives panel to see how long the celebration will last.
 
-Build a barracks under **Defence** and connect it to recruit hoplites and peltasts. To recruit noble cavalry, you also need stables connected to the Agora. Stables unlock at 150 citizens. Each barracks supports six recruits, subject to the population limit. Each **noble villa** can sponsor one rider, who uses a militia place, costs 400 drachmas and 10 iron, and contributes 12 defence in any region. Inspect a villa to check its rider. If the villa loses noble status or is destroyed, its rider leaves. Restoring the villa lets you recruit again. Automatic trade routes can renew expiring luxuries in time to keep riders on duty.
+Open **Defence** and connect your barracks to the Agora. The **Militia Barracks** takes 3×3 tiles and provides six places immediately. At 150 citizens you unlock stables and the **Large Barracks**. It takes 5×5 tiles and costs 250 drachmas, 50 timber and 40 marble. Keep it connected for two full seasons. Select the site to check progress. Work pauses if the road is cut. The finished building adds 18 places. You can recruit one soldier per six citizens, with a minimum population allowance of four. In Iberia, two connected barracks of either size protect trade from a blockade.
+
+Either barracks trains hoplites and peltasts. With connected stables, you can also recruit **citizen riders** at either barracks. Choose **noble cavalry** only with a completed, connected Large Barracks and connected stables. Each **noble villa** can sponsor one rider, who uses a militia place, costs 400 drachmas and 10 iron, and contributes 12 defence in any region. Inspect a villa to check its rider. If the villa loses noble status or is destroyed, its rider leaves. Restoring the villa lets you recruit again. Automatic trade routes can renew expiring luxuries in time to keep riders on duty.
 
 Defence resolves at the end of a raid season. **Close contest** means either side could win. When the band arrives, the game rolls a single modifier that raises or lowers militia strength by 1–10%. At equal strength each side has an even chance. The roll persists through saves and changes of city. The report shows the roll and adjusted strength. Tribute buys four years of peace, and the next demand increases by 50%, rounded up.
 
@@ -254,7 +258,7 @@ The olive press uses the olives from your groves. Filled oil flasks take 2 potte
 
 Select a **Shipyard** to commission a merchant vessel for 60 drachmas and 40 timber. It takes four staffed seasons. Each vessel adds 8% to harbour income, up to six. In Ionia the fleet also adds 3% to militia strength for each vessel.
 
-**Stables** add two citizen riders each. A stables rider costs 180 drachmas, 5 iron and 4 horses and doesn't need a noble villa. Noble villas still sponsor their own riders first. Each stables gives every rider 5% more strength, up to two stables. In Cimmeria each steppe trading post brings 1 more horse.
+**Stables** add two citizen riders each. A stables rider costs 180 drachmas, 5 iron and 4 horses and doesn't need a noble villa. Choose which kind of rider to recruit in Defence. Each stables gives every rider 5% more strength, up to two stables. In Cimmeria each steppe trading post brings 1 more horse.
 
 Select the **Council house** to choose a policy. You can change it every eight seasons.
 
@@ -359,7 +363,7 @@ Run `node tests/browser/broken-saves.mjs` to check that a save the game cannot r
 
 Run `node tests/browser/disaster-dialogs.mjs` to check all seven regional disasters, earthquakes, rebuilding, reloads and overlapping events on desktop and phone.
 
-Run `node --test tests/sim/theatre.test.mjs` to check the yearly play schedule, the audience and theatregoers, the theatre's sounds, new 6 × 6 and saved 4 × 4 theatres, and the happiness and upkeep from plays. Run `node tests/browser/theatre.mjs` to watch a play fill the theatre in Chrome and check the theatregoer panel.
+Run `node --test tests/sim/theatre.test.mjs` to check the two construction seasons, road access, saved progress, the yearly play schedule, the audience and theatregoers, the theatre's sounds, new 6 × 6 and saved 4 × 4 theatres, and the happiness and upkeep from plays. Run `node tests/browser/theatre.mjs` to watch a play fill the theatre in Chrome and check the theatregoer panel.
 
 Run `node tests/browser/sounds.mjs` to check that the city sounds play without clipping, that building makes a sound and that the City sounds setting silences the ambience and that battles are heard and fall quiet when paused. `tests/sim/sounds.test.mjs` checks how the soundscape follows the view, the seasons, pausing and the separate sounds of quarries, mines, smelters, the harbour, ships, farms and wildlife.
 

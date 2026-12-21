@@ -396,10 +396,10 @@ kbd{border:1px solid #b7955b80;border-radius:4px;padding:1px 5px;background:#102
 .local-scene+.local-scene{border-top:var(--line)}
 .local-scene p{font-size:15px;margin:4px 0 8px}
 .local-scene .action{font-size:14px;padding:5px 12px}
-.local-scene>img,.local-scene .portrait,.local-scene .portrait img{width:100%;height:92px}
-.local-scene .portrait{overflow:hidden}
-.local-scene.sicily .portrait{border-radius:5px;height:79px}
-.local-scene.sicily .portrait img{object-fit:cover;height:100%;object-position:46% center}
+.local-scene>img{width:100%;height:92px}
+.local-story{display:block}
+.local-story>img{height:auto;aspect-ratio:3/1;border-radius:5px;filter:none;margin-bottom:10px}
+.local-story .row{flex-wrap:wrap}
 .local-scene .row small{flex:1}
 @media(max-width:560px){
   .region .info b,.region .info .good{padding-top:0;border:0}
@@ -684,7 +684,9 @@ kbd{border:1px solid #b7955b80;border-radius:4px;padding:1px 5px;background:#102
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .mode-choice{border-radius:7px;border:1px solid #dfb6628a;background:#091f2f;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;overflow:hidden;align-items:stretch}
 .mode-choice:hover,.mode-choice:focus-visible{border-color:#ffda85;background:#234659}
-.mode-choice img,.voyage-view img{width:100%;height:clamp(114px,22vh,190px);object-fit:cover;filter:none;border-bottom:var(--line)}
+.mode-choice img,.voyage-view img{width:100%;object-fit:cover;filter:none;border-bottom:var(--line)}
+.mode-choice img{height:clamp(114px,22vh,190px)}
+.voyage-view img{height:auto}
 .mode-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:8px;padding:18px 21px}
 .mode-copy strong{font:700 25px/1.1 var(--serif);color:#ffe0a0}
 .mode-copy b{color:#b3ddcc}

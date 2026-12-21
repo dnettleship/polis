@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
-import {analyse,apply,createGame,plan,repair,step} from '../../src/game.js'
+import {advanceConstruction,constructionDuration,analyse,apply,createGame,plan,repair,step} from '../../src/game.js'
 import {residents,walk} from '../../src/people.js'
 import {localLife,specialties} from '../../src/regional.js'
 import {regions} from '../../src/world.js'
@@ -120,6 +120,8 @@ test('the Ionian poet has four seasonal verses and a theatre lifts the stoa bonu
   assert.equal(verses.size,4)
   place(g,'stoa',4,3)
   place(g,'theatre',3,-9)
+  assert.equal(analyse(g).local.happiness,8)
+  advanceConstruction(analyse(g),constructionDuration)
   assert.equal(analyse(g).local.happiness,12)
 })
 test('the autumn vintage pays once, and Etna signals ash one season ahead',()=>{

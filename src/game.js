@@ -15,7 +15,8 @@ export const buildings = {
   smelter:{name:'Smelter',n:3,jobs:6,cost:{coins:120,wood:18,stone:20},info:'Choose iron, copper or bronze after building. Each batch uses timber. Import tin to make bronze.'},
   hall: {name:'Agora', icon:'agora', n:5, info:'The public square holds the city treasury. Roads that reach it distribute goods and services. The Agora cannot burn down.'},
   fishery: {name:'Fishing wharf', n:2, cost:{coins:70,wood:20}, jobs:4, info:'A coastal fishing fleet brings in 16 food per season. In the Propontis it lands 32 and sells 10 drachmas of salt fish. Poseidon’s blessing improves the catch.'},
-  barracks: {name:'Barracks', icon:'palaestra', n:3, cost:{coins:100,wood:20,stone:15}, info:'A palaestra for the citizen militia. Each connected barracks provides six recruitment places. Recruits remain on duty if their barracks is damaged. Two crew guard ships against a Punic blockade in Iberia.'},
+  barracks: {name:'Militia Barracks', icon:'palaestra', n:3, places:6, cost:{coins:100,wood:20,stone:15}, info:'Six militia places. Recruit infantry and, with stables, citizen riders. Recruits remain on duty if their barracks is damaged.'},
+  largeBarracks: {name:'Large Barracks', category:'defence', n:5, places:18, unlock:150, cost:{coins:250,wood:50,stone:40}, info:'Takes two seasons with road access. Provides 18 militia places. Train infantry and citizen riders. Only the Large Barracks can recruit noble cavalry, with stables and a noble villa.'},
   road: {name:'Road', n:1, cost:{coins:2}, info:'Connect buildings to the Agora. Drag to lay a continuous road.'},
   house: {name:'Housing', n:2, cost:{coins:35,wood:10}, info:'Starts as a shanty for 4. Connect a shrine or temple and supply water to upgrade. Villas and noble villas also need luxuries, and use them up. A noble villa holds 18.'},
   fountain: {name:'Fountain', n:2, cost:{coins:50,stone:12}, info:'Provides fresh water to homes within 9 tiles. Shanties also need a connected shrine or temple to grow.'},
@@ -31,7 +32,7 @@ export const buildings = {
   warehouse: {name:'Trade warehouse', n:4, cost:{coins:110,wood:20,stone:12}, info:'Holds four kinds of luxury and 100 of each imported project material. Two guards protect the building and stock during raids. Connect it to the Agora to supply villas.'},
   market: {name:'Market', n:3, cost:{coins:95,wood:18,stone:10}, jobs:4, info:'Earns 12 drachmas per season, or 24 in Cimmeria. Serves homes within 10 tiles and unlocks resource exchange.'},
   harbour: {name:'Harbour', n:2, cost:{coins:120,wood:35,stone:16}, jobs:8, info:'Connect to the Agora to trade with other cities. Coastal traffic earns 20 drachmas per season before bonuses.'},
-  theatre: {name:'Theatre', n:6, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Boosts happiness. Stages a play each year while the city has 36 citizens for every theatre. Plays add 4 happiness, and each theatre costs 8 drachmas a season to run them. With imported luxuries, townhouses become villas.'},
+  theatre: {name:'Theatre', n:6, cost:{coins:200,wood:25,stone:55}, jobs:6, info:'Takes two seasons with road access. Boosts happiness. Stages a play each year while the city has 36 citizens for every theatre. Plays add 4 happiness, and each theatre costs 8 drachmas a season to run them. With imported luxuries, townhouses become villas.'},
   gymnasium: {name:'Gymnasium', n:3, cost:{coins:140,wood:20,stone:30}, jobs:4, info:'Send athletes to Olympia every four years. Victories earn prestige, happiness and divine favour.'},
   beacon: {name:'Lighthouse', n:2, cost:{coins:150,wood:20,stone:40}, jobs:2, info:'Keeps trade and fishing open in sea storms. Each harbour earns 8 extra drachmas with a lit beacon.'},
   garden: {name:'Sacred grove', icon:'cypress', n:2, cost:{coins:35,wood:5}, info:'A peaceful grove of cypresses. Each of the first five adds 2 happiness. Three shelter Liguria from the mistral.'},
@@ -144,6 +145,23 @@ export const shares=n=>Math.round(n*100)/100
 export const cargo = Object.keys(prices)
 export const stocks = ['coins',...cargo]
 export const seasonLength=18
+export const needsConstruction=type=>type==='theatre'||type==='largeBarracks'
+export const constructionDuration=2*seasonLength
+export function constructionStage(b){
+  return b.buildLeft>seasonLength?'Foundations':b.buildLeft>0?'Scaffold':''
+}
+// Only connected sites in the active city receive construction time.
+export function advanceConstruction(s,elapsed){
+  let changed=false
+  for(const b of s.constructionSites){
+    const stage=constructionStage(b)
+    b.buildLeft=Math.max(0,b.buildLeft-elapsed)
+    // A new theatre joins the next annual gathering, never a show in progress.
+    if(stage&&!b.buildLeft&&b.type==='theatre')b.firstShowTurn=s.turn+4-s.turn%4
+    if(stage!==constructionStage(b))changed=true
+  }
+  return changed
+}
 export const offeringCost=50
 export const disasterInterval=16
 export const disasterDuration=2
@@ -303,6 +321,7 @@ export function initCrafts(g){
 }
 // Flood the road network from every Agora entrance. Buildings never relay a connection.
 export function analyse(g) {
+  const constructionSites=[],playhouses=[]
   let occ=new Map(),roads=new Map(),live=new Set(),queue=[],counts={}
   for(const b of g.buildings) {
     for(const p of cells(b.i,b.j,size(b))) occ.set(signature(p),b)
@@ -334,6 +353,12 @@ export function analyse(g) {
       idle.add(b);live.delete(b)
     }
     if(live.has(b)){
+      if(b.buildLeft>0){
+        live.delete(b)
+        constructionSites.push(b)
+        continue
+      }
+      if(b.type==='theatre'&&(b.firstShowTurn??0)<=g.turn)playhouses.push(b)
       counts[b.type]=(counts[b.type]||0)+1
       jobs+=buildings[b.type].jobs||0
     }
@@ -389,7 +414,8 @@ export function analyse(g) {
     const {max,wet,market,care,level}=home
     if(max){capacity+=max;water+=+wet;trade+=+market;health+=+care;nobles+=+(level===4);villas+=+(level===3);plazas+=+home.plaza;pleasant+=+home.pleasant}
   }
-  const region=regions[g.region],safe=n(region.guard)>=(region.needed||1)||g.region==='ionia'&&wonder==='pharos'
+  const region=regions[g.region],guardCount=n(region.guard)+(region.guard==='barracks'?n('largeBarracks'):0)
+  const safe=guardCount>=(region.needed||1)||g.region==='ionia'&&wonder==='pharos'
   const first=region.firstEvent??12
   // Keep the first regional date, then return in the same season every four years.
   const phase=(g.turn-first)%disasterInterval
@@ -445,7 +471,7 @@ export function analyse(g) {
   const potters=n('kiln')-[...live].filter(b=>b.type==='kiln'&&crafts[b.craft]).length
   const silver=g.region==='iberia'?12*(n('ironMine')+n('copperMine')):0
   const saltFish=g.region==='propontis'?10*n('fishery'):0
-  const plays=playsStaged(g.pop,n('theatre')),playCost=plays?playUpkeep*n('theatre'):0
+  const plays=playsStaged(g.pop,playhouses.length),playCost=plays?playUpkeep*playhouses.length:0
   const stalls=Math.min(decorLimits.stalls,n('decorFruitStall'))
   const soldiers=militiaSize(g.militia)
   const policyCost={military:3*soldiers,agriculture:25,culture:40}[policy]||0
@@ -528,7 +554,7 @@ export function analyse(g) {
   const altarSlow=Math.min(decorLimits.altarSlow,Math.floor(n('decorAltar')/2))
   return {occ,roads,live,queue,scenery,trees,idle,n,jobs,staff,homes,housingAt,capacity,water,trade,health,nobles,villas,temple,happiness,luxuries,luxuryUse,luxurySeasons,luxuryCapacity,luxuryBonus,grace,nobleGoods,crafting,potters,delta,capacityByResource,storedDelta,meals,rations,
     growth:Math.max(4-g.pop,growth),plays,playCost,safe,danger,weather,weatherLeft,until,portProfit,farmYield,catchSize,blessing,boon,shield,local,workshops,wonder,olympicBonus,
-    policy,policyCost,forges,tools,toolDemand,toolsUsed,arms,fleet,edge,wall,wonderCrew,altarSlow,plazas,pleasant,decor,civic,tavernJoy,tavernsPoured,wineServed,oilServed,householdWine,lamps,stalls,horsesBred,festival}
+    turn:g.turn,constructionSites,connected:b=>live.has(b)||constructionSites.includes(b),playhouses,guardCount,policy,policyCost,forges,tools,toolDemand,toolsUsed,arms,fleet,edge,wall,wonderCrew,altarSlow,plazas,pleasant,decor,civic,tavernJoy,tavernsPoured,wineServed,oilServed,householdWine,lamps,stalls,horsesBred,festival}
 }
 export function mission(g,s) {
   if(g.stage===5)return {title:'The Age of Heroes',goals:[['Reach 500 citizens',g.pop,500],['Reach 85% happiness',s.happiness,85],['Dedicate a wonder',0,1]]}
@@ -628,7 +654,9 @@ function earthquake(g,s){
 // Rank seasonal news so that one event never hides another. Every notice is
 // kept in the chronicle, and the game shows them in this order.
 const urgency={raid:0,disaster:1,quake:1,progress:2,games:2,famine:3,dismissal:3,forecast:4,favour:5,sanctuary:5,passed:6,olympics:7,fair:8}
-export function seasonNotices(g,s=analyse(g),deliveries) {
+export function seasonNotices(g,s=analyse(g),deliveries,elapsed=seasonLength) {
+  // Live play already advances work each frame. Simulations take a whole season.
+  if(elapsed&&advanceConstruction(s,elapsed))s=analyse(g)
   // An unattended season can advance without opening its report (simulations,
   // imported saves). Never present an expired forecast as a new emergency.
   if(g.lastDisaster?.pending)delete g.lastDisaster.pending
@@ -794,9 +822,10 @@ export function apply(g,p) {
     // Favour and any festival belong to the god, so both carry over.
     if(p.replaces)g.buildings.splice(g.buildings.indexOf(p.replaces),1)
     if(p.type==='road')g.buildings.push(...p.tiles.map(({i,j})=>({type:'road',i,j})))
+    else if(needsConstruction(p.type))g.buildings.push({type:p.type,i:p.i,j:p.j,...(p.n?{n:p.n}:{}),buildLeft:constructionDuration})
     else if(wonders[p.type])g.buildings.push({type:p.type,i:p.i,j:p.j,phase:0,delivered:{},work:0,started:g.turn})
     else if(p.tier!=null)g.buildings.push({type:p.type,i:p.i,j:p.j,tier:p.tier})
-    else if(p.type==='theatre'||p.type==='warehouse')g.buildings.push({type:p.type,i:p.i,j:p.j,n:p.n})
+    else if(p.type==='warehouse')g.buildings.push({type:p.type,i:p.i,j:p.j,n:p.n})
     else g.buildings.push({type:p.type,i:p.i,j:p.j})
     if(p.route)g.buildings.push(...p.route.map(({i,j})=>({type:'road',i,j})))
   }
@@ -848,7 +877,8 @@ function muster(m){
 }
 export function defence(g,s=analyse(g)){
   const m=g.militia,band=bands[g.region],total=militiaSize(m)
-  const cap=Math.max(4,Math.floor(g.pop/6)),limit=Math.min(s.n('barracks')*6,cap)
+  const places=s.n('barracks')*buildings.barracks.places+s.n('largeBarracks')*buildings.largeBarracks.places
+  const cap=Math.max(4,Math.floor(g.pop/6)),limit=Math.min(places,cap)
   // Arms, stables, the fleet and the council's policy strengthen every soldier.
   const edge=s.edge||0
   const power=Math.round(strength(band,muster(m))*(100+edge)/100)
@@ -948,17 +978,20 @@ function noblePlots(s){
 function stablePlaces(g,s){
   return g.buildings.filter(b=>b.type==='stables'&&s.live.has(b)).flatMap(b=>Array.from({length:riderPlaces},(_,k)=>'stables:'+signature(b)+':'+k))
 }
-// The next rider takes a villa's place first, then a place at the stables.
-export function cavalryCost(g,s){
+// Riders share one battlefield unit but draw from separate recruitment pools.
+function riderSponsor(g,s,unit){
   const m=g.militia,sponsors=m.sponsors??noblePlots(s).slice(0,m.cavalry||0)
-  return noblePlots(s).some(id=>!sponsors.includes(id))?units.cavalry:riderCost
+  const plots=unit==='citizenRider'?stablePlaces(g,s):noblePlots(s)
+  return plots.find(id=>!sponsors.includes(id))
 }
+export const recruits={...units,citizenRider:riderCost}
 export function canRecruit(g,d,unit,s=analyse(g)){
-  if(unit==='cavalry'&&!s.n('stables'))return false
-  const cost=unit==='cavalry'?cavalryCost(g,s):units[unit]
-  return unitKeys.includes(unit)&&d.total<d.limit&&!d.fortified&&
-    (unit!=='cavalry'||(g.militia.cavalry||0)<d.cavalryLimit)&&
-    Object.entries(cost).every(([r,n])=>(g.stock[r]||0)>=n)
+  if(!Object.hasOwn(recruits,unit)||d.total>=d.limit||d.fortified)return false
+  if(unit==='cavalry'&&!s.n('largeBarracks'))return false
+  if(unit==='cavalry'||unit==='citizenRider'){
+    if(!s.n('stables')||!riderSponsor(g,s,unit))return false
+  }
+  return Object.entries(recruits[unit]).every(([r,n])=>(g.stock[r]||0)>=n)
 }
 // A rider belongs to a specific villa. A vacant place at a different villa
 // cannot keep that rider on duty when their own household downgrades.
@@ -980,11 +1013,11 @@ export function reconcileCavalry(g){
 }
 export function recruit(g,unit){
   const s=analyse(g),d=defence(g,s)
-  const cost=unit==='cavalry'?cavalryCost(g,s):units[unit]
-  if(!canRecruit(g,d,unit,s)||!purchase(g,cost))return false
-  if(unit==='cavalry'){
-    const plots=[...noblePlots(s),...stablePlaces(g,s)],sponsors=g.militia.sponsors??=noblePlots(s).slice(0,g.militia.cavalry||0)
-    sponsors.push(plots.find(id=>!sponsors.includes(id)))
+  if(!canRecruit(g,d,unit,s)||!purchase(g,recruits[unit]))return false
+  if(unit==='cavalry'||unit==='citizenRider'){
+    const sponsors=g.militia.sponsors??=noblePlots(s).slice(0,g.militia.cavalry||0)
+    sponsors.push(riderSponsor(g,s,unit))
+    unit='cavalry'
   }
   g.militia[unit]=(g.militia[unit]||0)+1
   if(g.militia.attacking)g.militia.edge=s.edge

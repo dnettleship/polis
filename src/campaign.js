@@ -1,4 +1,4 @@
-import {eclipseTurn,offeringCost,createGame,newMilitia,record,seasonNotices,resolveGames,raidProgress,seasonLength,reconcileCavalry} from './game.js'
+import {needsConstruction,eclipseTurn,offeringCost,createGame,newMilitia,record,seasonNotices,resolveGames,raidProgress,seasonLength,reconcileCavalry} from './game.js'
 import {regions} from './world.js'
 import {initTrade,addColony,sail} from './trade.js'
 
@@ -19,6 +19,10 @@ export function prepareWorld(world){
   for(const city of world.games){
     city.militia??=newMilitia(city.turn)
     city.militia.cavalry??=0
+    for(const b of city.buildings){
+      if(needsConstruction(b.type))b.buildLeft??=0
+      if(b.type==='theatre')b.firstShowTurn??=0
+    }
     city.favour??={}
     city.eclipse??=0
     city.prestige??=0
@@ -91,10 +95,10 @@ export function settle(world,region,name,patron){
 }
 
 // Every notice of the season, most important first.
-export function seasonReport(world,sim){
+export function seasonReport(world,sim,elapsed){
   const city=world.games[world.current]
   const previous=nextColony(world)
-  const notices=seasonNotices(city,sim,()=>sail(world))
+  const notices=seasonNotices(city,sim,()=>sail(world),elapsed)
   if(world.mode==='campaign'){
     // The calendar and weather are shared. Inactive cities keep their
     // population, production and remaining time to prepare for a raid.

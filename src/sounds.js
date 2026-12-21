@@ -26,6 +26,7 @@ const saturate=x=>1-Math.exp(-x)
 export function soundscape(g,s,view,{speed=1,vessels=[]}={}){
   const sum={},side={}
   for(const b of g.buildings){
+    if(b.buildLeft>0)continue
     const group=Object.keys(groups).find(k=>groups[k][b.type])
     if(!group)continue
     const n=buildings[b.type]?size(b):1,p=view.point(b.i+(n-1)/2,b.j+(n-1)/2)

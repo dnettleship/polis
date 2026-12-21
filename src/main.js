@@ -1,5 +1,5 @@
 import {DY,tile,regions,clamp} from './world.js'
-import {buildings,toolFor,nameOf,resourceNames,createGame,analyse,apply,plan,complete,exchange,date,sites,seasonLength,center,depositIndex,gods,record,festival,coastal,defence,tribute,recruit,repair,sendAthletes,advanceVolleys,reconcileCavalry,playHappiness,crafts,unlocked,unlockOf,commissionVessel,setPolicy,size} from './game.js'
+import {buildings,toolFor,nameOf,resourceNames,createGame,analyse,apply,plan,complete,exchange,date,sites,needsConstruction,advanceConstruction,seasonLength,center,depositIndex,gods,record,festival,coastal,defence,tribute,recruit,repair,sendAthletes,advanceVolleys,reconcileCavalry,playHappiness,crafts,unlocked,unlockOf,commissionVessel,setPolicy,size} from './game.js'
 import {decorations,isDecor} from './decor.js'
 import {survey,bestMargin,commitWall,wallSides} from './walls.js'
 import {wallPanel,wallPlans,surveyBar} from './walls-ui.js'
@@ -221,7 +221,7 @@ function refresh(layout=false) {
   sim=analyse(g)
   scene.visit=scheduleVisit(data,sim)
   if(preview?.type==='house')preview=plan(g,sim,'house',preview)
-  if(layout||previous?.luxuries.length!==sim.luxuries.length||previous.local.fair!==sim.local.fair)scene.update(g,sim)
+  if(layout||previous?.playhouses.length!==sim.playhouses.length||previous?.luxuries.length!==sim.luxuries.length||previous.local.fair!==sim.local.fair)scene.update(g,sim)
   else{
     scene.s=sim
     scene.updateStorage()
@@ -370,6 +370,7 @@ function construct(p){
   snapshot.diff=Object.fromEntries(Object.keys(stock).map(r=>[r,stock[r]-g.stock[r]]))
   undoStack.push(snapshot);if(undoStack.length>20)undoStack.shift()
   select(null);refresh(true)
+  if(needsConstruction(p.type))select(g.buildings.find(b=>b.type===p.type&&b.i===p.i&&b.j===p.j))
   if(p.type==='gymnasium')select(g.buildings.at(-1))
   if(wonders[p.type]){
     undoStack=[]
@@ -796,7 +797,7 @@ function act(action,walkerKey){
       updateSpeed()
       paintBattle(modal,g,art,false)
       break
-    case 'barracks':modal.close();chooseTool('barracks');break
+    case 'barracks':case 'largeBarracks':modal.close();chooseTool(action);break
     case 'temples':templesDialog();break
     case 'offer-helios':
     case 'reassure':
@@ -981,11 +982,31 @@ function frame(now){
     if(speed){
       scene.anim+=dt*Math.sqrt(speed)
       g.progress+=dt*speed
+      if(sim.constructionSites.length){
+        if(advanceConstruction(sim,dt*speed)){
+          const finished=sim.constructionSites.filter(b=>!b.buildLeft)
+          refresh(true)
+          if(finished.length){
+            notify(finished.map(b=>nameOf(b)+' completed.').join(' '))
+            if(finished.some(b=>b.type==='theatre')){
+              for(const b of finished)if(b.type==='theatre')scene.openings.set(b,scene.anim)
+              fx('build')
+            }else chime([392,523,659])
+          }
+        }
+        if(selected?.buildLeft>0){
+          const meter=$('#construction-progress')
+          if(meter){
+            meter.value=meter.max-selected.buildLeft
+            $('#construction-time').textContent=Math.ceil(selected.buildLeft)+'s remaining at normal speed'
+          }
+        }
+      }
       if(advanceVolleys(g))save()
       if(g.progress>=seasonLength){
         g.progress-=seasonLength
         const before=project(g)?.phase
-        const notices=seasonReport(data,sim)
+        const notices=seasonReport(data,sim,0)
         if(sim.n('theatre')&&Math.min(sim.luxuries.length,2)>Object.keys(g.luxuries).length){
           notices.push('Luxury supplies ran out. Open Trade routes (T) to resupply your villas.')
         }

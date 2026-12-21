@@ -15,7 +15,7 @@ export const minimumAudience=playAudience
 const clock=g=>g.turn*seasonLength+g.progress
 
 export function theatres(s){
-  return [...s?.live||[]].filter(b=>b.type==='theatre')
+  return s?.playhouses||[]
 }
 // The audience is a share of the citizens, split between the theatres.
 export function audience(g,s){

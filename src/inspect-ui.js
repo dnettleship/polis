@@ -1,4 +1,4 @@
-import {buildings,levels,gods,nameOf,tierOf,sanctuaries,nextGames,date,resourceNames,repairCost,signature,crafts,lot,supplyCraft,supplySecond} from './game.js'
+import {constructionDuration,constructionStage,buildings,levels,gods,nameOf,tierOf,sanctuaries,nextGames,date,resourceNames,repairCost,signature,crafts,lot,supplyCraft,supplySecond} from './game.js'
 import {goods} from './trade.js'
 import {wonders} from './wonders.js'
 import {mines} from './metals.js'
@@ -43,7 +43,7 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
       ${p.visitor&&sim.local.verse?`<h4>This season’s verse</h4><p>${sim.local.story}</p>`:`<h4>${p.origin?'On trade':p.festival?'At the festival':p.visitor?'On the visit':'On the ruler'}</h4><p>“${mood.opinion}”</p>`}
       <div class="actions">${p.origin?button('speak','Talk again',true)+button('locate','Find trader')+button('visit','See harbour'):p.festival?button('next-guest','Next guest',true)+button('visit-festival','See Agora'):button('locate',p.visitor?'Find visitor':'Find citizen',true)+button('visit',p.visitor?'See '+p.place:p.site.type==='house'?'See home':'See workplace')}</div>`
   }
-  const b=selected,t=b.type,def=buildings[t],on=sim.live.has(b),home=sim.homes.get(b)
+  const b=selected,t=b.type,def=buildings[t],on=sim.connected(b),home=sim.homes.get(b)
   if(t==='wall'){
     const st=sim.wall,tile=st?.tiles.find(x=>x.i===b.i&&x.j===b.j),sec=st?.sections.find(x=>x.id===tile?.side)
     return `${closeButton('deselect')}<div>${img(st?.complete?'wall':'wallMasonry')}</div><h3>Great City Wall</h3>
@@ -80,7 +80,7 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
     text=`Level ${home.level+1} of 5 · Space for ${home.max} citizens<br>${[['Temple connected to the Agora',sim.temple],['Fountain within 9 tiles',home.wet],['Market within 10 tiles',home.market],['Theatre in the city',sim.n('theatre')],['Villa · 1 luxury in store',sim.luxuries.length>=1],[sim.grace?'Noble villa · 2 different luxuries':'Noble villa · 2 luxuries, one a craft',sim.nobleGoods.length===2],['Garden next door',home.park],['Physician within 9 tiles',home.care]].map(([label,ok])=>'<span class="'+(ok?'good':'')+'">'+(ok?'✓ ':'○ ')+label+'</span>').join('<br>')}`
     if(home.level===3)text+='<br>Uses a quarter share of '+goods[sim.luxuries[0]].toLowerCase()+' each season.'+(home.care&&home.park&&nobleAdvice(sim)?' '+nobleAdvice(sim):'')
     if(home.level===4)text+='<br>Uses half a share each of '+sim.nobleGoods.map(k=>goods[k].toLowerCase()).join(' and ')+' every season. '+(g.militia.sponsors?.includes(signature(b))?
-      'This household fields one rider. He leaves if the villa downgrades.':'This household can sponsor one rider. '+(sim.n('stables')?'Recruit in Defence.':'Connect stables to recruit in Defence.'))
+      'This household fields one rider. He leaves if the villa downgrades.':'This household can sponsor one rider. '+(sim.n('stables')&&sim.n('largeBarracks')?'Recruit in Defence.':'You need connected stables and a completed Large Barracks.'))
     if(home.level>=3&&sim.grace)text+='<br><span class="bad">Noble villas need a craft in '+plural(sim.grace,'season')+'. '+supplyCraft+'</span>'
   }else if(sim.idle.has(b)) text='This yard has run out of trees. Plant a sacred grove or an olive grove beside it to resume logging.'
   else if(!on) text='Connect a road along one side of this building to the Agora. It cannot serve the city yet.'
@@ -92,11 +92,19 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
   if(call&&scene.ship.trader)locals.unshift(scene.ship.trader)
   const design=home?homeSprite(b,home.level):{name:def.icon||t}
   const hero=t==='road'?design:facing(design.name,scene.view.turn,design.flip)
+  if(b.buildLeft>0){
+    const stage=constructionStage(b)
+    hero.name+=stage
+    text=(on?'':'Work paused. Connect a road to the Agora.<br>')+
+      (stage==='Foundations'?'Foundations · Season 1 of 2':'Scaffolding · Season 2 of 2')+
+      `<br><progress id="construction-progress" aria-label="Construction" max="${constructionDuration}" value="${constructionDuration-b.buildLeft}"></progress><br><small id="construction-time">${Math.ceil(b.buildLeft)}s remaining at normal speed</small><br>`+
+      (t==='theatre'?'After opening, the theatre can join the next annual play.':'Recruitment opens when work finishes.')
+  }
   const picture=img(hero.name).replace('<img ',hero.flip?'<img class="hero flipped" ':'<img class="hero" ')
   return `${closeButton('deselect')}<div>${picture}</div><h3>${name}</h3>
     <div style="text-align:center" class="${on?'good':'bad'}">${on?t==='hall'?esc(g.name):isDecor(t)?'Decoration':'Connected':sim.idle.has(b)?'Needs trees':'No road access'}</div>
     ${call?`<div class="port-call">${img(call.ship)}<span>${esc(call.origin)} · ${scene.ship.stage}<small>${call.manifest}</small></span></div>`:''}
-    <p>${text}</p>${def.jobs?`<small>${def.jobs} jobs · ${on?Math.round(sim.staff*100):0}% staffed</small>`:''}
+    <p>${text}</p>${def.jobs&&!b.buildLeft?`<small>${def.jobs} jobs · ${on?Math.round(sim.staff*100):0}% staffed</small>`:''}
     ${t==='smelter'?smelterControls(b,sim):''}
     ${t==='kiln'?craftControls(b,sim):''}
     ${tradeDetails(b,g,sim)}
@@ -104,5 +112,5 @@ export function inspectPanel(selected,{g,sim,scene,costMarkup,cityMenu}){
     ${sim.festival&&(t==='hall'||t===sim.festival.id)?`<h4>Festival of ${gods[sim.festival.id].name}</h4><div class="actions">${button('festival','View festival')}${button('next-guest','Meet a guest',true)}</div>`:''}
     ${mines.includes(t)||['smelter','yard'].includes(t)?'<div class="actions">'+button('metals','Metals & mining')+'</div>':''}
     ${locals.map(local=>`<button class="meet" data-action="meet" data-walker="${local.k}">${img(local.image)}<span>Meet ${local.name}<small>${esc(local.job)}</small></span>${icon('target')}</button>`).join('')}
-    <div class="actions">${t==='hall'?button('colonies',cityMenu,true):t==='gymnasium'?button('olympics','Olympic Games',true):t==='barracks'?button('defence','Recruit',true):gods[t]?button('temples','Festivals',true):t==='market'?button('stock','Trade',true):t==='council'?button('council','Policies',true):t==='stables'?button('defence','Recruit riders',true):['warehouse','harbour','kiln','orchard'].includes(t)||home&&home.level>=2?button('routes','Trade routes',true):''}${t==='hall'?button('ledger','Ledger')+button('goals','Goals'):button('destroy','Demolish')}</div>`
+    <div class="actions">${t==='hall'?button('colonies',cityMenu,true):t==='gymnasium'?button('olympics','Olympic Games',true):(t==='barracks'||t==='largeBarracks'&&!b.buildLeft)?button('defence','Recruit',true):gods[t]?button('temples','Festivals',true):t==='market'?button('stock','Trade',true):t==='council'?button('council','Policies',true):t==='stables'?button('defence','Recruit riders',true):['warehouse','harbour','kiln','orchard'].includes(t)||home&&home.level>=2?button('routes','Trade routes',true):''}${t==='hall'?button('ledger','Ledger')+button('goals','Goals'):button('destroy','Demolish')}</div>`
 }

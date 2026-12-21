@@ -66,10 +66,10 @@ export function disasterPanel(g,s,costMarkup){
         ${s.safe?'':`<span>${img(event.image)}${event.impact}</span>`}
         <span>${img('happiness')}−${impact.happiness} happiness${s.safe?'':'<small>No new settlers</small>'}</span>
       </div>
-      <div class="weather-guard">${img(guard)}
-        <div><h4>${buildings[guard].name}</h4>
+      <div class="weather-guard">${img(buildings[guard].icon||guard)}
+        <div><h4>${guard==='barracks'?'Barracks of either size':buildings[guard].name}</h4>
           ${s.safe?relief:r.shield+' '+(s.weather?'Connect now to bring settlers back and cut the happiness penalty to 5.':'Prepare early to cut losses to 10% and the happiness penalty to 5.')}
-          ${pharos?'':`<div class="row"><small class="${s.safe?'good':''}">${s.n(guard)} / ${need} connected</small>${s.safe?'':costMarkup(buildings[guard].cost)}</div>`}
+          ${pharos?'':`<div class="row"><small class="${s.safe?'good':''}">${s.guardCount} / ${need} connected</small>${s.safe?'':costMarkup(buildings[guard].cost)}</div>`}
         </div>
       </div>
       <div class="actions">${action}</div>`

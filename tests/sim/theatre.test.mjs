@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {analyse,apply,createGame,plan,seasonLength,playUpkeep,playHappiness,playAudience,playsStaged,buildings,size} from '../../src/game.js'
-import {prepareWorld} from '../../src/campaign.js'
+import {advanceConstruction,constructionStage,constructionDuration,analyse,apply,createGame,plan,seasonLength,playUpkeep,playHappiness,playAudience,playsStaged,buildings,size} from '../../src/game.js'
+import {advanceSeason,prepareWorld,selectCity} from '../../src/campaign.js'
 import {performance,theatreMix,showPeriod,showTimes,audience} from '../../src/theatre.js'
 import {residents,walk} from '../../src/people.js'
 import {soundscape} from '../../src/sounds.js'
@@ -9,12 +9,13 @@ import {projection} from '../../src/view.js'
 
 const view=projection(0)
 const at=(i,j,radius=120)=>{const p=view.point(i,j);return {x:p.x,y:p.y,radius,point:view.point,unproject:view.unproject}}
-function city(){
+function city(complete=true){
   const g=createGame('ionia','Test',true)
   Object.assign(g.stock,{coins:2000,wood:500,stone:500})
   const p=plan(g,analyse(g),'theatre',{i:10,j:-3})
   assert.ok(!p.error,p.error)
   apply(g,p)
+  if(complete)g.buildings.at(-1).buildLeft=0
   return g
 }
 // Set the calendar to a time within the yearly show.
@@ -102,6 +103,7 @@ test('a second theatre doubles the upkeep and needs twice the audience',()=>{
   const p=plan(g,analyse(g),'theatre',{i:-11,j:-10})
   assert.ok(!p.error,p.error)
   apply(g,p)
+  g.buildings.at(-1).buildLeft=0
   g.pop=84
   const both=analyse(g)
   assert.ok(both.plays,'84 citizens fill two theatres')
@@ -145,4 +147,82 @@ test('new theatres are 6 × 6, while saved 4 × 4 theatres keep their plots',()=
   assert.equal(heard(g,11.5,-1.5),0)
   assert.ok(heard(saved,11.5,-1.5)>.3)
   assert.equal(heard(saved,12.5,-0.5),0)
+})
+
+test('a new theatre reserves its plot and takes two full connected seasons, including across saves',()=>{
+  let g=city(false),site=g.buildings.at(-1)
+  const reload=()=>{
+    g=prepareWorld(JSON.parse(JSON.stringify({games:[g],current:0}))).games[0]
+    site=g.buildings.at(-1)
+  }
+  const stock={...g.stock}
+  assert.deepEqual([stock.coins,stock.wood,stock.stone],[1800,475,445])
+  const baseline=structuredClone(g)
+  baseline.buildings.pop()
+  const before=analyse(baseline)
+  const closed=()=>{
+    const s=analyse(g)
+    assert.equal(s.occ.get('15,2'),site)
+    assert.ok(s.connected(site)&&!s.live.has(site))
+    assert.equal(s.n('theatre'),0)
+    assert.equal(s.jobs,before.jobs)
+    assert.equal(s.happiness,before.happiness)
+    assert.equal(s.playCost,0)
+    assert.equal(performance(g,s),null)
+    assert.ok(!residents(s).some(p=>p.theatre))
+    assert.equal(soundscape(g,s,at(12.5,-.5)).stage,0)
+  }
+  when(g,seasonLength-.25)
+  advanceConstruction(analyse(g),.25)
+  when(g,seasonLength)
+  reload()
+  assert.equal(constructionStage(site),'Foundations')
+  closed()
+  advanceConstruction(analyse(g),seasonLength-.25)
+  reload()
+  assert.equal(constructionStage(site),'Scaffold')
+  closed()
+  const roads=g.buildings.filter(b=>b.type==='road')
+  g.buildings=g.buildings.filter(b=>b.type!=='road')
+  advanceConstruction(analyse(g),seasonLength)
+  assert.equal(site.buildLeft,seasonLength)
+  g.buildings.push(...roads)
+  site.burned=true
+  advanceConstruction(analyse(g),seasonLength)
+  assert.equal(site.buildLeft,seasonLength)
+  delete site.burned
+  advanceConstruction(analyse(g),seasonLength)
+  assert.ok(analyse(g).live.has(site))
+  assert.deepEqual(g.stock,stock)
+})
+
+test('opening a second theatre leaves the current play and its audience alone',()=>{
+  const g=city()
+  when(g,showTimes.play+3)
+  const original=g.buildings.at(-1)
+  apply(g,plan(g,analyse(g),'theatre',{i:-11,j:-10}))
+  const second=g.buildings.at(-1)
+  advanceConstruction(analyse(g),constructionDuration)
+  const s=analyse(g)
+  assert.equal(s.n('theatre'),2)
+  assert.deepEqual(performance(g,s).sites,[original])
+  assert.equal(s.playCost,playUpkeep)
+  assert.ok(!residents(s).some(p=>p.theatre&&p.site===second))
+  when(g,showPeriod)
+  assert.equal(performance(g,analyse(g)).sites.length,2)
+  assert.equal(analyse(g).playCost,2*playUpkeep)
+})
+
+test('inactive cities pause theatre work and demolished sites stay gone',()=>{
+  const g=city(false),site=g.buildings.at(-1)
+  const world=prepareWorld({mode:'campaign',current:0,games:[createGame('sicily'),g]})
+  advanceSeason(world)
+  assert.equal(site.buildLeft,constructionDuration)
+  selectCity(world,1)
+  advanceSeason(world)
+  assert.equal(site.buildLeft,seasonLength)
+  apply(g,plan(g,analyse(g),'remove',site))
+  advanceSeason(world)
+  assert.ok(!analyse(g).occ.has('10,-3'))
+  assert.equal(analyse(g).n('theatre'),0)
 })
