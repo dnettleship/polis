@@ -14,11 +14,17 @@ import {wallImages,outward,along,wallProtection} from './walls.js'
 
 export const art={}
 const seasonalArt={spring:{},autumn:{},winter:{},snow:{}}
+// Large paintings for the battle window, the trade map, the title screen and
+// the regions' terrain are needed only now and then, or are shown as HTML
+// images. They are loaded but not decoded at the start, so Chrome decodes
+// each one when it is first drawn and need not hold them all in memory.
+const occasional=new Set(['regionalRanged','regionalMelee','regionalVictory','regionalLoss','nobleCavalry','redRanks','blueRanks','factionRanks','raidVictory','raidLoss','mediterranean','title',...Object.keys(regions)])
 export async function loadArt(){
   await Promise.all(Object.entries(ART).map(async ([id,url])=>{
     const img=new Image()
     img.src=url
-    await img.decode()
+    if(occasional.has(id))await new Promise((done,fail)=>{img.onload=done;img.onerror=fail;if(img.complete)done()})
+    else await img.decode()
     art[id]=img
     const variant=id.match(/^(spring|autumn|winter|snow)-(.+)$/)
     if(variant)seasonalArt[variant[1]][variant[2]]=img
@@ -30,11 +36,26 @@ function diamond(c,x,y,w=DX,h=DY){
 function ellipse(c,x,y,w,h,color,angle=0){
   c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,angle,0,Math.PI*2);c.fill()
 }
+// Soft shadows under trees, props and boats. Each colour's radial gradient is
+// painted once into a small canvas, which is then stretched into place.
+const glows=new Map()
+function glowImage(color){
+  let image=glows.get(color)
+  if(image)return image
+  const n=128,r=n/2
+  image=document.createElement('canvas')
+  image.width=image.height=n
+  const c=image.getContext('2d')
+  const gradient=c.createRadialGradient(r,r,.15*r,r,r,r)
+  gradient.addColorStop(0,color);gradient.addColorStop(1,'rgba(40,31,12,0)')
+  ellipse(c,r,r,r,r,gradient)
+  glows.set(color,image)
+  return image
+}
 function glow(c,x,y,w,h,color,angle=0){
   c.save();c.translate(x,y);c.rotate(angle);c.scale(w,h)
-  const gradient=c.createRadialGradient(0,0,.15,0,0,1)
-  gradient.addColorStop(0,color);gradient.addColorStop(1,'rgba(40,31,12,0)')
-  ellipse(c,0,0,1,1,gradient);c.restore()
+  c.drawImage(glowImage(color),-1,-1,2,2)
+  c.restore()
 }
 export const overlays={
   water:{label:'Water',type:'fountain',radius:9,colour:'#5cc8f5',flag:'wet'},
@@ -802,11 +823,18 @@ export class Scene {
   }
   resize(){
     this.w=innerWidth;this.h=innerHeight
-    this.dpr=Math.min(2,devicePixelRatio||1)
+    this.dpr=this.fast?1:Math.min(2,devicePixelRatio||1)
     this.canvas.width=this.w*this.dpr;this.canvas.height=this.h*this.dpr
     this.portrait=this.h>this.w
     this.base=this.portrait?Math.max(this.w/690,this.h/895):Math.max(this.w/1030,this.h/602)
     this.zoomTo(this.zoom)
+  }
+  // Fast graphics draw at one pixel per screen point, so a high-density screen
+  // paints a quarter of the pixels, and leave out the sea sparkles and gulls.
+  setFast(fast){
+    this.fast=fast
+    this.resize()
+    this.groundId=null
   }
   pan(x,y){
     this.pivot=null
@@ -976,7 +1004,7 @@ export class Scene {
     c.setTransform(q,0,0,q,this.canvas.width/2-this.x*q,this.canvas.height/2-this.y*q)
     if(g.region==='sicily')etna(c,t,s,view.project(vent))
     const ship=this.ship=this.plan?null:visitFrame(g,this.visit,view)
-    sea(c,t,this.sparks,view,{x:this.x,y:this.y,rx:this.w/(2*this.scale)+8,ry:this.h/(2*this.scale)+8})
+    if(!this.fast)sea(c,t,this.sparks,view,{x:this.x,y:this.y,rx:this.w/(2*this.scale)+8,ry:this.h/(2*this.scale)+8})
     if(this.plan||this.grid||tool&&tool!=='remove'){
       c.beginPath()
       for(const {x,y} of this.groundTiles){
@@ -1134,7 +1162,7 @@ export class Scene {
       }
     }
     c.imageSmoothingQuality='low'
-    gulls(c,t,this)
+    if(!this.fast)gulls(c,t,this)
     if(s.weather)weather(c,g.region,t,this.canvas.width,this.canvas.height)
     this.drawMini()
   }

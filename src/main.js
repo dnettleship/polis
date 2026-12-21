@@ -46,7 +46,7 @@ const categories=[
 ]
 const resources=['coins','food','wood','stone','people','happiness']
 let scene,sim,tool,menu,selected,preview,hover,pointer,drag,chosenRegion,chosenPatron='athena'
-let speed=1,lastSpeed=1,collapsed=false,sound=false,cityAmbience=true,listened=0,toastTimer,win=false
+let speed=1,lastSpeed=1,collapsed=false,sound=false,cityAmbience=true,fastGraphics=false,listened=0,toastTimer,win=false
 let dirty=true,saved=true,undoStack=[]
 // The wall survey being previewed, and the player's road preference.
 let wallSurvey=null,autoRoad=true
@@ -66,7 +66,7 @@ if(data)try{
 // Keep the unreadable text before any autosave can replace it. Without room
 // for the copy, leave the original untouched and stop saving this session.
 if(problem)try{localStorage.setItem(backupKey,stored)}catch{keepSaving=false;saved=false}
-try{sound=localStorage.getItem('polis.sound')==='on';cityAmbience=localStorage.getItem('polis.ambience')!=='off'}catch{}
+try{sound=localStorage.getItem('polis.sound')==='on';cityAmbience=localStorage.getItem('polis.ambience')!=='off';fastGraphics=localStorage.getItem('polis.graphics')==='fast'}catch{}
 if(!data){
   data={quick:true,mode:'freeplay',current:0,saves:[],archives:[],games:[createGame('ionia','Kallipolis',true)]}
   prepareWorld(data)
@@ -511,7 +511,7 @@ function showDialog(type) {
   }else if(type==='log'){
     dialog(date(g),chroniclePanel(g,sim,scene,costMarkup))
   }else if(type==='settings'){
-    dialog('Game menu · '+modes[data.mode],settingsPanel(data,{sound,cityAmbience,saved,cityMenu:cityMenu()}))
+    dialog('Game menu · '+modes[data.mode],settingsPanel(data,{sound,cityAmbience,fastGraphics,saved,cityMenu:cityMenu()}))
   }else if(type==='guide'){
     dialog('How to play',guide())
   }
@@ -690,6 +690,7 @@ function act(action,walkerKey){
     case 'collapse':collapsed=!collapsed;hud();break
     case 'sound':sound=!sound;try{localStorage.setItem('polis.sound',sound?'on':'off')}catch{};soundUI();if(!sound)hush();chime([440,587]);if(modal.open)showDialog('settings');break
     case 'ambience':cityAmbience=!cityAmbience;try{localStorage.setItem('polis.ambience',cityAmbience?'on':'off')}catch{};showDialog('settings');break
+    case 'graphics':fastGraphics=!fastGraphics;try{localStorage.setItem('polis.graphics',fastGraphics?'fast':'detailed')}catch{};scene.setFast(fastGraphics);scene.draw({tool,preview,selected,hover,choices,survey:wallSurvey});showDialog('settings');break
     case 'in':scene.zoomTo(scene.zoom*1.2);break
     case 'out':scene.zoomTo(scene.zoom/1.2);break
     case 'home':scene.home();break
@@ -1049,6 +1050,7 @@ function frame(now){
 async function boot(){
   await loadArt()
   scene=new Scene(map,mini)
+  scene.setFast(fastGraphics)
   makeHud();mapEvents();refresh(true)
   titleScreen();$('#loading').hidden=true
   if(new URLSearchParams(location.search).has('fps'))frameMeter()
