@@ -1121,3 +1121,9 @@ LEFT COLUMN like reference 1: symmetrical open sandy training yard at front, low
 TOP ROW: three angles of the COMPLETED new large barracks, brilliant orange roof tiles, blue and gold banners, armoury, bronze shields, magnificent colonnades and open exercise yard.
 MIDDLE ROW: same angles of the FIRST construction stage only. Bare earth and low rectangular limestone foundations tracing the two L-shaped wings, stacks of stone, stakes, taut surveying ropes, column bases, piles of lumber. No roofs or upright columns or banners, no equipment.
 BOTTOM ROW: same angles of SECOND construction stage. Partly raised limestone walls, upright columns, exposed dark timber rafter skeletons, rope-lashed wooden scaffolds with ladders on outer edges. No roof tiles, no flags, no shields. Leave the court empty. Ensure all nine full diamond plots are separated, never cropped.
+
+## Seasonal terrain
+
+Codex generated terrainDetail.webp as a greyscale texture and converted it to WebP at quality 85. It repeats at half size across all seven maps. When you zoom in, a finer layer appears and the game draws the cliff and tree sprites at screen resolution. Grass turns greener in spring, drier in summer and ochre in autumn. Winter brings cooler colours and snow in Cimmeria.
+
+A single seamless tileable monochrome mid-grey detail texture for an isometric painterly landscape, square full bleed. Close ground surface seen from high above. Dense extremely fine crisp broken gouache strokes like short grass, scattered tiny irregular angular flecks like limestone grit, minute dabs of light and shadow, in subtle clusters. Individual marks mostly 2 to 8 pixels long, some narrow horizontal strokes. Uniform middle grey overall, with local dark graphite and pale silver accents. Fine lively natural detail at every scale, even lighting edge to edge. No large forms, no horizon, objects, paths, borders, text or vignette. Designed as a neutral overlay for a hand painted terrain map.
