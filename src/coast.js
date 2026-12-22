@@ -1,4 +1,4 @@
-import {W,H} from './world.js'
+import {W,H,regions} from './world.js'
 
 // The original landscapes have trees and cliffs painted directly into their
 // margins. On other bearings, use the same shoreline but stand these features
@@ -53,16 +53,21 @@ function meadow(img){
 }
 
 // Colour sunlit grass and scrub, leaving blue water and neutral rock alone.
-// Keep just the current painting, shared with the minimap.
+// Keep just the current season, shared with the minimap.
 let current
 export function landscape(art,region,season){
   const image=art[region]
   if(current?.image===image&&current.season===season)return current.canvas
+  const canvas=tint(image,region,season)
+  current={image,season,canvas}
+  return canvas
+}
+function tint(image,region,season){
   const canvas=document.createElement('canvas')
-  canvas.width=W;canvas.height=H
+  canvas.width=image.width;canvas.height=image.height
   const c=canvas.getContext('2d')
   c.drawImage(image,0,0,W,H)
-  const pixels=c.getImageData(0,0,W,H),p=pixels.data
+  const pixels=c.getImageData(0,0,canvas.width,canvas.height),p=pixels.data
   const snow=region==='cimmeria'&&season===3
   const [dr,dg,db]=[[-23,9,7],[12,-4,-6],[32,-18,-5],[-12,-9,28]][season]
   for(let i=0;i<p.length;i+=4){
@@ -74,21 +79,51 @@ export function landscape(art,region,season){
     p[i+2]+=cover*(snow?241+light-b:db)
   }
   c.putImageData(pixels,0,0)
-  current={image,season,canvas}
   return canvas
 }
 
+// These studies overlap at the beaches. Their feathered margins follow
+// the original map coordinates. Draw below the roads at native resolution.
+const syracuse=[
+  ['syracuseNorth',0,246,432,360],['syracusePort',270,460,420,336],
+  ['syracuseEast',576,646,432,360],['syracuseEtna',1032,0,504,354]
+]
+export function drawSyracuse(c,art,season){
+  c.drawImage(landscape(art,'sicily',season),0,0,W,H)
+  c.drawImage(art.syracuseSea,0,618,540,406)
+  c.drawImage(art.syracuseChannel,0,444,388,314)
+  c.drawImage(art.syracuseReef,382,706,438,318)
+  current.studies??=new Map()
+  for(const [name,x,y,w,h] of syracuse){
+    if(!current.studies.has(name))current.studies.set(name,tint(art[name],'sicily',season))
+    c.drawImage(current.studies.get(name),x,y,w,h)
+  }
+}
+
+export function clipGrass(c,region,view){
+  c.beginPath()
+  for(const [x,y] of regions[region].land){
+    const p=view?view.project({x,y}):{x,y}
+    c.lineTo(p.x,p.y)
+  }
+  c.clip()
+}
+
 export function coast(c,art,region,view,season){
+  if(!view.turn&&region==='sicily'){
+    c.clearRect(0,0,W,H)
+    return []
+  }
   c.save();c.transform(...view.matrix)
   const base=landscape(art,region,season)
   c.drawImage(base,0,0,W,H)
   const patch=view.turn&&meadow(base),items=[]
   for(const [name,locations] of Object.entries(scenery[region])){
-    if(!view.turn&&name==='etna')continue
+    const trees=['palms','cypress','pine','firs'].includes(name)
+    if(!view.turn&&!trees)continue
     const img=region==='cimmeria'&&season===3?art['snow-'+name]||art[name]:art[name]
     for(const [u,v,w] of locations){
       const x=u*2,y=v*2,h=w*img.height/img.width
-      const trees=['palms','cypress','pine','firs'].includes(name)
       const r=trees?Math.max(40,w):w*.68
       if(patch)c.drawImage(patch,x-r,y-r*.9,2*r,1.8*r)
       const p=view.project({x,y})
@@ -96,6 +131,7 @@ export function coast(c,art,region,view,season){
       items.push({img,w,h,x:p.x,y:p.y+h*(name==='etna'?.92:trees?.21:.28),flip:u%2===0})
     }
   }
+  clipGrass(c,region)
   c.scale(.5,.5)
   c.globalCompositeOperation='overlay'
   c.globalAlpha=.52

@@ -1,6 +1,6 @@
 import {point,tile,land,key,dirs,clamp,shore,random,regions,W,H,DX,DY} from './world.js'
 import {projection,facing} from './view.js'
-import {coast,drawCliffs,landscape,vent} from './coast.js'
+import {clipGrass,coast,drawCliffs,drawSyracuse,landscape,vent} from './coast.js'
 import {wonders,currentPhase,requiredWorkers} from './wonders.js'
 import {mines,materials,yardGoods,capacity as materialCapacity} from './metals.js'
 import {residents,walk} from './people.js'
@@ -929,12 +929,14 @@ export class Scene {
     c.setTransform(q,0,0,q,this.canvas.width/2-this.x*q,this.canvas.height/2-this.y*q)
     // As before the ground was cached, the bed keeps the previous frame's low smoothing.
     c.imageSmoothingQuality='low'
+    if(!view.turn&&this.g.region==='sicily')drawSyracuse(c,art,this.groundSeason)
     c.drawImage(this.bed,0,0,view.width,view.height)
     // Beyond the ground cache's resolution, resolve fine brushwork at screen scale.
     if(q>2){
       const left=this.x-this.w/(2*this.scale),top=this.y-this.h/(2*this.scale)
       const right=left+this.w/this.scale,bottom=top+this.h/this.scale
       c.save()
+      clipGrass(c,this.g.region,view)
       c.scale(.16,.16)
       c.globalAlpha=Math.min(.55,(q-2)*.17)
       c.globalCompositeOperation='overlay'
@@ -955,12 +957,16 @@ export class Scene {
     this.paintGround()
     this.updatePeople(g,s)
     this.shapes=s.scenery.map(o=>({...o,...view.project(o),name:g.region==='cimmeria'&&o.name==='pine'?'firs':o.name}))
+    // Set the copper marker into the painted headland without a second hill.
+    const headland=(i,j)=>!view.turn&&g.region==='sicily'&&i===29&&j===10
     for(const [i,j] of regions[g.region].hills){
+      if(headland(i,j))continue
       this.shapes.push({...point(i,j),name:'hill',w:107,base:.19,flip:i%2===0})
     }
     for(const type of mines)for(const [i,j] of deposits(g.region,type)){
       const {x,y}=point(i,j)
-      this.shapes.push({x:x-8,y:y+10,w:33,name:type==='ironMine'?'ironOre':'copperOre',base:.14})
+      const marker=headland(i,j)?{x:x-4,y:y+17,w:26}:{x:x-8,y:y+10,w:33}
+      this.shapes.push({...marker,name:type==='ironMine'?'ironOre':'copperOre',base:.14})
     }
     for(const b of g.buildings)this.shapes.push(...spriteList(b,s,view))
     this.shapes.push(...wallShapes(g,s,view))
