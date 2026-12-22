@@ -357,6 +357,8 @@ Run `node --test tests/sim/notices.test.mjs` to check that a season with several
 Run `node --test tests/sim/regions.test.mjs` to check the Propontis, Liguria and Iberia: their bonuses, regional buildings, hazards and protection, their place in the campaign, and that the art for every region is bundled.
 Run `node --test tests/sim/crafts.test.mjs` to check pottery crafts: batches, scarce pottery and full stores, the noble rule and its grace period for older cities, villa use, and craft sales abroad and between colonies. Run `node tests/browser/crafts.mjs` to choose a craft at a pottery workshop in Chrome, see a blocked batch and check the villa's advice on desktop and phone.
 
+Run `node tests/browser/performance.mjs` to time how long the renderer takes to draw a large fortified city at three zoom levels. Add `?fps` to the game's address to show the frames drawn each second and the time each takes. Set `POLIS_SHOTS` to a folder to save a picture of each view, for comparing the look before and after a change to the renderer.
+
 Run `node --test tests/sim/saves.test.mjs` to check that the Load game menu splits games into Campaign, Freeplay and Classic tabs and groups freeplay and classic games by region.
 
 Run `node tests/browser/broken-saves.mjs` to check that a save the game cannot read is copied to `polis.cities.1.backup` before the next autosave, and that a bad current city falls back to a playable one. `tests/sim/storage.test.mjs` checks how saves are read.

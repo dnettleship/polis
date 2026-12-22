@@ -1053,7 +1053,40 @@ async function boot(){
   scene=new Scene(map,mini)
   makeHud();mapEvents();refresh(true)
   titleScreen();$('#loading').hidden=true
+  if(new URLSearchParams(location.search).has('fps'))frameMeter()
   requestAnimationFrame(frame)
+}
+// Add ?fps to the address to show how many frames are drawn each second and
+// how long each takes. polisBench draws frames back to back for the tests.
+function frameMeter(){
+  const box=document.createElement('div')
+  box.id='fps'
+  box.style.cssText='position:fixed;left:8px;top:50%;z-index:99;padding:3px 7px;font:12px monospace;color:#fff;background:#000a;pointer-events:none;white-space:pre'
+  document.body.append(box)
+  const summary=times=>{
+    const sorted=times.toSorted((a,b)=>a-b),n=sorted.length
+    const ms=v=>Math.round(v*10)/10
+    return {frames:n,mean:ms(sorted.reduce((a,b)=>a+b,0)/Math.max(1,n)),median:ms(sorted[n>>1]??0),p95:ms(sorted[Math.floor(n*.95)]??0)}
+  }
+  let count=0,since=performance.now()
+  setInterval(()=>{
+    const now=performance.now(),drawn=(scene.drawCount||0)-count
+    count=scene.drawCount||0
+    const fps=Math.round(drawn*1000/(now-since)),{mean,p95}=summary(scene.drawTimes||[])
+    since=now
+    box.textContent=`${fps} fps · draw ${mean} ms · slowest ${p95} ms`
+  },500)
+  window.polisBench=(frames=60)=>{
+    const times=[],c=map.getContext('2d')
+    for(let k=0;k<frames;k++){
+      const start=performance.now()
+      scene.anim+=1/30
+      scene.draw({tool,preview,selected,hover,choices,survey:wallSurvey})
+      c.getImageData(0,0,1,1) // wait for the canvas to finish painting
+      times.push(performance.now()-start)
+    }
+    return summary(times)
+  }
 }
 boot().catch(err=>{$('#loading').textContent='The city could not load. Please reopen the game.';console.error(err)})
 
