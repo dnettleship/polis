@@ -12,6 +12,8 @@ const blue=atlas('blueRanks',columns,rows,332)
 const red=atlas('redRanks',columns,rows,332)
 const faction=atlas('factionRanks',[0,313,628,919,1254],[0,314,628,939,1254],300)
 const mounted=atlas('nobleCavalry',[0,490,965,1536],[0,483,1024],470)
+const citizen=atlas('citizenCavalry',[0,472,960,1536],[0,483,1024],470)
+const citizenFrames=[...citizen(0,[[239,457],[713,455],[1226,447]]),...citizen(1,[[240,965],[719,975],[1224,972]])]
 // The later sheets sit on a regular grid of 496 × 384 cells, one region per
 // row. Each cell lists its column, then the foot anchor, in pose order.
 function grid(sheet,height){
@@ -93,7 +95,7 @@ export function poseFor(a,t){
 }
 
 export function spriteFor(a,t){
-  return frames[a.unit][poseFor(a,t)]
+  return (a.citizenRider?citizenFrames:frames[a.unit])[poseFor(a,t)]
 }
 
 export function figure(c,art,a,t){
