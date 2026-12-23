@@ -22,7 +22,9 @@ export function regionalOutlook(g,sim,scene,costMarkup){
   const guest=scene.locals.find(p=>p.visitor)
   const host=hosts[g.region]
   const visit=guest?button('guest',{ionia:'Meet poet',cyrene:'Visit fair',cimmeria:'Meet trader',propontis:'Meet trader',liguria:'Meet trader',iberia:'Meet merchant'}[g.region]):
-    g.region==='sicily'?button('etna','See Etna'):host?button('local-host',host[1]):''
+    g.region==='sicily'?button('etna','See Etna'):
+    host&&sim.constructionSites.some(b=>b.type===host[0])?'<small>Harbour under construction</small>':
+    host?button('local-host',host[1]):''
   const working=g.buildings.filter(b=>b.type===type&&sim.live.has(b)).length
   const state=!site?costMarkup(def.cost):working?localYield(sim)+(working>1?' from '+working:''):site.burned?'Needs repairs':'Needs a road'
   return `<section class="local-life">
@@ -78,7 +80,7 @@ export const chroniclePanel=(g,sim,scene,costMarkup)=>`${regionSummary(g,sim)}${
      <p class="note">A regional hazard returns every four years. The calendar advances one season every 18 seconds at normal speed.</p><h3>Chronicles</h3>
      ${g.events.slice(0,7).map(e=>`<div class="subrow"><small>${e.date}</small><div>${esc(e.message)}</div></div>`).join('')}`
 
-export const settingsPanel=(data,{sound,cityAmbience,saved,cityMenu})=>`<div class="menu-buttons">${button('menu','Main menu',true)}${button('new','New game')}${button('save','Save game')}${button('load','Load game')}${button('guide','How to play')}${button('colonies',cityMenu)}${button('undo','Undo last build')}${button('sound','Sounds · '+(sound?'On':'Off'))}${sound?button('ambience','City sounds · '+(cityAmbience?'On':'Off')):''}</div>
+export const settingsPanel=(data,{sound,cityAmbience,fastGraphics,saved,cityMenu})=>`<div class="menu-buttons">${button('menu','Main menu',true)}${button('new','New game')}${button('save','Save game')}${button('load','Load game')}${button('guide','How to play')}${button('colonies',cityMenu)}${button('undo','Undo last build')}${button('sound','Sounds · '+(sound?'On':'Off'))}${sound?button('ambience','City sounds · '+(cityAmbience?'On':'Off')):''}${button('graphics','Graphics · '+(fastGraphics?'Fast':'Detailed'))}</div>
       <p class="note" id="savestatus">${saved?'Your cities are saved automatically in this browser on this device.':'This browser has blocked local saving. Progress is held only until you close this page.'}</p>
       <div class="actions">${button('close','Resume game',true)}</div>`
 

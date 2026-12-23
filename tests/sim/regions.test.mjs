@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {analyse,apply,bands,createGame,plan} from '../../src/game.js'
+import {advanceConstruction,constructionDuration,analyse,apply,bands,createGame,plan} from '../../src/game.js'
 import {regions,portSites} from '../../src/world.js'
 import {specialties} from '../../src/regional.js'
 import {existsSync} from 'node:fs'
@@ -109,6 +109,7 @@ test('Tartessian silver pays at each mine, and a Punic blockade closes the harbo
   assert.equal(analyse(g).delta.coins-roads,12)
   place(g,'road',3,3,{i:3,j:10})
   place(g,'harbour',3,11)
+  advanceConstruction(analyse(g),constructionDuration)
   assert.ok(analyse(g).portProfit>0)
   const blocked=atEvent(g)
   assert.equal(blocked.portProfit,0)

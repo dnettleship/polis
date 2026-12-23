@@ -1128,6 +1128,24 @@ Codex generated terrainDetail.webp as a greyscale texture and converted it to We
 
 A single seamless tileable monochrome mid-grey detail texture for an isometric painterly landscape, square full bleed. Close ground surface seen from high above. Dense extremely fine crisp broken gouache strokes like short grass, scattered tiny irregular angular flecks like limestone grit, minute dabs of light and shadow, in subtle clusters. Individual marks mostly 2 to 8 pixels long, some narrow horizontal strokes. Uniform middle grey overall, with local dark graphite and pale silver accents. Fine lively natural detail at every scale, even lighting edge to edge. No large forms, no horizon, objects, paths, borders, text or vignette. Designed as a neutral overlay for a hand painted terrain map.
 
+## Syracuse coast and Mount Etna
+
+Codex used the built-in image generator to repaint four overlapping crops of sicily.webp at roughly three times the original resolution. The north headland, harbour and eastern headland use syracuseNorth.webp, syracusePort.webp and syracuseEast.webp. The volcano uses syracuseEtna.webp. The margins fade into the existing map. The game draws these paintings in the original orientation beneath roads and buildings and applies the same seasonal colours as the base map.
+
+### Coast
+
+High resolution restoration of the supplied painted game terrain crop. Repaint this EXACT reference at much higher detail and sharpness for a very close zoom. It will fit back into the original map. Preserve exact proportions, framing, coastline shape, tree positions, colour, lighting and all edge pixels as closely as possible. No composition changes. Keep the original delicate, sunlit hand-painted isometric style. Resolve every small feature crisply, fine sharp ripples and lace-like white foam in turquoise water, sharply faceted rock with fine cracks, tiny beach pebbles, vivid individual blades of grass and tiny flowers. No blur anywhere. No new elements, buildings, people, ships, roads, borders or text.
+
+### Mount Etna
+
+High resolution restoration of the supplied painted game terrain crop. Repaint this EXACT reference at much higher detail and sharpness for a very close zoom. It will fit back into the original map. Preserve exact proportions, framing, coastline shape, tree positions, colour, lighting and all edge pixels as closely as possible. No composition changes. Keep the original delicate, sunlit hand-painted isometric style. Resolve every small feature crisply, crisp fine basalt ridges, red-brown scree and fissures, bright sharp golden rock faces in warm sunlight, intricately detailed trees, Mount Etna crater with thin wisp of smoke rising from x 81.35% y 13.84%, vivid individual blades of grass and tiny flowers. No blur anywhere. No new elements, buildings, people, ships, roads, borders or text.
+
+### Ionian Sea
+
+Codex used the following prompt with three more crops of sicily.webp for syracuseSea.webp, syracuseChannel.webp and syracuseReef.webp. These paintings sit beneath the shoreline. The grass texture now stays on land in all regions.
+
+High resolution restoration of the supplied painted game terrain crop. Repaint this EXACT reference at much higher detail and sharpness for a very close zoom. It will fit back into the original map. Preserve exact proportions, framing, coastline shape, tree positions, colour, lighting and all edge pixels as closely as possible. No composition changes. Keep the original delicate, sunlit hand-painted isometric style. Resolve every small feature crisply, fine sharp ripples and lace-like white foam in turquoise water, light glinting on individual tiny wavelets in the open deep blue Ionian sea, detailed underwater reefs and caustics through the clear shallows, tiny beach pebbles. No blur anywhere. No new elements, buildings, people, ships, roads, borders or text.
+
 ## [Citizen cavalry](assets/citizenCavalry.webp)
 
 Codex adapted the noble cavalry sheet for the citizen riders. The middle pose in the lower row also appears in the recruitment panel.

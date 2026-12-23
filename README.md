@@ -36,6 +36,12 @@ Population, production, construction and raid countdowns pause in cities you lea
 5. Select **Industry** for a quarry on a hillside or a lumber yard beside trees. **Find site** cycles between highlighted areas. For iron and copper, choose the matching mine to see the deposits on the outer hills.
 6. Select a home to check its services. Zoom in and select a person on a road to learn about their work and their opinion of the ruler.
 
+## Two-season construction
+
+The Gymnasium, Council House, Harbour, Shipyard, Theatre and Large Barracks take two full seasons to build. You pay when you place the building. Select the site to see the work move from foundations to scaffolding. At normal speed each stage lasts 18 seconds. Work pauses when you leave the city, lose road access to the Agora or need to repair damage.
+
+Only finished, connected buildings provide jobs and services. Wait for the Gymnasium to open before sending athletes and for the Council House to open before choosing a policy. You can reserve only one council site. A Harbour counts towards your goals, earns income and opens trade when it finishes. Shipbuilding takes another four staffed seasons after you commission a vessel at a completed Shipyard.
+
 ## City ledger
 
 Press **L**, choose **Ledger** on the resource bar or select the Agora and choose **Ledger**. The ledger shows the active city's drachmas, food, timber, marble, pottery, olives, ores, metals, imported supplies and luxury goods. It also lists deliveries already set aside for the current stage of a wonder. They have been deducted from available stores.
@@ -107,6 +113,10 @@ Choose **Culture → Theatre** and reserve 6 × 6 tiles. You pay 200 drachmas, 2
 A finished, connected theatre provides six jobs, raises happiness and lets townhouses with luxuries grow into villas. It joins the next annual play if you have enough citizens. Until then it has no play upkeep. Existing theatres stay open and older 4 × 4 theatres keep their plots.
 
 Once a year, each connected theatre puts on a play. A third of your citizens attend, up to 60 at each theatre, so a play needs at least 36 citizens per theatre. For about ten seconds, theatregoers walk in from the nearby streets and the rows fill. The actors and a lyre player then perform for about 24 seconds while the audience laughs at the jokes. Applause marks the end, and everyone walks home. Click a theatregoer to read their thoughts. The schedule follows the game calendar, so a play pauses with the game. While your theatres stage plays, happiness rises by 4, however many theatres you have. Each theatre that stages plays costs 8 drachmas a season, taken from the season’s income and shown in the ledger. A theatre without enough citizens for a play costs nothing to run. The schedule is in `src/theatre.js`, and the happiness and upkeep are in `src/game.js`.
+
+## Graphics
+
+If the city moves slowly, open the game menu and set **Graphics** to **Fast**. On a high-resolution screen the map then draws a quarter as many pixels, which looks slightly softer. It also leaves out the sparkles on the sea and the gulls. The game remembers the setting in this browser.
 
 ## City sounds
 
@@ -357,7 +367,7 @@ Run `node --test tests/sim/notices.test.mjs` to check that a season with several
 Run `node --test tests/sim/regions.test.mjs` to check the Propontis, Liguria and Iberia: their bonuses, regional buildings, hazards and protection, their place in the campaign, and that the art for every region is bundled.
 Run `node --test tests/sim/crafts.test.mjs` to check pottery crafts: batches, scarce pottery and full stores, the noble rule and its grace period for older cities, villa use, and craft sales abroad and between colonies. Run `node tests/browser/crafts.mjs` to choose a craft at a pottery workshop in Chrome, see a blocked batch and check the villa's advice on desktop and phone.
 
-Run `node tests/browser/performance.mjs` to time how long the renderer takes to draw a large fortified city at three zoom levels. Add `?fps` to the game's address to show the frames drawn each second and the time each takes. Set `POLIS_SHOTS` to a folder to save a picture of each view, for comparing the look before and after a change to the renderer.
+Run `node tests/browser/performance.mjs` to time how long the renderer takes to draw a large fortified city at three zoom levels, with detailed and fast graphics, and to check that the Graphics setting is remembered. Add `?fps` to the game's address to show the frames drawn each second and the time each takes. Set `POLIS_SHOTS` to a folder to save a picture of each view, for comparing the look before and after a change to the renderer.
 
 Run `node --test tests/sim/saves.test.mjs` to check that the Load game menu splits games into Campaign, Freeplay and Classic tabs and groups freeplay and classic games by region.
 

@@ -1,6 +1,6 @@
 import {point,tile,land,key,dirs,clamp,shore,random,regions,W,H,DX,DY} from './world.js'
 import {projection,facing} from './view.js'
-import {coast,drawCliffs,landscape,vent} from './coast.js'
+import {clipGrass,coast,drawCliffs,drawSyracuse,landscape,vent} from './coast.js'
 import {wonders,currentPhase,requiredWorkers} from './wonders.js'
 import {mines,materials,yardGoods,capacity as materialCapacity} from './metals.js'
 import {residents,walk} from './people.js'
@@ -14,11 +14,17 @@ import {wallImages,outward,along,wallProtection} from './walls.js'
 
 export const art={}
 const seasonalArt={spring:{},autumn:{},winter:{},snow:{}}
+// Large paintings for the battle window, the trade map, the title screen and
+// the regions' terrain are needed only now and then, or are shown as HTML
+// images. They are loaded but not decoded at the start, so Chrome decodes
+// each one when it is first drawn and need not hold them all in memory.
+const occasional=new Set(['regionalRanged','regionalMelee','regionalVictory','regionalLoss','nobleCavalry','redRanks','blueRanks','factionRanks','raidVictory','raidLoss','mediterranean','title',...Object.keys(regions)])
 export async function loadArt(){
   await Promise.all(Object.entries(ART).map(async ([id,url])=>{
     const img=new Image()
     img.src=url
-    await img.decode()
+    if(occasional.has(id))await new Promise((done,fail)=>{img.onload=done;img.onerror=fail;if(img.complete)done()})
+    else await img.decode()
     art[id]=img
     const variant=id.match(/^(spring|autumn|winter|snow)-(.+)$/)
     if(variant)seasonalArt[variant[1]][variant[2]]=img
@@ -30,11 +36,26 @@ function diamond(c,x,y,w=DX,h=DY){
 function ellipse(c,x,y,w,h,color,angle=0){
   c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,angle,0,Math.PI*2);c.fill()
 }
+// Soft shadows under trees, props and boats. Each colour's radial gradient is
+// painted once into a small canvas, which is then stretched into place.
+const glows=new Map()
+function glowImage(color){
+  let image=glows.get(color)
+  if(image)return image
+  const n=128,r=n/2
+  image=document.createElement('canvas')
+  image.width=image.height=n
+  const c=image.getContext('2d')
+  const gradient=c.createRadialGradient(r,r,.15*r,r,r,r)
+  gradient.addColorStop(0,color);gradient.addColorStop(1,'rgba(40,31,12,0)')
+  ellipse(c,r,r,r,r,gradient)
+  glows.set(color,image)
+  return image
+}
 function glow(c,x,y,w,h,color,angle=0){
   c.save();c.translate(x,y);c.rotate(angle);c.scale(w,h)
-  const gradient=c.createRadialGradient(0,0,.15,0,0,1)
-  gradient.addColorStop(0,color);gradient.addColorStop(1,'rgba(40,31,12,0)')
-  ellipse(c,0,0,1,1,gradient);c.restore()
+  c.drawImage(glowImage(color),-1,-1,2,2)
+  c.restore()
 }
 export const overlays={
   water:{label:'Water',type:'fountain',radius:9,colour:'#5cc8f5',flag:'wet'},
@@ -91,7 +112,8 @@ export function spriteList(b,s,view){
   const {i,j}=center(b),{x,y}=point(i,j)
   const item=(name,w,dx=0,dy=0,base=.22,flip=false)=>{
     const angle=facing(name,view.turn,flip)
-    return {name,image:angle.name,w,...view.project({x:x+dx,y:y+dy}),base,flip:angle.flip,b}
+    const image=name===b.type&&b.buildLeft>0?angle.name+constructionStage(b):angle.name
+    return {name,image,w,...view.project({x:x+dx,y:y+dy}),base,flip:angle.flip,b}
   }
   if(b.burned)return [item('ruin',size(b)*30)]
   if(wonders[b.type]){
@@ -120,21 +142,13 @@ export function spriteList(b,s,view){
       if(s.local.fair)square.push(item('fair',37,-31,5,.22))
       return square
     }
-    case 'largeBarracks':{
-      const plot=item('largeBarracks',160,0,0,.268)
-      plot.image+=constructionStage(b)
-      return [plot]
-    }
+    case 'largeBarracks':return [item('largeBarracks',160,0,0,.268)]
     case 'barracks':return [item('palaestra',96,0,0,.268)]
     case 'gymnasium':return [item('gymnasium',99,0,0,.26)]
     case 'physician':return [item('physician',96,0,0,.26)]
     case 'fishery':return [item('fishery',118,-25,13,.30)]
     // A 4 × 4 theatre keeps its original width. Larger ones fill their plot.
-    case 'theatre':{
-      const plot=item('theatre',size(b)===4?129:size(b)*2*DX)
-      plot.image+=constructionStage(b)
-      return [plot]
-    }
+    case 'theatre':return [item('theatre',size(b)===4?129:size(b)*2*DX)]
     case 'market':return [item('market',99)]
     case 'yard':case 'warehouse':{
       const plot=item(b.type,size(b)*2*DX,0,0,DY/(2*DX))
@@ -383,7 +397,7 @@ const voyage=96,castOff=.4,offing=.58,sighted=.72,docked=.9
 export function galleys(g,s,view,t){
   const ships=[]
   for(const b of g.buildings){
-    if(b.type!=='harbour'||b.burned)continue
+    if(b.type!=='harbour'||b.burned||b.buildLeft>0)continue
     const {i,j}=center(b),c=point(i,j),rear=view.turn===1||view.turn===2
     const berth={x:c.x+(rear?-54:-50),y:c.y+(rear?106:100)}
     const seed=random(b.i*83492791^b.j*29765723)
@@ -613,6 +627,21 @@ const workplaces={
   'back-orchard':[[olivePicker,.66,.61],[oliveGatherer,.33,.64]],
   vineyard:[[vintner,.78,.60],[grapePicker,.18,.64]],
   'back-vineyard':[[grapePicker,.18,.48],[vintner,.74,.53]],
+  gymnasiumFoundations:[[mason,.4,.63],[carpenter,.61,.52]],
+  gymnasiumScaffold:[[mason,.4,.7],[carpenter,.61,.6]],
+  'side-gymnasiumFoundations':[[carpenter,.39,.6]],
+  'side-gymnasiumScaffold':[[mason,.34,.61]],
+  'back-gymnasiumFoundations':[[mason,.49,.46]],
+  councilFoundations:[[mason,.42,.65],[carpenter,.65,.53]],
+  councilScaffold:[[mason,.52,.87]],
+  'back-councilFoundations':[[carpenter,.42,.52]],
+  harbourFoundations:[[carpenter,.66,.33]],
+  harbourScaffold:[[carpenter,.46,.52]],
+  'back-harbourFoundations':[[carpenter,.66,.64]],
+  'back-harbourScaffold':[[carpenter,.4,.36]],
+  shipyardFoundations:[[carpenter,.49,.57],[mason,.66,.68]],
+  shipyardScaffold:[[carpenter,.52,.7],[mason,.69,.59]],
+  'back-shipyardFoundations':[[carpenter,.5,.43]],
   theatreFoundations:[[mason,.37,.76],[carpenter,.52,.7]],
   theatreScaffold:[[mason,.37,.76],[carpenter,.52,.7]],
   'side-theatreFoundations':[[mason,.345,.655],[carpenter,.475,.56]],
@@ -794,11 +823,18 @@ export class Scene {
   }
   resize(){
     this.w=innerWidth;this.h=innerHeight
-    this.dpr=Math.min(2,devicePixelRatio||1)
+    this.dpr=this.fast?1:Math.min(2,devicePixelRatio||1)
     this.canvas.width=this.w*this.dpr;this.canvas.height=this.h*this.dpr
     this.portrait=this.h>this.w
     this.base=this.portrait?Math.max(this.w/690,this.h/895):Math.max(this.w/1030,this.h/602)
     this.zoomTo(this.zoom)
+  }
+  // Fast graphics draw at one pixel per screen point, so a high-density screen
+  // paints a quarter of the pixels, and leave out the sea sparkles and gulls.
+  setFast(fast){
+    this.fast=fast
+    this.resize()
+    this.groundId=null
   }
   pan(x,y){
     this.pivot=null
@@ -893,12 +929,14 @@ export class Scene {
     c.setTransform(q,0,0,q,this.canvas.width/2-this.x*q,this.canvas.height/2-this.y*q)
     // As before the ground was cached, the bed keeps the previous frame's low smoothing.
     c.imageSmoothingQuality='low'
+    if(!view.turn&&this.g.region==='sicily')drawSyracuse(c,art,this.groundSeason)
     c.drawImage(this.bed,0,0,view.width,view.height)
     // Beyond the ground cache's resolution, resolve fine brushwork at screen scale.
     if(q>2){
       const left=this.x-this.w/(2*this.scale),top=this.y-this.h/(2*this.scale)
       const right=left+this.w/this.scale,bottom=top+this.h/this.scale
       c.save()
+      clipGrass(c,this.g.region,view)
       c.scale(.16,.16)
       c.globalAlpha=Math.min(.55,(q-2)*.17)
       c.globalCompositeOperation='overlay'
@@ -919,12 +957,16 @@ export class Scene {
     this.paintGround()
     this.updatePeople(g,s)
     this.shapes=s.scenery.map(o=>({...o,...view.project(o),name:g.region==='cimmeria'&&o.name==='pine'?'firs':o.name}))
+    // Set the copper marker into the painted headland without a second hill.
+    const headland=(i,j)=>!view.turn&&g.region==='sicily'&&i===29&&j===10
     for(const [i,j] of regions[g.region].hills){
+      if(headland(i,j))continue
       this.shapes.push({...point(i,j),name:'hill',w:107,base:.19,flip:i%2===0})
     }
     for(const type of mines)for(const [i,j] of deposits(g.region,type)){
       const {x,y}=point(i,j)
-      this.shapes.push({x:x-8,y:y+10,w:33,name:type==='ironMine'?'ironOre':'copperOre',base:.14})
+      const marker=headland(i,j)?{x:x-4,y:y+17,w:26}:{x:x-8,y:y+10,w:33}
+      this.shapes.push({...marker,name:type==='ironMine'?'ironOre':'copperOre',base:.14})
     }
     for(const b of g.buildings)this.shapes.push(...spriteList(b,s,view))
     this.shapes.push(...wallShapes(g,s,view))
@@ -968,7 +1010,7 @@ export class Scene {
     c.setTransform(q,0,0,q,this.canvas.width/2-this.x*q,this.canvas.height/2-this.y*q)
     if(g.region==='sicily')etna(c,t,s,view.project(vent))
     const ship=this.ship=this.plan?null:visitFrame(g,this.visit,view)
-    sea(c,t,this.sparks,view,{x:this.x,y:this.y,rx:this.w/(2*this.scale)+8,ry:this.h/(2*this.scale)+8})
+    if(!this.fast)sea(c,t,this.sparks,view,{x:this.x,y:this.y,rx:this.w/(2*this.scale)+8,ry:this.h/(2*this.scale)+8})
     if(this.plan||this.grid||tool&&tool!=='remove'){
       c.beginPath()
       for(const {x,y} of this.groundTiles){
@@ -1045,10 +1087,10 @@ export class Scene {
       if(o.b&&(s.staff>0||o.b.buildLeft>0)&&s.connected(o.b)){
         const picking=o.name==='vineyard'||o.name==='orchard'
         if(workplaces[o.image]&&(!picking||season===1||season===2))drawWorkers(c,o,t)
-        if((o.name==='harbour'&&s.portProfit>0)||(o.name==='fishery'&&s.catchSize>0))waterfront(c,o,t)
+        if((o.name==='harbour'&&!o.b.buildLeft&&s.portProfit>0)||(o.name==='fishery'&&s.catchSize>0))waterfront(c,o,t)
       }
-      if(o.b?.type==='theatre'){
-        if(show?.sites.includes(o.b))audience(c,o,show,t)
+      if(o.b?.type==='theatre'&&show?.sites.includes(o.b))audience(c,o,show,t)
+      if(this.openings.has(o.b)){
         const age=t-this.openings.get(o.b)
         if(age>=0&&age<1){
           c.save()
@@ -1126,7 +1168,7 @@ export class Scene {
       }
     }
     c.imageSmoothingQuality='low'
-    gulls(c,t,this)
+    if(!this.fast)gulls(c,t,this)
     if(s.weather)weather(c,g.region,t,this.canvas.width,this.canvas.height)
     this.drawMini()
   }

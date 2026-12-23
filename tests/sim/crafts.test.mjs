@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {analyse,createGame,step,crafts,initCrafts,recruit} from '../../src/game.js'
+import {advanceConstruction,constructionDuration,analyse,createGame,step,crafts,initCrafts,recruit} from '../../src/game.js'
 import {prepareWorld} from '../../src/campaign.js'
 import {trading,toggleRoute,sail,merchants} from '../../src/trade.js'
 import {inventory} from '../../src/ledger.js'
@@ -142,6 +142,7 @@ function tradingCity(){
   const g=nobleCity()
   build(g,'road',-3,3,{i:-3,j:11})
   build(g,'harbour',-3,12)
+  advanceConstruction(analyse(g),constructionDuration)
   const other=createGame('ionia','Kallipolis',true)
   const world=prepareWorld({games:[g,other],current:0})
   return {g,other,world}

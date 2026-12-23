@@ -63,6 +63,7 @@ test('the spring fair arrives and leaves without using population or changing re
   place(g,'silphium',-6,1)
   place(g,'road',3,3,{i:3,j:10})
   place(g,'harbour',3,11)
+  advanceConstruction(analyse(g),constructionDuration)
   assert.equal(analyse(g).local.coins,40)
   g.pop=4
   assert.equal(analyse(g).delta.coins,12+Math.floor(4/13*(40+20)))

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {existsSync} from 'node:fs'
-import {analyse,plan,constructionStage,advanceConstruction,advanceVolleys,createGame,defence,raidResult,raidFortune,fortuneLimit,recruit,seasonLength,step,tribute} from '../../src/game.js'
+import {analyse,plan,constructionStage,constructionDuration,advanceConstruction,advanceVolleys,createGame,defence,raidResult,raidFortune,fortuneLimit,recruit,seasonLength,step,tribute} from '../../src/game.js'
 import {battleFrame} from '../../src/battle.js'
 import {advanceSeason,prepareWorld,selectCity} from '../../src/campaign.js'
 import {toggleRoute} from '../../src/trade.js'
@@ -298,6 +298,7 @@ test('a same-season shipment keeps a villa noble, a failed renewal permanently r
   addCavalryBuildings(g)
   build(g,'road',-3,3,{i:-3,j:11})
   build(g,'harbour',-3,12)
+  advanceConstruction(analyse(g),constructionDuration)
   const world=prepareWorld({games:[g],current:0})
   const order={from:'corinth',to:g.id,good:'cups'}
   toggleRoute(world,order)
