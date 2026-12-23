@@ -55,7 +55,7 @@ function rank(i,n,width=6){
 
 // Each side has at most 18 painted figures. Scale each unit type separately,
 // keeping a surviving representative when a large contingent is reduced.
-function ranks(m,band,models){
+function ranks(m,band,models,sponsors){
   const units=[],first=volleyLossesAt(m.volley,impacts[0])
   function group(key,unit,kit,total,count,place,ranged=false,offset=0){
     if(!count)return
@@ -69,6 +69,9 @@ function ranks(m,band,models){
       const order=(i+Math.floor(count/2))%count
       const hit=order<wave1?impacts[0]:order<wave2?impacts[1]:Infinity
       units.push({unit,kit,ranged,local:key!=='raiders',k:units.length,hit,fallen:order<fallen,...place(i)})
+      // Losses remove the last sponsors first. Keep surviving riders in their own colours.
+      if(key==='cavalry'&&sponsors?.[total-1-Math.floor(order*total/count)]?.startsWith('stables:'))
+        units.at(-1).citizenRider=true
     }
   }
   const total=m.hoplite+m.peltast,horse=m.cavalry||0
@@ -153,7 +156,7 @@ export function battleFrame(g){
   const allies=militiaSize(roster)
   const losses=attacking?volleyLossesAt(roster.volley,f):roster.losses||roster.volley
   const shots=[],flashes=[],actors=[]
-  const close=ease(amount(now,.55,.68)),units=ranks(roster,band,raiderModels[g.region])
+  const close=ease(amount(now,.55,.68)),units=ranks(roster,band,raiderModels[g.region],m.sponsors)
   if(allies&&close)regroup(units)
   for(const a of units){
     const {local,k,unit,col,row,ranged}=a

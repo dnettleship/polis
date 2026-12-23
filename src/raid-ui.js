@@ -23,7 +23,7 @@ export function aftermathScene(region,kind){
   return {sheet:(later?'regional':'raid')+name,rows:later?3:4,row:scenes[region]}
 }
 const unitNames={hoplite:'Hoplites',peltast:'Peltasts',cavalry:'Noble cavalry',citizenRider:'Citizen riders'}
-const unitIcon=k=>k==='cavalry'?`<span class="cavalry-icon">${img('nobleCavalry')}</span>`:img(k)
+const unitIcon=k=>k==='cavalry'||k==='citizenRider'?`<span class="cavalry-icon">${img(k==='citizenRider'?'citizenCavalry':'nobleCavalry')}</span>`:img(k)
 
 function aftermath(g,result){
   const {sheet,rows,row}=aftermathScene(g.region,result.kind)
@@ -34,7 +34,7 @@ function aftermath(g,result){
 export function battlefieldPanel(g,controls){
   const m=g.militia,band=bands[g.region]
   return `<div class="battle-muster">
-      <div class="battle-side">${unitIcon(m.cavalry?'cavalry':m.hoplite||!m.peltast?'hoplite':'peltast')}<div>City militia<b id="militia-count"></b></div></div>
+      <div class="battle-side">${unitIcon(m.cavalry?(m.sponsors?.[0]?.startsWith('stables:')?'citizenRider':'cavalry'):m.hoplite||!m.peltast?'hoplite':'peltast')}<div>City militia<b id="militia-count"></b></div></div>
       <small>${regions[g.region].name} · ${date(g)}</small>
       <div class="battle-side enemy">${img(band.image)}<div>${band.name}<b id="raider-count"></b></div></div>
     </div>
@@ -145,7 +145,7 @@ export function defencePanel(g,s,costMarkup,note){
         if(k==='cavalry'&&!s.n('largeBarracks'))hint+=' · Complete and connect a Large Barracks'
         if(k==='cavalry'&&!s.nobles)hint+=' · Needs a noble villa'
         return `<div class="row subrow">
-        ${unitIcon(unit)}<div class="summary"><b>${unitNames[k]} · ${count}</b>
+        ${unitIcon(k)}<div class="summary"><b>${unitNames[k]} · ${count}</b>
         <small>+${unitPower(band,unit)} defence each${hint}</small></div>
         ${costMarkup(cost)}<button class="action" data-recruit="${k}" aria-label="Recruit ${unitNames[k].toLowerCase()}" ${canRecruit(g,d,k,s)?'':'disabled'}>Recruit</button></div>`}).join('')}
       <div class="row subrow">${img('stables')}<div class="summary"><b>Stables · ${s.n('stables')} connected</b><br>${costMarkup(buildings.stables.cost)}</div>${button('stables','Build stables')}</div>
